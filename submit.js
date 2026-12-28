@@ -13,6 +13,11 @@
   const go = el('button', {className: 'main', textContent: 'ส่งให้ครู'}), shut = el('button', {type: 'button', textContent: 'ปิด'});
   const form = el('form', {}, el('h2', {textContent: 'ส่งผลงานให้ครู'}), pic, lab('ชื่อผลงาน', work), el('div', {className: 'two'}, lab('ชั้น', room), lab('เลขที่', no)), lab('ชื่อและนามสกุล', name), msg, el('div', {className: 'btns'}, go, shut));
   const box = el('dialog', {id: 'sendBox'}, form); box.setAttribute('aria-label', 'ส่งผลงานให้ครู'); document.body.append(box);
+  const set = document.querySelector('h1').textContent.replace(/ ?Python.*$/, '').trim() || 'ห้องทดลอง';
+  // ขนาดจริง มิลลิเมตรต่อหนึ่งพิกเซลของภาพที่วาด ใช้ตอนครูพิมพ์ไปตัด
+  const page = location.pathname.split('/').pop().replace(/\.html$/, '');
+  const scale = () => page === 'cards' ? (typeof now !== 'undefined' && now && now.shape ? 94 / 824 : 97 / 1200) : {pins: 72.414 / 1200, name_cards: 90 / 1380, bookmarks: 45.15 / 582, keychains: 55 / 1200, magnets: 65 / 1200, stickers: 45 / 1200, lab: 0}[page] ?? 1 / 6;
+  let mm = 0;
   // รวมชั้นภาพ แล้วตัดขอบขาวออก
   function shot() {
     const L = [...stage.querySelectorAll('canvas')].filter(c => c.width && getComputedStyle(c).visibility !== 'hidden' && getComputedStyle(c).display !== 'none').sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0));
@@ -21,11 +26,14 @@
     const d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
     for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 740) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
     if (x1 < 0) return null;
-    const p = W * .02; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(W, x1 + p); y1 = Math.min(H, y1 + p);
-    const k = Math.min(1, 1100 / Math.max(x1 - x0, y1 - y0)), o = el('canvas', {width: Math.round((x1 - x0) * k), height: Math.round((y1 - y0) * k)}), q = o.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, o.width, o.height); q.imageSmoothingQuality = 'high'; q.drawImage(a, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
+    if (page === 'pins') { x0 = y0 = W * 10 / 600; x1 = y1 = W * 590 / 600; }
+    const p = page === 'pins' ? 0 : W * .02; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(W, x1 + p); y1 = Math.min(H, y1 + p);
+    if (scale() === 1 / 6) { x0 = Math.max(x0, 270); y0 = Math.max(y0, 9); x1 = Math.min(x1, 1530); y1 = Math.min(y1, 1791); } // เฉพาะในกระดาษ A4
+    const k = Math.min(1, 1700 / Math.max(x1 - x0, y1 - y0)), o = el('canvas', {width: Math.round((x1 - x0) * k), height: Math.round((y1 - y0) * k)}), q = o.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, o.width, o.height); q.imageSmoothingQuality = 'high'; q.drawImage(a, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
+    if (page === 'pins') { q.globalCompositeOperation = 'destination-in'; q.beginPath(); q.arc(o.width / 2, o.height / 2, o.width / 2, 0, 7); q.fill(); q.globalCompositeOperation = 'destination-over'; q.fillRect(0, 0, o.width, o.height); }
+    mm = scale() * (x1 - x0);
     return o.toDataURL('image/jpeg', .88);
   }
-  const set = document.querySelector('h1').textContent.replace(/ ?Python.*$/, '').trim() || 'ห้องทดลอง';
   const btn = el('button', {type: 'button', id: 'sendWork', textContent: 'ส่งผลงานให้ครู'}); save.after(btn);
   const sync = () => btn.hidden = save.hidden; sync(); new MutationObserver(sync).observe(save, {attributes: true, attributeFilter: ['hidden']});
   let data = null;
@@ -39,7 +47,7 @@
     e.preventDefault(); if (!data) return; go.disabled = true; msg.textContent = 'กำลังส่ง รอสักครู่';
     try {
       const code = document.getElementById('code')?.value || '', c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
-      const a = await fetch(URL_, {method: 'POST', signal: c.signal, body: JSON.stringify({act: 'work', room: room.value, no: no.value, name: name.value, set, work: work.value, code, image: data.split(',')[1]})}).then(r => r.json()); clearTimeout(t);
+      const a = await fetch(URL_, {method: 'POST', signal: c.signal, body: JSON.stringify({act: 'work', room: room.value, no: no.value, name: name.value, set, work: work.value, code, mm, image: data.split(',')[1]})}).then(r => r.json()); clearTimeout(t);
       if (a.ok) { try { localStorage.setItem('python-student', JSON.stringify({room: a.room, no: a.no, name: a.name})); } catch (x) {} msg.textContent = a.again ? `ส่งใหม่แทนอันเดิมแล้ว (ครั้งที่ ${a.again})` : 'ส่งให้ครูแล้ว'; go.textContent = 'ส่งอีกครั้ง'; }
       else msg.textContent = a.msg || 'ส่งไม่ได้ ลองใหม่อีกครั้ง';
     } catch (x) { msg.textContent = 'ส่งไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่'; }

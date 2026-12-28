@@ -253,7 +253,7 @@ async function run() {
   busy = true;
   const src = $('code').value.replace(/^ZOOM = \d+/m, 'ZOOM = 3'), box = document.createElement('div');
   box.style.cssText = 'position:absolute;inset:0;visibility:hidden'; $('stage').append(box);
-  try { await document.fonts.load('500 40px Mitr', 'กA'); } catch (e) {}
+  try { await Promise.all(['400', '500'].map(w => document.fonts.load(w + ' 40px Mitr', 'กA'))); } catch (e) {}
   Sk.TurtleGraphics = {target: box, width: 1800, height: 1800};
   Sk.configure({output: () => {}, __future__: Sk.python3, execLimit: 15000, yieldLimit: 100, killableWhile: true, killableFor: true,
     read: f => { if (Sk.builtinFiles.files[f] === undefined) throw 'File not found: ' + f; return Sk.builtinFiles.files[f]; }});

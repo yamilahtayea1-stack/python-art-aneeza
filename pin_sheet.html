@@ -55,7 +55,7 @@ canvas{display:block;max-width:100%}
   </div>
 </section>
 <section>
-  <div class="row"><label for="fw">หน้าเข็มกลัด</label><input type="number" id="fw" min="20" max="100" value="58"> มม. <label for="cw">กระดาษตัด</label><input type="number" id="cw" min="24" max="130" value="70"> มม.</div>
+  <div class="row"><label for="fw">หน้าเข็มกลัด</label><input type="number" id="fw" min="20" max="100" value="58"> มม. <label for="cw">กระดาษตัด</label><input type="number" id="cw" min="24" max="130" value="70"> มม. <label for="many">วางต่อแผ่น</label><select id="many" style="font:inherit;min-height:44px;padding:4px 10px;border-radius:10px"><option value="">เต็มแผ่น</option><option value="9">9 วง เว้นห่าง</option></select></div>
   <p class="box" id="count"></p>
   <div class="row box"><button class="go" id="pdf">บันทึก PDF ขนาดจริง</button><button id="png">บันทึกเป็นภาพ</button></div>
   <p id="msg" role="status"></p>
@@ -98,6 +98,7 @@ function pin(g, p, cx, cy, R) {
   g.imageSmoothingQuality = 'high'; g.drawImage(p.im, -w / 2, -h / 2, w, h); g.restore();
 }
 function layout(D) {
+  if ($('many').value && D <= 72) return [-1.25, -.75, -.25, .25, .75, 1.25].flatMap(y => (y * 4 % 4 + 4) % 4 === 3 ? [[43, 144 + y * 76], [167, 144 + y * 76]] : [[105, 144 + y * 76]]);
   const W = 202, H = 283, P = D + .6, dx = P * Math.sqrt(3) / 2, n = L => Math.floor((L - D) / P + 1e-9) + 1;
   const put = (cols, step, rows) => { const o = []; for (let c = 0; c < cols; c++) for (let r = 0; r < rows(c); r++) o.push([105 + (c - (cols - 1) / 2) * step, 4 + H / 2 + (r - (rows(c) - 1) / 2) * P]); return o; };
   const R = n(H), a = put(n(W), P, () => R), m = Math.floor((W - D) / dx + 1e-9) + 1, odd = R * P + P / 2 - .6 <= H;
@@ -152,6 +153,7 @@ $('face').onclick = () => { pressed = !pressed; $('face').ariaPressed = pressed;
 for (const i of ['zoom', 'turn']) $(i).oninput = e => set({[i]: +e.target.value});
 $('back').oninput = e => set({back: e.target.value});
 try { for (const i of ['fw', 'cw']) $(i).value = localStorage.getItem('pin-' + i) || $(i).value; } catch (e) {}
+$('many').onchange = () => draw();
 const sizes = () => { try { for (const i of ['fw', 'cw']) localStorage.setItem('pin-' + i, $(i).value); } catch (e) {} say(+$('cw').value < +$('fw').value ? 'กระดาษตัดต้องกว้างกว่าหน้าเข็มกลัด' : '', true); draw(); };
 $('fw').oninput = () => { $('cw').value = +$('fw').value + 12; sizes(); }; $('cw').oninput = sizes;
 let drag = null;

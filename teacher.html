@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ผลงานนักเรียน Python Art</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&family=Mitr:wght@400;500&display=swap">
+<style>
+:root{--ink:#1e1b10;--bg:#e9ece4;--panel:#fff;--line:#c4c8bb;--soft:#5a5f50;--go:#0b5a4a;--mark:#ffd43b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",Sarabun,sans-serif}
+[hidden]{display:none!important}
+h1,h2{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:500;margin:0;line-height:1.3}
+h1{font-size:26px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:6px 12px}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #2466d1;outline-offset:2px}
+.go{background:var(--go);border-color:var(--go);color:#fff}
+label{font-weight:600;font-size:14px;display:grid;gap:3px}
+#login{max-width:400px;margin:12vh auto;background:var(--panel);border-radius:18px;padding:26px;display:grid;gap:14px}
+#login p,#state{margin:0;font-weight:600;min-height:1.5em}
+#bar{background:var(--panel);border-bottom:1.5px solid var(--line);padding:14px 20px;display:grid;gap:12px;position:sticky;top:0;z-index:5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.sp{flex:1}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+#sheets{padding:22px 12px 60px;display:grid;justify-content:center;gap:22px}
+.sheet{width:210mm;height:296mm;background:#fff;position:relative;overflow:hidden;color:#1e1b10}
+.show{padding:11mm 11mm 9mm;display:flex;flex-direction:column}
+.head{display:flex;justify-content:space-between;align-items:end;gap:6mm;border-bottom:.7mm solid #1e1b10;padding-bottom:2.5mm;margin-bottom:5mm}
+.head b{font:500 7mm/1.25 Mitr,sans-serif;display:block}
+.head span{font-size:4mm}
+.head .rm{font:500 7mm/1.25 Mitr,sans-serif;white-space:nowrap}
+.foot{font-size:3.1mm;color:#5a5f50;text-align:right;padding-top:2mm}
+.grid{flex:1;min-height:0;display:grid;gap:5mm}
+.cell{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
+.pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:none;border-radius:2mm;width:100%}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pic i{font-style:normal;color:#5a5f50;font-size:14px}
+.cap{text-align:center;padding-top:1.5mm;line-height:1.35}
+.cap b{display:block;font:500 var(--n) Mitr,sans-serif;overflow-wrap:anywhere}
+.cap span{font-size:var(--m);color:#45493c}
+.x{position:absolute;right:0;top:0;min-height:40px;width:40px;padding:0;border-radius:50%;font-size:18px;z-index:2}
+.pc{position:absolute}
+.pc img{display:block;width:100%;height:auto}
+.pc span{position:absolute;left:0;right:0;top:100%;font-size:2.7mm;line-height:4mm;text-align:center;white-space:nowrap;overflow:hidden}
+.pc.pin img{border-radius:50%;outline:.2mm solid #999}
+.pc.pin span{top:65.6mm;left:50%;right:auto;transform:translateX(-50%);font-size:2.1mm;line-height:2.8mm;background:#fff;border-radius:2mm;padding:0 1.5mm;max-width:27mm}
+.rule{position:absolute;left:9mm;right:9mm;bottom:3mm;font-size:3mm;display:flex;align-items:center;gap:3mm}
+.rule i{width:50mm;height:2mm;border:solid #1e1b10;border-width:0 .4mm .4mm}
+table{border-collapse:collapse;width:100%;font-size:3.3mm}
+th,td{border:.2mm solid #8d9184;height:5.7mm;padding:0 1mm;text-align:center}
+th{background:#edefe6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+td.nm{text-align:left;white-space:nowrap;overflow:hidden;max-width:56mm;text-overflow:ellipsis}
+#empty{padding:12vh 20px;text-align:center;font-weight:600}
+dialog{border:0;border-radius:18px;padding:20px;width:min(900px,94vw);max-height:92vh;overflow:auto;color:var(--ink)}
+dialog::backdrop{background:#000a}
+#big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:12px 0}
+#big img{max-width:100%;max-height:60vh;display:block;margin:auto}
+pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;border-radius:10px;padding:14px;font:13px/1.6 "JetBrains Mono",monospace}
+@media(max-width:700px){#bar{position:static;padding:12px}#bar h1{flex:1 0 100%}.row>label{flex:1 1 140px}.row select,.row input{width:100%}}
+@page{size:A4 portrait;margin:0}
+@media print{body{background:#fff}#bar,#login,#empty,dialog,.x{display:none!important}#sheets{display:block;padding:0;zoom:1!important}.sheet{break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}}
+</style>
+</head>
+<body>
+<form id="login"><h1>ผลงานนักเรียน</h1><label>รหัสครู<input id="key" type="password" autocomplete="current-password" required></label><p id="err" role="alert"></p><button class="go" id="enter">เปิดดูผลงาน</button></form>
+
+<main id="app" hidden>
+<div id="bar">
+  <div class="row" style="align-items:center"><h1>ผลงานนักเรียน</h1><span class="sp"></span><button id="reload">โหลดใหม่</button><button id="out">ออก</button><button class="go" id="print">พิมพ์</button></div>
+  <div class="row">
+    <div class="seg" role="group" aria-label="แบบหน้ากระดาษ"><button data-mode="show">จัดแสดง</button><button data-mode="real">ขนาดจริงไว้ตัด</button><button data-mode="mission">ภารกิจ 20 ด่าน</button></div>
+    <label>ห้อง<select id="room"></select></label>
+    <label class="w">ชุด<select id="set"></select></label>
+    <label class="w">หาชื่อ<input id="find" type="search" size="14"></label>
+    <label class="s">ชิ้นต่อหน้า<select id="per"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>9</option><option>12</option></select></label>
+    <label class="r">พิมพ์ชิ้นละ<select id="copy"><option value="1">1 อัน</option><option value="2">2 อัน</option><option value="3">3 อัน</option><option value="5">5 อัน</option><option value="10">10 อัน</option></select></label>
+    <label class="r">เข็มกลัดต่อแผ่น<select id="pins"><option value="11">11 วง</option><option value="9">9 วง เว้นห่าง</option></select></label>
+  </div>
+  <div class="row h"><label style="flex:2 1 220px">หัวกระดาษ<input id="title" maxlength="70"></label><label style="flex:2 1 220px">บรรทัดรอง<input id="sub" maxlength="90" placeholder="เช่น ชื่อโรงเรียน หรือชื่อครู"></label></div>
+  <div class="row" style="align-items:center"><p id="state" role="status"></p><button id="back" hidden></button></div>
+</div>
+<div id="sheets"></div><p id="empty" hidden></p>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><div class="row" style="align-items:center"><h2 id="dt"></h2><span class="sp"></span><button id="shut">ปิด</button></div><span id="di"></span><div id="big"><img id="dimg" alt=""><pre id="dcode" tabindex="0"></pre></div></dialog>
+
+<script src="config.js"></script>
+<script>
+const $ = i => document.getElementById(i), API = (window.PYTHON_SHEET || '').trim();
+const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const mem = { get(s, k) { try { return s.getItem(k); } catch (e) { return null; } }, set(s, k, v) { try { v == null ? s.removeItem(k) : s.setItem(k, v); } catch (e) {} } };
+let key = '', works = [], missions = [], mode = 'show', off = new Set(), pics = new Map(), run = 0;
+
+async function ask(q) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
+  try { return await fetch(API, {method: 'POST', signal: c.signal, body: JSON.stringify({act: 'teacher', key, ...q})}).then(r => r.json()); }
+  catch (e) { return {ok: false, msg: 'ต่อระบบไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่'}; }
+  finally { clearTimeout(t); }
+}
+
+// ---------- เข้าใช้ ----------
+async function load() {
+  const a = await ask({});
+  if (a.ok && !a.works) return 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่';
+  if (!a.ok) return /ใส่ชั้นแบบนี้/.test(a.msg) ? 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่' : a.msg || 'เปิดไม่ได้ ลองใหม่อีกครั้ง';
+  const by = (x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}) || x.no - y.no || (x.time || 0) - (y.time || 0);
+  works = a.works.sort(by); missions = a.missions.sort(by); fill(); return '';
+}
+$('login').onsubmit = async e => {
+  e.preventDefault(); key = $('key').value.trim(); $('enter').disabled = true; $('err').textContent = 'กำลังเปิด';
+  const m = API ? await load() : 'ยังไม่ได้ใส่ลิงก์ชีทใน config.js'; $('enter').disabled = false; $('err').textContent = m;
+  if (!m) { mem.set(sessionStorage, 'python-teacher', key); enter(); }
+};
+function enter() { $('login').hidden = true; $('app').hidden = false; $('key').value = ''; draw(); }
+$('out').onclick = () => { mem.set(sessionStorage, 'python-teacher', null); location.reload(); };
+$('reload').onclick = async () => { $('reload').disabled = true; $('state').textContent = 'กำลังโหลดใหม่'; const m = await load(); $('reload').disabled = false; draw(); if (m) $('state').textContent = m; };
+
+// ---------- ตัวเลือก ----------
+function options(s, list, all, want) { s.replaceChildren(new Option(all, ''), ...list.map(x => new Option(x, x))); s.value = list.includes(want) ? want : ''; }
+function fill() {
+  const first = !$('room').options.length, last = works.reduce((a, b) => !a || b.time > a.time ? b : a, null);
+  const rooms = [...new Set([...works, ...missions].map(w => w.room))].sort((a, b) => a.localeCompare(b, 'th', {numeric: true}));
+  options($('room'), rooms, 'ทุกห้อง', first ? (last || missions[0] || {}).room : $('room').value);
+  options($('set'), [...new Set(works.map(w => w.set))].sort((a, b) => a.localeCompare(b, 'th')), 'ทุกชุด', $('set').value);
+}
+$('title').value = mem.get(localStorage, 'python-teacher-title') || 'ผลงาน Python Art'; $('sub').value = mem.get(localStorage, 'python-teacher-sub') || '';
+for (const k of ['title', 'sub']) $(k).oninput = () => { mem.set(localStorage, 'python-teacher-' + k, $(k).value); document.querySelectorAll('[data-t=' + k + ']').forEach(e => e.textContent = $(k).value); };
+$('pins').value = mem.get(localStorage, 'python-teacher-pins') === '9' ? '9' : '11';
+$('pins').addEventListener('change', () => mem.set(localStorage, 'python-teacher-pins', $('pins').value));
+for (const k of ['room', 'set', 'per', 'copy', 'pins']) $(k).onchange = draw;
+$('find').oninput = draw;
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; draw(); });
+$('back').onclick = () => { off.clear(); draw(); };
+$('print').onclick = () => window.print();
+
+// ---------- โหลดภาพทีละชุด ----------
+async function fetchPics(list, me) {
+  const todo = [...new Set(list.map(w => w.id))].filter(i => !pics.has(i)); let bad = false;
+  const work = async () => {
+    while (todo.length && me === run) {
+      const ids = todo.splice(0, 3), a = await ask({images: ids});
+      if (!a.ok) { bad = true; $('state').textContent = a.msg; return; }
+      await Promise.all(ids.map(async i => {
+        const r = a.images[i] || {image: '', code: ''}, p = {code: r.code, src: '', w: 0, h: 0};
+        if (r.image) { const im = new Image(); im.src = 'data:image/jpeg;base64,' + r.image; try { await im.decode(); Object.assign(p, {src: im.src, w: im.naturalWidth, h: im.naturalHeight}); } catch (e) {} }
+        pics.set(i, p); if (me === run) { document.querySelectorAll('[data-id="' + i + '"]').forEach(e => paint(e, i)); count(list); }
+      }));
+    }
+  };
+  await Promise.all([work(), work(), work()]); return !bad;
+}
+function paint(e, i) { const p = pics.get(i); if (p) e.replaceChildren(p.src ? el('img', {src: p.src, alt: e.dataset.alt}) : el('i', {textContent: 'ไม่พบภาพใน Drive'})); }
+function count(list) { const n = list.filter(w => pics.has(w.id)).length; $('state').textContent = n < list.length ? `กำลังโหลดภาพ ${n} จาก ${list.length}` : ''; return n === list.length; }
+
+// ---------- วาดหน้ากระดาษ ----------
+async function draw() {
+  const me = ++run, box = $('sheets'), room = $('room').value, set = $('set').value, q = $('find').value.trim().toLowerCase();
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  document.querySelectorAll('.w').forEach(e => e.hidden = mode === 'mission'); document.querySelector('.s').hidden = mode !== 'show'; document.querySelectorAll('.r').forEach(e => e.hidden = mode !== 'real'); document.querySelector('.h').hidden = mode === 'real';
+  $('empty').hidden = true; $('back').hidden = true; $('print').disabled = true; $('state').textContent = ''; box.replaceChildren();
+  const none = t => { $('empty').textContent = t; $('empty').hidden = false; };
+  if (mode === 'mission') { const l = missions.filter(w => !room || w.room === room); if (!l.length) return none('ยังไม่มีใครทำภารกิจในห้องนี้'); table(l, box); $('state').textContent = `${l.length} คน ${box.children.length} หน้า`; $('print').disabled = false; return fit(); }
+  const all = works.filter(w => (!room || w.room === room) && (!set || w.set === set) && (!q || (w.name + ' ' + w.title).toLowerCase().includes(q))), list = all.filter(w => !off.has(w.id));
+  if (all.length > list.length) { $('back').hidden = false; $('back').textContent = `เอากลับมา ${all.length - list.length} ชิ้น`; }
+  if (!list.length) return none(all.length ? 'เอาออกหมดแล้ว' : 'ยังไม่มีผลงานตรงกับที่เลือก');
+  if (mode === 'show') {
+    show(list, box); fit(); count(list);
+    if (await fetchPics(list, me) && me === run) { $('state').textContent = `${list.length} ชิ้น ${box.children.length} หน้า`; $('print').disabled = false; }
+  } else {
+    const ok = list.filter(w => w.mm), old = list.length - ok.length, warn = old ? ` อีก ${old} ชิ้นไม่มีขนาดจริง พิมพ์ได้ในแบบจัดแสดง หรือให้นักเรียนส่งใหม่` : '';
+    if (!ok.length) return none('ผลงานที่เลือกไม่มีขนาดจริง พิมพ์ได้ในแบบจัดแสดง หรือให้นักเรียนส่งใหม่');
+    count(ok); if (!await fetchPics(ok, me) || me !== run) return;
+    real(ok.filter(w => pics.get(w.id).src), box); fit(); $('state').textContent = `${ok.length} ชิ้น ${box.children.length} หน้า${warn}`; $('print').disabled = false;
+  }
+}
+const groups = l => [...new Set(l.map(w => w.room))].map(r => [r, l.filter(w => w.room === r)]);
+const head = room => el('div', {className: 'head'}, el('div', {}, tag('b', 'title'), tag('span', 'sub')), el('div', {className: 'rm', textContent: room}));
+function tag(t, k) { const e = el(t, {textContent: $(k).value}); e.dataset.t = k; return e; }
+const who = w => `${w.room} เลขที่ ${w.no}`;
+const cut = w => { const b = el('button', {className: 'x', type: 'button', textContent: '✕', title: 'เอาออกจากหน้านี้'}); b.setAttribute('aria-label', `เอา ${w.title} ของ ${w.name} ออกจากหน้านี้`); b.onclick = () => { off.add(w.id); draw(); }; return b; };
+
+function show(list, box) {
+  const n = +$('per').value, [c, r, a, b] = {1: [1, 1, 7, 4.6], 2: [1, 2, 6, 4.2], 4: [2, 2, 5, 3.8], 6: [2, 3, 4.6, 3.5], 9: [3, 3, 4, 3.1], 12: [3, 4, 3.7, 2.9]}[n];
+  for (const [room, l] of groups(list)) for (let i = 0; i < l.length; i += n) {
+    const g = el('div', {className: 'grid'}); g.style.cssText = `grid-template:repeat(${r},minmax(0,1fr))/repeat(${c},minmax(0,1fr));--n:${a}mm;--m:${b}mm`;
+    for (const w of l.slice(i, i + n)) {
+      const p = el('button', {className: 'pic', type: 'button', title: 'ดูภาพใหญ่และโค้ด'}, el('i', {textContent: 'กำลังโหลด'})); p.dataset.id = w.id; p.dataset.alt = `${w.title} ของ ${w.name}`; p.onclick = () => open_(w); paint(p, w.id);
+      g.append(el('div', {className: 'cell'}, p, el('div', {className: 'cap'}, el('b', {textContent: w.name}), el('span', {textContent: `เลขที่ ${w.no}  ${w.title}`})), cut(w)));
+    }
+    box.append(el('section', {className: 'sheet show'}, head(room), g, el('div', {className: 'foot', textContent: l.length > n ? `หน้า ${i / n + 1} จาก ${Math.ceil(l.length / n)}` : ''})));
+  }
+}
+
+// วางชิ้นงานขนาดจริงลง A4 เข็มกลัดเรียงแบบรังผึ้ง 11 วง ที่เหลือเรียงเป็นแถว
+function real(list, box) {
+  const times = +$('copy').value, many = list.flatMap(w => Array(times).fill(w)), page = () => { const s = el('section', {className: 'sheet'}, el('div', {className: 'rule'}, el('i'), 'เส้นนี้ต้องยาว 5 ซม. ตั้งพิมพ์ที่ขนาดจริงหรือ 100%')); box.append(s); return s; };
+  const put = (s, w, x, y, wd, cls = '') => { const p = pics.get(w.id), e = el('div', {className: 'pc ' + cls}, el('img', {src: p.src, alt: `${w.title} ของ ${w.name}`}), el('span', {textContent: cls ? `${w.room} ที่ ${w.no}` : `${who(w)} ${w.name}`})); e.style.cssText = `left:${x}mm;top:${y}mm;width:${wd}mm`; s.append(e); };
+  const pin = many.filter(w => w.set === 'เข็มกลัด'), nine = $('pins').value === '9', side = nine ? [-1.25, -.25, .75] : [-1.5, -.5, .5, 1.5],
+    spots = [[-1, side], [0, nine ? [-.75, .25, 1.25] : [-1, 0, 1]], [1, side]].flatMap(([x, l]) => l.map(y => [105 + x * (nine ? 62 : 61.14) - 35, 144.5 + y * (nine ? 76 : 70.6) - 35]));
+  for (let i = 0; i < pin.length; i += spots.length) { const s = page(); s.querySelector('.rule').style.right = 'auto'; s.classList.add('pins'); pin.slice(i, i + spots.length).forEach((w, k) => put(s, w, ...spots[k], 70, 'pin')); }
+  const X = 8, Y = 7, W = 194, H = 280, G = 3, T = 4.5, open = [];
+  const size = w => { const p = pics.get(w.id); return [w.mm, w.mm * p.h / p.w]; };
+  for (const w of many.filter(w => w.set !== 'เข็มกลัด').sort((a, b) => size(b)[1] - size(a)[1])) {
+    const [a, b] = size(w);
+    if (a > W || b + T > H) { const s = el('section', {className: 'sheet'}); box.append(s); put(s, w, (210 - a) / 2, b > 286 ? 295.6 - b : (291 - b) / 2, a); continue; }
+    let done = false;
+    for (const pg of open) {
+      const sh = pg.rows.find(r => r.x + a <= W && b + T <= r.h);
+      if (sh) { put(pg.s, w, X + sh.x, Y + sh.y, a); sh.x += a + G; done = true; break; }
+      if (pg.y + b + T <= H) { pg.rows.push({y: pg.y, h: b + T, x: a + G}); put(pg.s, w, X, Y + pg.y, a); pg.y += b + T + G; done = true; break; }
+    }
+    if (!done) { const s = page(); open.push({s, y: b + T + G, rows: [{y: 0, h: b + T, x: a + G}]}); put(s, w, X, Y, a); }
+  }
+}
+
+function table(list, box) {
+  for (const [room, l] of groups(list)) for (let i = 0; i < l.length; i += 40) {
+    const t = el('table'), tr = (h, c) => el('tr', {}, ...c.map((x, k) => el(h, {textContent: x, className: k === 1 ? 'nm' : ''})));
+    t.append(tr('th', ['ที่', 'ชื่อและนามสกุล', ...Array.from({length: 20}, (_, k) => k + 1), 'รวม']));
+    for (const w of l.slice(i, i + 40)) t.append(tr('td', [w.no, w.name, ...w.done.map(d => d ? '✓' : ''), w.done.filter(Boolean).length]));
+    if (i + 40 >= l.length) t.append(tr('th', ['', 'ผ่านกี่คน', ...Array.from({length: 20}, (_, k) => l.filter(w => w.done[k]).length), '']));
+    const h = head(room); h.querySelector('[data-t=sub]').textContent = 'ภารกิจแก้โค้ด 20 ด่าน'; delete h.querySelector('span').dataset.t;
+    box.append(el('section', {className: 'sheet show'}, h, t));
+  }
+}
+
+function open_(w) { const p = pics.get(w.id); if (!p) return; $('dt').textContent = w.title; $('di').textContent = `${w.name} ${who(w)} ชุด${w.set}${w.time ? ' ส่งเมื่อ ' + new Date(w.time).toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}) : ''}${w.times > 1 ? ' ครั้งที่ ' + w.times : ''}`; $('dimg').src = p.src; $('dimg').alt = `${w.title} ของ ${w.name}`; $('dcode').textContent = p.code || 'ไม่มีโค้ด'; $('dlg').showModal(); }
+$('shut').onclick = () => $('dlg').close();
+function fit() { $('sheets').style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 794); }
+addEventListener('resize', fit);
+
+(async () => { key = mem.get(sessionStorage, 'python-teacher') || ''; if (!key || !API) return; $('err').textContent = 'กำลังเปิด'; $('enter').disabled = true; const m = await load(); $('enter').disabled = false; $('err').textContent = m; if (!m) enter(); })();
+</script>
+</body>
+</html>
