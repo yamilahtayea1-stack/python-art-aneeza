@@ -63,8 +63,24 @@ dialog::backdrop{background:#000a}
 #big img{max-width:100%;max-height:60vh;display:block;margin:auto}
 pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;border-radius:10px;padding:14px;font:13px/1.6 "JetBrains Mono",monospace}
 @media(max-width:700px){#bar{position:static;padding:12px}#bar h1{flex:1 0 100%}.row>label{flex:1 1 140px}.row select,.row input{width:100%}}
+#extools a{font-weight:600;padding:9px 4px;color:var(--go)}
+#extools [aria-pressed=true]{background:var(--ink);color:#fff}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;padding:20px}
+#pick .it{background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;border:3px solid transparent}
+#pick .it.on{border-color:var(--go)}
+#pick .pic{height:150px;flex:none}
+#pick b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#pick span{font-size:14px;color:var(--soft)}
+#pick .tg{margin-top:auto}
+#pick .on .tg{background:var(--go);border-color:var(--go);color:#fff}
+.labels{padding:10mm;display:grid;grid-template:repeat(5,1fr)/1fr 1fr;gap:4mm}
+.lb{border:.3mm dashed #8d9184;padding:4mm;display:flex;gap:4mm;align-items:center;min-width:0;overflow:hidden}
+.lb svg{width:31mm;height:31mm;flex:none}
+.lb div{min-width:0}
+.lb b{display:block;font:500 5.4mm/1.25 Mitr,sans-serif;overflow-wrap:anywhere}
+.lb span{display:block;font-size:3.6mm;line-height:1.45}
 @page{size:A4 portrait;margin:0}
-@media print{body{background:#fff}#bar,#login,#empty,dialog,.x{display:none!important}#sheets{display:block;padding:0;zoom:1!important}.sheet{break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}}
+@media print{body{background:#fff}#bar,#login,#pick,#empty,dialog,.x{display:none!important}#sheets{display:block;padding:0;zoom:1!important}.sheet{break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}}
 </style>
 </head>
 <body>
@@ -74,7 +90,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 <div id="bar">
   <div class="row" style="align-items:center"><h1>ผลงานนักเรียน</h1><span class="sp"></span><button id="reload">โหลดใหม่</button><button id="out">ออก</button><button class="go" id="print">พิมพ์</button></div>
   <div class="row">
-    <div class="seg" role="group" aria-label="แบบหน้ากระดาษ"><button data-mode="show">จัดแสดง</button><button data-mode="real">ขนาดจริงไว้ตัด</button><button data-mode="mission">ภารกิจ 20 ด่าน</button></div>
+    <div class="seg" role="group" aria-label="แบบหน้ากระดาษ"><button data-mode="show">จัดแสดง</button><button data-mode="real">ขนาดจริงไว้ตัด</button><button data-mode="mission">ภารกิจ 20 ด่าน</button><button data-mode="expo">นิทรรศการ</button></div>
     <label>ห้อง<select id="room"></select></label>
     <label class="w">ชุด<select id="set"></select></label>
     <label class="w">หาชื่อ<input id="find" type="search" size="14"></label>
@@ -83,18 +99,21 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
     <label class="r">เข็มกลัดต่อแผ่น<select id="pins"><option value="11">11 วง</option><option value="9">9 วง เว้นห่าง</option></select></label>
   </div>
   <div class="row h"><label style="flex:2 1 220px">หัวกระดาษ<input id="title" maxlength="70"></label><label style="flex:2 1 220px">บรรทัดรอง<input id="sub" maxlength="90" placeholder="เช่น ชื่อโรงเรียน หรือชื่อครู"></label></div>
+  <form class="row" id="exform" hidden><label style="flex:1 1 200px">ชื่องาน<input id="exTitle" maxlength="80"></label><label style="flex:2 1 260px">คำแนะนำงาน<input id="exIntro" maxlength="300"></label><label>ชื่อนักเรียนที่คนทั่วไปเห็น<select id="exFull"><option value="">ชื่อต้นอย่างเดียว</option><option value="1">ชื่อและนามสกุล</option></select></label><button>บันทึก</button></form>
+  <div class="row" id="extools" hidden><button id="exAll">แสดงทุกชิ้นที่เห็น</button><button id="exNone">เอาออกทุกชิ้นที่เห็น</button><button id="exLabel" aria-pressed="false">ป้ายติดชิ้นงาน มี QR</button><a href="gallery.html" target="_blank" rel="noopener">เปิดหน้านิทรรศการ</a></div>
   <div class="row" style="align-items:center"><p id="state" role="status"></p><button id="back" hidden></button></div>
 </div>
-<div id="sheets"></div><p id="empty" hidden></p>
+<div id="pick" hidden></div><div id="sheets"></div><p id="empty" hidden></p>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><div class="row" style="align-items:center"><h2 id="dt"></h2><span class="sp"></span><button id="shut">ปิด</button></div><span id="di"></span><div id="big"><img id="dimg" alt=""><pre id="dcode" tabindex="0"></pre></div></dialog>
 
 <script src="config.js"></script>
+<script src="qr.js"></script>
 <script>
 const $ = i => document.getElementById(i), API = (window.PYTHON_SHEET || '').trim();
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const mem = { get(s, k) { try { return s.getItem(k); } catch (e) { return null; } }, set(s, k, v) { try { v == null ? s.removeItem(k) : s.setItem(k, v); } catch (e) {} } };
-let key = '', works = [], missions = [], mode = 'show', off = new Set(), pics = new Map(), run = 0;
+let key = '', works = [], missions = [], mode = 'show', off = new Set(), expo = new Set(), labels = false, pics = new Map(), run = 0;
 
 async function ask(q) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
@@ -106,10 +125,10 @@ async function ask(q) {
 // ---------- เข้าใช้ ----------
 async function load() {
   const a = await ask({});
-  if (a.ok && !a.works) return 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่';
+  if (a.ok && !(a.works && a.info)) return 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่';
   if (!a.ok) return /ใส่ชั้นแบบนี้/.test(a.msg) ? 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่' : a.msg || 'เปิดไม่ได้ ลองใหม่อีกครั้ง';
   const by = (x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}) || x.no - y.no || (x.time || 0) - (y.time || 0);
-  works = a.works.sort(by); missions = a.missions.sort(by); fill(); return '';
+  works = a.works.sort(by); missions = a.missions.sort(by); expo = new Set(a.expo || []); setInfo(a.info); fill(); return '';
 }
 $('login').onsubmit = async e => {
   e.preventDefault(); key = $('key').value.trim(); $('enter').disabled = true; $('err').textContent = 'กำลังเปิด';
@@ -155,17 +174,19 @@ async function fetchPics(list, me) {
   await Promise.all([work(), work(), work()]); return !bad;
 }
 function paint(e, i) { const p = pics.get(i); if (p) e.replaceChildren(p.src ? el('img', {src: p.src, alt: e.dataset.alt}) : el('i', {textContent: 'ไม่พบภาพใน Drive'})); }
-function count(list) { const n = list.filter(w => pics.has(w.id)).length; $('state').textContent = n < list.length ? `กำลังโหลดภาพ ${n} จาก ${list.length}` : ''; return n === list.length; }
+function count(list) { const n = list.filter(w => pics.has(w.id)).length; $('state').textContent = n < list.length ? `กำลังโหลดภาพ ${n} จาก ${list.length}` : mode === 'expo' ? $('state').textContent : ''; return n === list.length; }
 
 // ---------- วาดหน้ากระดาษ ----------
 async function draw() {
   const me = ++run, box = $('sheets'), room = $('room').value, set = $('set').value, q = $('find').value.trim().toLowerCase();
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
   document.querySelectorAll('.w').forEach(e => e.hidden = mode === 'mission'); document.querySelector('.s').hidden = mode !== 'show'; document.querySelectorAll('.r').forEach(e => e.hidden = mode !== 'real'); document.querySelector('.h').hidden = mode === 'real';
+  const ex = mode === 'expo'; $('pick').hidden = !ex || labels; $('pick').replaceChildren(); $('exform').hidden = $('extools').hidden = !ex; $('exLabel').setAttribute('aria-pressed', labels); if (ex) document.querySelector('.h').hidden = true; $('print').hidden = ex && !labels;
   $('empty').hidden = true; $('back').hidden = true; $('print').disabled = true; $('state').textContent = ''; box.replaceChildren();
   const none = t => { $('empty').textContent = t; $('empty').hidden = false; };
   if (mode === 'mission') { const l = missions.filter(w => !room || w.room === room); if (!l.length) return none('ยังไม่มีใครทำภารกิจในห้องนี้'); table(l, box); $('state').textContent = `${l.length} คน ${box.children.length} หน้า`; $('print').disabled = false; return fit(); }
   const all = works.filter(w => (!room || w.room === room) && (!set || w.set === set) && (!q || (w.name + ' ' + w.title).toLowerCase().includes(q))), list = all.filter(w => !off.has(w.id));
+  if (ex) return labels ? tags(all.filter(w => expo.has(w.id)), box, none) : pick(all, none, me);
   if (all.length > list.length) { $('back').hidden = false; $('back').textContent = `เอากลับมา ${all.length - list.length} ชิ้น`; }
   if (!list.length) return none(all.length ? 'เอาออกหมดแล้ว' : 'ยังไม่มีผลงานตรงกับที่เลือก');
   if (mode === 'show') {
@@ -216,6 +237,47 @@ function real(list, box) {
     }
     if (!done) { const s = page(); open.push({s, y: b + T + G, rows: [{y: 0, h: b + T, x: a + G}]}); put(s, w, X, Y, a); }
   }
+}
+
+// ---------- เลือกชิ้นขึ้นนิทรรศการ ----------
+function setInfo(i) { if (!i) return; $('exTitle').value = i.title; $('exIntro').value = i.intro; $('exFull').value = i.full ? '1' : ''; }
+$('exform').onsubmit = async e => { e.preventDefault(); $('state').textContent = 'กำลังบันทึก'; const a = await ask({expo: {info: {title: $('exTitle').value, intro: $('exIntro').value, full: !!$('exFull').value}}}); if (a.ok) setInfo(a.info); $('state').textContent = a.ok ? 'บันทึกแล้ว' : a.msg; };
+$('exLabel').onclick = () => { labels = !labels; draw(); };
+let shown = [];
+async function pick(all, none, me) {
+  shown = all; if (!all.length) return none('ยังไม่มีผลงานตรงกับที่เลือก');
+  for (const w of all) {
+    const p = el('button', {className: 'pic', type: 'button', title: 'ดูภาพใหญ่และโค้ด'}, el('i', {textContent: 'กำลังโหลด'})); p.dataset.id = w.id; p.dataset.alt = `${w.title} ของ ${w.name}`; p.onclick = () => open_(w); paint(p, w.id);
+    const b = el('button', {className: 'tg', type: 'button'}), c = el('div', {className: 'it'}, p, el('b', {textContent: w.title}), el('span', {textContent: `${w.name} ${who(w)}`}), b); c.dataset.it = w.id; b.onclick = () => expoSet([w], !expo.has(w.id)); $('pick').append(c);
+  }
+  marks(); if (await fetchPics(all, me) && me === run) marks();
+}
+function marks(say) { document.querySelectorAll('[data-it]').forEach(c => { const y = expo.has(c.dataset.it), b = c.querySelector('.tg'); c.classList.toggle('on', y); b.textContent = y ? 'แสดงอยู่' : 'ยังไม่แสดง'; b.setAttribute('aria-pressed', y); }); const n = shown.filter(w => pics.has(w.id)).length; $('state').textContent = say || (n < shown.length ? `กำลังโหลดภาพ ${n} จาก ${shown.length}` : `แสดงอยู่ ${works.filter(w => expo.has(w.id)).length} ชิ้น`); }
+$('exAll').onclick = () => expoSet(shown, true); $('exNone').onclick = () => expoSet(shown, false);
+async function thumb(id) {
+  const p = pics.get(id); if (!p || !p.src) return null; const im = new Image(); im.src = p.src; await im.decode();
+  for (const [m, q] of [[560, .8], [480, .7], [380, .65], [300, .55]]) for (const type of ['image/webp', 'image/jpeg']) {
+    const k = Math.min(1, m / Math.max(p.w, p.h)), c = el('canvas', {width: Math.round(p.w * k), height: Math.round(p.h * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    const s = c.toDataURL(type, q); if (s.startsWith('data:' + type) && s.length < 48000) return {id, w: p.w, h: p.h, thumb: s};
+  }
+  return null;
+}
+async function expoSet(list, on) {
+  list = list.filter(w => expo.has(w.id) !== on); if (!list.length) return marks();
+  const lock = v => document.querySelectorAll('.tg,#exAll,#exNone').forEach(b => b.disabled = v); lock(true); let m = '';
+  if (on) for (let i = 0; i < list.length && !m; i += 10) { marks(`กำลังขึ้นแสดง ${i} จาก ${list.length}`); const add = (await Promise.all(list.slice(i, i + 10).map(w => thumb(w.id)))).filter(Boolean); if (!add.length) { m = 'ภาพยังโหลดไม่เสร็จ รอสักครู่แล้วกดใหม่'; break; } const a = await ask({expo: {add}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }
+  else { marks('กำลังเอาออก'); const a = await ask({expo: {remove: list.map(w => w.id)}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }
+  lock(false); if (mode === 'expo') marks(m);
+}
+// ป้ายติดข้างชิ้นงานจริง สแกนแล้วเปิดชิ้นนั้นในหน้านิทรรศการ
+function tags(list, box, none) {
+  if (!list.length) return none('ยังไม่มีชิ้นที่จัดแสดงในห้องหรือชุดนี้');
+  for (let i = 0; i < list.length; i += 10) {
+    const s = el('section', {className: 'sheet labels'});
+    for (const w of list.slice(i, i + 10)) { const q = qrcode(0, 'M'); q.addData(new URL('gallery.html#w=' + w.id, location.href).href); q.make(); const d = el('div', {className: 'lb'}); d.innerHTML = q.createSvgTag({cellSize: 4, margin: 8, scalable: true}); d.append(el('div', {}, el('b', {textContent: w.title}), el('span', {textContent: $('exFull').value ? w.name : w.name.trim().replace(/^(เด็กชาย|เด็กหญิง|ด\.?ช\.?|ด\.?ญ\.?|นางสาว|น\.?ส\.|นาย|นาง)\s*/, '').split(/\s+/)[0]}), el('span', {textContent: w.room}), el('span', {textContent: 'สแกนดูโค้ดและดูเต่าวาด'}))); s.append(d); }
+    box.append(s);
+  }
+  fit(); $('state').textContent = `${list.length} ป้าย ${box.children.length} หน้า`; $('print').disabled = false;
 }
 
 function table(list, box) {

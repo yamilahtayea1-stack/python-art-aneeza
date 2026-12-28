@@ -1,6 +1,11 @@
 // ปุ่มส่งผลงานให้ครู ใช้ร่วมกันทุกชุด ทำงานเมื่อใส่ลิงก์ใน config.js แล้ว
 (() => {
   const URL_ = (window.PYTHON_SHEET || '').trim(), save = document.getElementById('save'), stage = document.getElementById('stage');
+  // เปิดโค้ดที่ส่งมาจากหน้านิทรรศการในห้องทดลอง
+  if (location.hash === '#send') try {
+    const s = localStorage.getItem('python-lab-send'), c = document.getElementById('code'); history.replaceState(null, '', location.pathname);
+    if (s && c && (!c.value.trim() || c.value === s || confirm('ในห้องทดลองมีโค้ดเดิมอยู่ จะแทนด้วยโค้ดจากนิทรรศการไหม'))) { c.value = s; c.dispatchEvent(new Event('input', {bubbles: true})); }
+  } catch (e) {}
   if (!URL_ || !save || !stage) return;
   const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
   document.head.append(el('style', {textContent: `#sendBox{border:0;border-radius:16px;padding:18px;width:min(520px,94vw);max-height:94vh;overflow:auto;background:var(--panel,#fff);color:var(--ink,#111)}#sendBox::backdrop{background:#000a}
