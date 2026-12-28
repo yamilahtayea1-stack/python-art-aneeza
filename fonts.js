@@ -8,5 +8,12 @@
   };
   // โค้ดร่างเก่าที่ค้างในเครื่อง เติมตัวเลือกฟอนต์ให้
   window.fontUpgrade = s => { if (/^FONT = /m.test(s) || s.search(old) < 0 || !/^TAGSIZE = .*\n/m.test(s) || !s.includes('# ===== เตรียมปากกา =====\n')) return s; return s.replace(old, 'font=(FONTNAME,').replace(/^TAGSIZE = .*\n/m, l => l + OPT).replace('# ===== เตรียมปากกา =====\n', l => l + PRE); };
-  window.fontSame = s => s.replace(old, 'font=(FONTNAME,');
+  // ที่คั่นหนังสือ: ร่างเก่าได้ปุ่มเปิดปิดรูเจาะด้วย
+  const HOLD = "    dot(0, 264, 9, \"#ffffff\")\n    line(oval(0, 264, 9, 9), \"#bbbbbb\", 1)\n", HNEW = "    if HOLE:\n        r = HOLE * 1.93    # 1 มม. = 3.87 หน่วย\n        dot(0, 264, r, \"#ffffff\")\n        line(oval(0, 264, r, r), \"#bbbbbb\", 1)\n", HOPT = "HOLE = 5    # รูร้อยเชือก [0 ไม่เจาะ|4 รู 4 มม.|5 รู 5 มม.|6 รู 6 มม.]\n";
+  window.holeUpgrade = s => /^HOLE = /m.test(s) || !s.includes(HOLD) || !/^TAGSIZE = .*\n/m.test(s) ? s : s.replace(HOLD, () => HNEW).replace(/^dot\(0, 264, 22, BACK\)$/m, 'if HOLE:\n    dot(0, 264, 22, BACK)').replace(/^TAGSIZE = .*\n/m, l => l + HOPT);
+  // พวงกุญแจ: ร่างเก่าได้ปุ่มเลือกรูห่วงด้วย
+  const K1 = "def base(shapes, y):\n    # ขอบขาวรอบตัวและเส้นรอยตัด y = ความสูงของห่วง\n    shapes = shapes + [oval(0, y, 27, 27)]\n", M1 = "def loop(y):\n    # ความสูง รัศมีรู และรัศมีหูห้อย (1 มม. = 11.88 หน่วย)\n    r = HOLE * 5.94\n    ear = max(27, r + 6)\n    return min(y, 276 - ear), r, ear\n\ndef base(shapes, y):\n    # ขอบขาวรอบตัวและเส้นรอยตัด y = ความสูงของห่วง\n    if HOLE:\n        y, r, ear = loop(y)\n        shapes = shapes + [oval(0, y, ear, ear)]\n", K2 = "    dot(0, y, 15, \"#ffffff\")\n    line(oval(0, y, 15, 15), \"#b5b5b5\", 2)\n", M2 = "    if HOLE:\n        y, r, ear = loop(y)\n        dot(0, y, r, \"#ffffff\")\n        line(oval(0, y, r, r), \"#b5b5b5\", 2)\n", KOPT = "HOLE = 4    # รูร้อยห่วง [0 ไม่เจาะ|3 รู 3 มม.|4 รู 4 มม.|5 รู 5 มม.]\n", keySwap = s => s.replace(K1, () => M1).replace(K2, () => M2);
+  window.keyUpgrade = s => /^HOLE = /m.test(s) || !s.includes(K1) || !s.includes(K2) || !/^TAGSIZE = .*\n/m.test(s) ? s : keySwap(s).replace(/^TAGSIZE = .*\n/m, l => l + KOPT);
+  window.PY_FONTOPT = OPT;
+  window.fontSame = s => keySwap(s).replace(old, 'font=(FONTNAME,').replace(HOLD, () => HNEW).replace(/^dot\(0, 264, 22, BACK\)$/m, 'if HOLE:\n    dot(0, 264, 22, BACK)');
 })();

@@ -286,6 +286,9 @@ function patch() {
   swap('e.$bye=function(){return Sk.TurtleGraphics.reset()}', 'e.$bye=function(){}');
   s = s.replace(/e\.\$exitonclick=function\(\)\{.*?\},!1\)\}/, 'e.$exitonclick=function(){}');
   swap('addModuleMethod(Screen,y,"$title",getScreen)', 'addModuleMethod(Screen,y,"$title",getScreen),Screen.prototype.$onkeypress=Screen.prototype.$onkeyrelease=Screen.prototype.$onkey,Screen.prototype.$onscreenclick=Screen.prototype.$onclick,["exitonclick","colormode","bgcolor","setup","onkey","onkeypress","onkeyrelease","listen","ontimer","onscreenclick","setworldcoordinates","register_shape","addshape"].forEach(function(n){Screen.prototype["$"+n]&&addModuleMethod(Screen,y,"$"+n,getScreen)})');
+  // เส้นหนาขึ้นตามขนาดลายเมื่อใช้ setworldcoordinates
+  swap('lineScale=a(s(l.xScale),s(l.yScale))', 'lineScale=1');
+  swap('/^\\d+$/.test(l)', '/^[\\d.]+$/.test(l)');
   files[T] = s;
   files['src/lib/colorsys.py'] = `
 def hsv_to_rgb(h, s, v):
@@ -365,7 +368,8 @@ async function run() {
   $('pics').textContent = '';
   // โค้ดจาก Python Art วาดคมขึ้น และข้ามคำสั่งที่มีเฉพาะบนคอม
   const kit = origin(src), sharp = kit && /^ZOOM = \d+\b/m.test(src) ? (kit.id === 'sheet' || kit.id === 'card' || kit.id === 'mark' ? 3 : 2) : 0;
-  const play = src.replace(/^turtle\.getcanvas\(\).*$/gm, 'pass').replace(/^ZOOM = \d+/m, m => sharp ? 'ZOOM = ' + sharp : m);
+  const play = src.replace(/^turtle\.getcanvas\(\).*$/gm, 'pass').replace(/^ZOOM = \d+/m, m => sharp ? 'ZOOM = ' + sharp : m)
+    .replace(/\babs\(\s*((?:\w+\.)?pos(?:ition)?\(\))\s*\)/g, '(lambda p: (p[0] ** 2 + p[1] ** 2) ** 0.5)($1)');
   const art = /\bturtle\b/.test(src) && !big, [w, h] = sharp ? [600 * sharp, 600 * sharp] : sizeOf(src);
   const box = document.createElement('div'); $('fit').replaceChildren(box); $('fit').dataset.w = w; $('fit').dataset.h = h;
   $('text').classList.toggle('art', art); $('stage').hidden = !art; $('save').hidden = !art; $('see').hidden = true; fit();
@@ -973,5 +977,6 @@ turtle.update()
 <script src="diff.js"></script>
 <script src="drag.js"></script>
 <script src="color.js"></script>
+<script src="foot.js"></script>
 </body>
 </html>

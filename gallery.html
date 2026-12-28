@@ -145,7 +145,6 @@ pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono"
 <section class="wall" id="invite"><div class="in"><h2 id="ivt">ผนังนี้รอผลงานของน้อง ๆ</h2><p class="n">เลือกชุดที่ชอบ แก้โค้ดให้เป็นลายของตัวเอง แล้วกดส่งผลงานให้ครู</p><div class="hang">
 <a class="art" href="pins.html" style="--fr:#e0ab45"><span class="frame"><span>ออกแบบ<br>เข็มกลัด</span></span></a><a class="art" href="cards.html" style="--fr:#16336f"><span class="frame"><span>ออกแบบ<br>การ์ด</span></span></a><a class="art" href="keychains.html" style="--fr:#1c1910"><span class="frame"><span>ออกแบบ<br>พวงกุญแจ</span></span></a><a class="art" href="lab.html" style="--fr:#fbf6e6"><span class="frame"><span>เขียนโค้ดเอง<br>ในห้องทดลอง</span></span></a></div></div>
 <picture id="clap" class="shade"><source media="(prefers-reduced-motion:reduce)" srcset="aneesa-clap-still.webp"><img src="aneesa-clap.webp" alt="ครูอานีซาปรบมือ" width="244" height="566"></picture><div class="skirt"></div><div class="floor"></div></section>
-<footer><div class="row"><span>ภาพทุกชิ้นวาดด้วย Python turtle</span><span class="sp"></span><a href="lab.html">ลองเขียนโค้ดเองในห้องทดลอง</a></div></footer>
 
 <dialog id="view" aria-labelledby="vt"><div class="row top"><button id="prev">ก่อนหน้า</button><button id="next">ถัดไป</button><span class="sp"></span><button id="shut">ปิด</button></div>
   <div class="body"><div><div id="stage"></div><div class="tabs"><button id="t3">ของจริง 3 มิติ</button><button id="draw">ดูเต่าวาด</button><button id="t2">ภาพแบบ</button><button id="refold" hidden>พับอีกครั้ง</button></div><div class="bar" id="bar" hidden><i></i></div><p id="say" role="status"></p></div>
@@ -158,6 +157,7 @@ pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono"
 <script src="color.js"></script>
 <script src="diff.js"></script>
 <script src="real.js"></script>
+<script src="fix.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" defer></script>
 <script>
@@ -177,7 +177,7 @@ const full = w => { if (w.sample) return Promise.resolve({ok: true, code: w.code
 const by = w => `${w.name} ${w.room}`, credit = w => w.sample ? `${w.title} ลายตัวอย่าง` : `${w.title} โดย ${by(w)}`;
 
 // ---------- ให้เต่าวาดจากโค้ด ----------
-const SMALL = ['เข็มกลัด', 'การ์ด', 'พวงกุญแจ', 'แม่เหล็กติดตู้เย็น', 'สติกเกอร์ครู', 'ลายเส้น'];
+const SMALL = ['เข็มกลัด', 'การ์ด', 'พวงกุญแจ', 'พวงกุญแจอะคริลิก', 'แม่เหล็กติดตู้เย็น', 'สติกเกอร์ครู', 'ลายเส้น'];
 let turn = 0;
 const pace = new Map();
 async function turtle(box, w, code, stop, o = {}) {
@@ -186,7 +186,7 @@ async function turtle(box, w, code, stop, o = {}) {
   if (gone()) return false;
   const go = (target, n, most) => SkQueue(async () => {
     if (gone()) throw 'STOP'; const from = performance.now(), src = code.replace(/^ZOOM = [\d.]+/m, 'ZOOM = ' + (big === 1800 ? 3 : 2)).replace(/^([ \t]*)turtle\.tracer\([^)]*\)/gm, `$1turtle.tracer(${n}, 5)`);
-    Sk.TurtleGraphics = {target, width: big, height: big}; if (Sk.builtins) delete Sk.builtins.jseval;
+    if (window.skFix) skFix(); Sk.TurtleGraphics = {target, width: big, height: big}; if (Sk.builtins) delete Sk.builtins.jseval;
     Sk.configure({output: () => {}, debugging: !!line, breakpoints: (f, l) => { if (f === '<stdin>.py' || f === '<stdin>') line && line(l); return false; }, __future__: Sk.python3, execLimit: null, yieldLimit: 80, killableWhile: true, killableFor: true, read: f => { if (Sk.builtinFiles.files[f] === undefined) throw 'File not found: ' + f; return Sk.builtinFiles.files[f]; }});
     await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, src, true), {'*': () => { if (gone() || performance.now() - from > most) throw 'STOP'; }}); return performance.now() - from;
   });
@@ -355,5 +355,6 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
   start();
 })();
 </script>
+<script src="foot.js"></script>
 </body>
 </html>

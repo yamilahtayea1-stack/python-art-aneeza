@@ -503,13 +503,16 @@ function route() {
   $('stage').replaceChildren(); $('msg').textContent = ''; $('code').value = named(load(now.id) || now.code); $('code').scrollTop = 0;
   drawForm(); fit(); scrollTo(0, 0); run();
 }
-addEventListener('hashchange', route); route();
+addEventListener('hashchange', route); window.PY_PAGE = {cards: CARDS, route, get now() { return now; }}; route();
 }
 </script>
 <script src="config.js"></script>
 <script src="submit.js"></script>
+<script src="fix.js"></script>
+<script src="lib.js"></script>
 <script src="diff.js"></script>
 <script src="drag.js"></script>
 <script src="color.js"></script>
+<script src="foot.js"></script>
 </body>
 </html>

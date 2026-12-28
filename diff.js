@@ -13,6 +13,7 @@
   };
   // หาต้นแบบ: ชื่อผลงานตรงกันก่อน ไม่ตรงก็เลือกแบบที่มีบรรทัดเหมือนกันมากที่สุดในชุดเดียวกัน
   let load; const get = () => load ||= new Promise(r => { const s = document.createElement('script'); s.src = 'orig.js'; s.onload = () => r(window.PY_ORIG); s.onerror = () => { load = null; r(null); }; document.head.append(s); });
+  window.pyOrigs = get;
   window.pyOriginal = async (set, title, code) => {
     const O = await get(), L = O && O.sets[set]; if (!L) return null; const have = new Set(split(code).filter(x => x.trim())); let best = null, top = 0;
     for (const [name, ids] of L) { const u = new Set(ids.map(i => O.lines[i]).filter(x => x.trim())); let n = 0; for (const x of u) if (have.has(x)) n++; const v = n / u.size + (name === title ? .02 : 0); if (v > top) { top = v; best = {name, code: ids.map(i => O.lines[i]).join('\n')}; } }

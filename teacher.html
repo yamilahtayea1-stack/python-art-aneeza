@@ -76,6 +76,21 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 #pick b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 #pick span{font-size:14px;color:var(--soft)}
 #pick .tg{margin-top:auto}
+#ed{width:min(1180px,97vw);max-width:none;max-height:96vh}
+#ed .ed{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin:14px 0}
+#ed .a,#ed .b{display:grid;gap:10px;align-content:start;min-width:0}
+#ed .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ed input:not([type=checkbox],[type=color],[type=range]),#ed select{width:100%;min-width:0}
+#eCode{width:100%;height:46vh;min-height:260px;font:14px/1.6 "JetBrains Mono","IBM Plex Sans Thai",monospace;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:#1e1b10;color:#f5f2e4;resize:vertical;white-space:pre;overflow:auto}
+#ePic{height:330px;border-radius:12px;background:#dfe5f2;display:flex;align-items:center;justify-content:center}#ePic img{max-width:100%;max-height:100%;object-fit:contain;padding:10px}#ePic i{font-style:normal;color:var(--soft)}
+#eMsg{margin:0;font-weight:600;min-height:1.5em;overflow-wrap:anywhere}#eMsg.bad{color:#a81845}
+#eForm{display:grid;gap:8px;max-height:34vh;overflow:auto;padding-right:6px}#eForm label{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:10px}#eForm input[type=color]{width:52px!important;padding:3px;display:inline-block}#eForm input[type=range]{width:100%;padding:0;accent-color:var(--go)}
+.foot2{align-items:center;border-top:1.5px solid var(--line);padding-top:14px}.ck{display:flex;gap:8px;align-items:center;font-size:16px}.ck input{min-height:0;width:22px;height:22px}
+.bt{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;font-weight:600;color:inherit;text-decoration:none}
+#libs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:20px}
+#libs .it{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}#libs .it.no{opacity:.62}
+#libs .th{height:170px;display:flex;align-items:center;justify-content:center}#libs img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #0003)}
+#libs span{font-size:14px;color:var(--soft)}#libs .row{gap:6px;margin-top:auto}#libs .row button,#libs .row a{padding:4px 10px;font-size:15px}
+@media(max-width:800px){#ed .ed{grid-template-columns:minmax(0,1fr)}#eCode{height:34vh}#ePic{height:260px}}
 #pick .on .tg{background:var(--go);border-color:var(--go);color:#fff}
 .labels{padding:10mm;display:grid;grid-template:repeat(5,1fr)/1fr 1fr;gap:4mm}
 .lb{border:.3mm dashed #8d9184;padding:4mm;display:flex;gap:4mm;align-items:center;min-width:0;overflow:hidden}
@@ -84,7 +99,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 .lb b{display:block;font:500 5.4mm/1.5 Playpen Sans Thai,Mitr,sans-serif;overflow-wrap:anywhere}
 .lb span{display:block;font-size:3.6mm;line-height:1.45}
 @page{size:A4 portrait;margin:0}
-@media print{body{background:#fff}#bar,#login,#pick,#empty,dialog,.x{display:none!important}#sheets{display:block;padding:0;zoom:1!important}.sheet{break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}}
+@media print{body{background:#fff}#bar,#login,#pick,#libs,#empty,dialog,.x{display:none!important}#sheets{display:block;padding:0;zoom:1!important}.sheet{break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}}
 </style>
 </head>
 <body>
@@ -94,8 +109,8 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 <div id="bar">
   <div class="row" style="align-items:center"><h1>ผลงานนักเรียน</h1><span class="sp"></span><button id="reload">โหลดใหม่</button><button id="out">ออก</button><button class="go" id="print">พิมพ์</button></div>
   <div class="row">
-    <div class="seg" role="group" aria-label="แบบหน้ากระดาษ"><button data-mode="show">จัดแสดง</button><button data-mode="real">ขนาดจริงไว้ตัด</button><button data-mode="mission">ภารกิจ 20 ด่าน</button><button data-mode="expo">นิทรรศการ</button></div>
-    <label>ห้อง<select id="room"></select></label>
+    <div class="seg" role="group" aria-label="แบบหน้ากระดาษ"><button data-mode="show">จัดแสดง</button><button data-mode="real">ขนาดจริงไว้ตัด</button><button data-mode="mission">ภารกิจ 20 ด่าน</button><button data-mode="expo">นิทรรศการ</button><button data-mode="lib">คลังลายของครู</button></div>
+    <label class="z">ห้อง<select id="room"></select></label>
     <label class="w">ชุด<select id="set"></select></label>
     <label class="w">หาชื่อ<input id="find" type="search" size="14"></label>
     <label class="s">ชิ้นต่อหน้า<select id="per"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>9</option><option>12</option></select></label>
@@ -105,17 +120,35 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
   <div class="row h"><label style="flex:2 1 220px">หัวกระดาษ<input id="title" maxlength="70"></label><label style="flex:2 1 220px">บรรทัดรอง<input id="sub" maxlength="90" placeholder="เช่น ชื่อโรงเรียน หรือชื่อครู"></label></div>
   <form class="row" id="exform" hidden><label style="flex:1 1 200px">ชื่องาน<input id="exTitle" maxlength="80"></label><label style="flex:2 1 260px">คำแนะนำงาน<input id="exIntro" maxlength="300"></label><label>ชื่อนักเรียนที่คนทั่วไปเห็น<select id="exFull"><option value="">ชื่อต้นอย่างเดียว</option><option value="1">ชื่อและนามสกุล</option></select></label><button>บันทึก</button></form>
   <div class="row" id="extools" hidden><button id="exAll">แสดงทุกชิ้นที่เห็น</button><button id="exNone">เอาออกทุกชิ้นที่เห็น</button><button id="ex3d">ทำภาพสามมิติใหม่</button><button id="exLabel" aria-pressed="false">ป้ายติดชิ้นงาน มี QR</button><a href="gallery.html" target="_blank" rel="noopener">เปิดหน้านิทรรศการ</a></div>
+  <div class="row" id="libtools" hidden><button class="go" id="libNew">+ เพิ่มลายใหม่</button><label>ชิ้นงาน<select id="libSet"></select></label><label>หมวด<select id="libCat"></select></label><label>หาชื่อลาย<input id="libFind" type="search" size="14"></label></div>
   <div class="row" style="align-items:center"><p id="state" role="status"></p><button id="back" hidden></button></div>
 </div>
-<div id="pick" hidden></div><div id="sheets"></div><p id="empty" hidden></p>
+<div id="pick" hidden></div><div id="libs" hidden></div><div id="sheets"></div><p id="empty" hidden></p>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><div class="row" style="align-items:center"><h2 id="dt"></h2><span class="sp"></span><button id="shut">ปิด</button></div><span id="di"></span><div id="big"><img id="dimg" alt=""><div><p id="dn" style="margin:0 0 8px;font-weight:600"></p><pre id="dcode" class="py" tabindex="0"></pre></div></div></dialog>
 
+<dialog id="ed" aria-labelledby="edh"><form id="edf" autocomplete="off">
+  <div class="row" style="align-items:center"><h2 id="edh">เพิ่มลายใหม่</h2><span class="sp"></span><button type="button" id="edX">ปิด</button></div>
+  <div class="ed">
+    <div class="a">
+      <div class="two"><label>ชิ้นงาน<select id="eSet"></select></label><label>หมวด เลือกหรือพิมพ์เอง<input id="eCat" list="cats" maxlength="40"><datalist id="cats"></datalist></label></div>
+      <label>ชื่อลาย<input id="eName" maxlength="80" required></label>
+      <div class="row"><button type="button" id="eFile">เปิดไฟล์ .py</button><input id="ePick" type="file" accept=".py,.txt,text/*" hidden><a class="bt" id="eGo" target="_blank" rel="noopener" href="https://www.google.com/search?q=python+turtle+pattern+code">หาโค้ดใน Google</a><button type="button" id="eClear">ล้างโค้ด</button></div>
+      <label>เริ่มจากลายที่มีในเว็บ<select id="eFrom"><option value="">เลือกลาย แล้วแก้เป็นของครู</option></select></label>
+      <label for="eCode">โค้ด Python turtle</label><textarea id="eCode" spellcheck="false" autocapitalize="off" wrap="off" placeholder="วางโค้ดที่หามาได้ที่นี่ แล้วกดลองดู"></textarea>
+    </div>
+    <div class="b"><div id="ePic"><i>วางโค้ดแล้วกดลองดู</i></div><p id="eMsg" role="status"></p><div class="row"><button type="button" class="go" id="eTry">ลองดู</button><button type="button" id="eSwap" hidden>ใส่กรอบใหม่ให้พอดี</button></div><div id="eForm"></div></div>
+  </div>
+  <div class="row foot2"><label class="ck"><input type="checkbox" id="eShow" checked> แสดงให้นักเรียนเห็น</label><span class="sp"></span><button type="button" id="eCopy" hidden>บันทึกเป็นลายใหม่</button><button class="go" id="eSave">บันทึกขึ้นเว็บ</button></div>
+</form></dialog>
+
 <script src="config.js"></script>
+<script src="fix.js" defer></script>
 <script src="qr.js"></script>
 <script src="color.js"></script>
 <script src="diff.js"></script>
 <script src="real.js"></script>
+<script src="wrap.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" defer></script>
 <script>
@@ -146,7 +179,7 @@ $('login').onsubmit = async e => {
 };
 function enter() { $('login').hidden = true; $('app').hidden = false; $('key').value = ''; draw(); }
 $('out').onclick = () => { mem.set(sessionStorage, 'python-teacher', null); location.reload(); };
-$('reload').onclick = async () => { $('reload').disabled = true; $('state').textContent = 'กำลังโหลดใหม่'; const m = await load(); $('reload').disabled = false; draw(); if (m) $('state').textContent = m; };
+$('reload').onclick = async () => { $('reload').disabled = true; lib = null; $('state').textContent = 'กำลังโหลดใหม่'; const m = await load(); $('reload').disabled = false; draw(); if (m) $('state').textContent = m; };
 
 // ---------- ตัวเลือก ----------
 function options(s, list, all, want) { s.replaceChildren(new Option(all, ''), ...list.map(x => new Option(x, x))); s.value = list.includes(want) ? want : ''; }
@@ -191,9 +224,11 @@ async function draw() {
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
   document.querySelectorAll('.w').forEach(e => e.hidden = mode === 'mission'); document.querySelector('.s').hidden = mode !== 'show'; document.querySelectorAll('.r').forEach(e => e.hidden = mode !== 'real'); document.querySelector('.h').hidden = mode === 'real';
   const ex = mode === 'expo'; $('pick').hidden = !ex || labels; $('pick').replaceChildren(); $('exform').hidden = $('extools').hidden = !ex; $('exLabel').setAttribute('aria-pressed', labels); if (ex) document.querySelector('.h').hidden = true; $('print').hidden = ex && !labels;
+  const lb = mode === 'lib'; $('libs').hidden = $('libtools').hidden = !lb; document.querySelector('.z').hidden = lb; if (lb) { document.querySelectorAll('.w,.s,.r,.h').forEach(e => e.hidden = true); $('print').hidden = true; }
   $('empty').hidden = true; $('back').hidden = true; $('print').disabled = true; $('state').textContent = ''; box.replaceChildren();
   const none = t => { $('empty').textContent = t; $('empty').hidden = false; };
   if (mode === 'mission') { const l = missions.filter(w => !room || w.room === room); if (!l.length) return none('ยังไม่มีใครทำภารกิจในห้องนี้'); table(l, box); $('state').textContent = `${l.length} คน ${box.children.length} หน้า`; $('print').disabled = false; return fit(); }
+  if (lb) return libDraw(none);
   const all = works.filter(w => (!room || w.room === room) && (!set || w.set === set) && (!q || (w.name + ' ' + w.title).toLowerCase().includes(q))), list = all.filter(w => !off.has(w.id));
   if (ex) return labels ? tags(all.filter(w => expo.has(w.id)), box, none) : pick(all, none, me);
   if (all.length > list.length) { $('back').hidden = false; $('back').textContent = `เอากลับมา ${all.length - list.length} ชิ้น`; }
@@ -312,11 +347,98 @@ async function code_(w, s) {
   const o = await pyOriginal(w.set, w.title, s); if (!rows[0].isConnected) return; if (!o) { $('dn').textContent = w.set === 'ห้องทดลอง' ? 'เขียนหรือหาโค้ดมาเอง' : 'ไม่พบโค้ดต้นแบบ'; return; }
   const hit = pyMark(rows, pyDiff(o.code, s)); $('dn').textContent = hit.length ? `แก้จากต้นแบบ "${o.name}" ${hit.length} บรรทัด` : `ใช้โค้ดตามต้นแบบ "${o.name}" ยังไม่ได้แก้`; if (hit[0]) $('dcode').scrollTop = hit[0].offsetTop - $('dcode').offsetTop - 60;
 }
+// ---------- คลังลายของครู เพิ่ม แก้ ซ่อน ลบ แล้วขึ้นหน้าเว็บให้นักเรียนเห็น ----------
+const PAGE = {'เข็มกลัด': 'pins', 'พวงกุญแจ': 'keychains', 'พวงกุญแจอะคริลิก': 'acrylic', 'ที่คั่นหนังสือ': 'bookmarks', 'แม่เหล็กติดตู้เย็น': 'magnets', 'สติกเกอร์ครู': 'stickers', 'การ์ด': 'cards', 'ลายเส้น': 'lines', 'ของใช้': 'everyday', 'นามบัตร': 'name_cards', 'การ์ดป๊อปอัป': 'popup', 'ทรงเรขาคณิตพับได้': 'nets', 'เกมคณิต': 'games', 'ชุดวันเด็ก': 'kids_day'};
+const CATS = ['ครูเพิ่ม', 'ครูอานีซา', 'อิสลาม', 'คณิตศาสตร์', 'ปักษ์ใต้', 'AI และโค้ด', 'อาชีพในฝัน', 'ของกินน่ารัก', 'โอกาสพิเศษ', 'ตัวอักษร', 'การ์ตูน', 'ลายเส้น'], OLDGS = 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่ แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่ จึงจะเก็บลายได้';
+let lib = null, cur = null, tried = null, tryNo = 0, tryTimer;
+$('eSet').append(...Object.keys(PAGE).map(x => new Option(x, x)));
+async function libAsk(q) { const a = await ask({lib: q}); if (a.ok && !a.lib) return OLDGS; if (!a.ok) return a.msg || 'ทำไม่สำเร็จ ลองใหม่อีกครั้ง'; lib = a.lib; return ''; }
+async function libDraw(none) {
+  const me = run; if (!lib) { $('state').textContent = 'กำลังโหลดคลัง'; const m = await libAsk({}); if (me !== run) return; if (m) { $('libs').replaceChildren(); $('state').textContent = ''; return none(m); } }
+  const uniq = k => [...new Set(lib.map(x => x[k]))].sort((a, b) => a.localeCompare(b, 'th')); options($('libSet'), uniq('set'), 'ทุกชิ้นงาน', $('libSet').value); options($('libCat'), uniq('cat'), 'ทุกหมวด', $('libCat').value);
+  $('cats').replaceChildren(...[...new Set([...CATS, ...uniq('cat')])].map(x => new Option(x)));
+  const q = $('libFind').value.trim().toLowerCase(), l = lib.filter(x => (!$('libSet').value || x.set === $('libSet').value) && (!$('libCat').value || x.cat === $('libCat').value) && (!q || x.name.toLowerCase().includes(q))).sort((a, b) => b.time - a.time);
+  $('libs').replaceChildren(...l.map(x => {
+    const go = (t, f) => { const b = el('button', {type: 'button', textContent: t}); b.setAttribute('aria-label', `${t} ${x.name}`); b.onclick = () => f(b); return b; };
+    const del = go('ลบ', async b => { if (b.dataset.ok) { b.disabled = true; $('state').textContent = 'กำลังลบ'; const m = await libAsk({remove: x.id}); draw(); if (m) $('state').textContent = m; return; } b.dataset.ok = 1; b.textContent = 'กดอีกครั้งเพื่อลบ'; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.ok; b.textContent = 'ลบ'; } }, 4000); });
+    const hide = go(x.show ? 'ซ่อน' : 'แสดง', async b => { b.disabled = true; $('state').textContent = 'กำลังบันทึก'; const m = await libAsk({save: {...x, show: !x.show}}); draw(); if (m) $('state').textContent = m; });
+    return el('div', {className: 'it' + (x.show ? '' : ' no')}, el('div', {className: 'th'}, el('img', {src: x.thumb, alt: ''})), el('b', {textContent: x.name}), el('span', {textContent: `${x.set} หมวด${x.cat}${x.show ? '' : ' (ซ่อนอยู่)'}`}), el('div', {className: 'row'}, go('แก้ไข', () => edit(x)), hide, x.show && PAGE[x.set] ? el('a', {className: 'bt', href: `${PAGE[x.set]}.html#${x.id}`, target: '_blank', rel: 'noopener', textContent: 'เปิดดู'}) : '', del));
+  }));
+  $('state').textContent = `${l.length} ลาย`; if (!l.length) none(lib.length ? 'ไม่มีลายที่ตรงกับที่เลือก' : 'ยังไม่มีลายที่ครูเพิ่ม กดเพิ่มลายใหม่ แล้ววางโค้ดที่หามาได้เลย');
+}
+for (const k of ['libSet', 'libCat']) $(k).onchange = draw; $('libFind').oninput = draw;
+$('libNew').onclick = () => edit(null);
+const say = (t, bad) => { $('eMsg').textContent = t; $('eMsg').classList.toggle('bad', !!bad); };
+function edit(x) {
+  cur = x; tried = null; tryNo++; clearTimeout(tryTimer); $('edh').textContent = x ? 'แก้ลาย' : 'เพิ่มลายใหม่'; $('eCopy').hidden = !x; $('eName').value = x ? x.name : ''; $('eCat').value = x ? x.cat : $('libCat').value || 'ครูเพิ่ม'; $('eSet').value = x ? x.set : $('libSet').value || 'เข็มกลัด'; $('eCode').value = x ? x.code : ''; $('eShow').checked = x ? x.show : true;
+  $('ePic').replaceChildren(x ? el('img', {src: x.thumb, alt: ''}) : el('i', {textContent: 'วางโค้ดแล้วกดลองดู'})); say(''); eForm(); from(); $('ed').showModal(); if (x) tryIt();
+}
+$('edX').onclick = () => $('ed').close();
+$('eFile').onclick = () => $('ePick').click();
+$('ePick').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('eCode').value = PyWrap.clean(await f.text()); if (!$('eName').value) $('eName').value = f.name.replace(/\.[^.]+$/, ''); eForm(); tryIt(); };
+$('eClear').onclick = () => { $('eCode').value = ''; tried = null; eForm(); say(''); $('eCode').focus(); };
+// ลายที่มีในเว็บ ของชิ้นงานที่เลือก
+let O = null;
+async function from() { const s = $('eSet').value; if (!O) O = await pyOrigs(); if (!O || s !== $('eSet').value) return; $('eFrom').replaceChildren(new Option('เลือกลาย แล้วแก้เป็นของครู', ''), ...(O.sets[s] || []).map((x, i) => new Option(x[0], i))); }
+$('eFrom').onchange = () => { const x = O && O.sets[$('eSet').value][+$('eFrom').value]; if (!$('eFrom').value || !x) return; $('eCode').value = x[1].map(i => O.lines[i]).join('\n') + '\n'; if (!$('eName').value) $('eName').value = x[0] + ' ของครู'; eForm(); tryIt(); };
+$('eSet').onchange = () => { from(); const s = PyWrap.unwrap($('eCode').value); if (s !== null) $('eCode').value = s; tried = null; eForm(); if ($('eCode').value.trim()) tryIt(); };
+$('eCode').oninput = () => { tried = null; };
+$('eCode').onchange = () => eForm();
+$('eCode').addEventListener('paste', () => setTimeout(() => { eForm(); if (!tried) tryIt(); }, 0));
+$('eCode').onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); tryIt(); } };
+$('eTry').onclick = () => tryIt();
+$('eSwap').onclick = () => { const s = PyWrap.unwrap($('eCode').value); if (s !== null) { $('eCode').value = s; tryIt(); } };
+function why(e, src) {
+  if (e === 'EMPTY') return 'โค้ดรันได้ แต่ไม่มีเส้นหรือสีให้เห็น เช็กว่ามี pendown หรือคำสั่งวาดแล้ว'; const m = String(e && e.message || e), n = m.match(/on line (\d+)/); let at = '';
+  if (n) { let k = +n[1]; const L = src.split('\n'); at = `บรรทัด ${k}: ${(L[k - 1] || '').trim().slice(0, 60)}  `; }
+  const mod = (m.match(/No module named ['"]?([\w.]+)/) || [])[1];
+  return mod ? `ใช้ไม่ได้ เพราะโค้ดเรียก ${mod} ใช้ได้เฉพาะโค้ด turtle` : /STOP|TimeLimit/.test(m) ? 'โค้ดทำงานนานเกิน 15 วินาที อาจเป็นโค้ดเคลื่อนไหวไม่รู้จบ ลองลดจำนวนรอบ' : /Input|input/.test(m) && /not/.test(m) ? 'โค้ดนี้รอให้พิมพ์คำตอบ ลบคำสั่ง input ออกก่อน' : at + 'โค้ดมีจุดที่ผิด แก้แล้วกดลองดูอีกครั้ง (' + m.slice(0, 160) + ')';
+}
+async function tryIt() {
+  const me = ++tryNo, set = $('eSet').value; let s = $('eCode').value; clearTimeout(tryTimer); if (!s.trim()) return say('วางโค้ดก่อน', 1);
+  if (typeof Sk === 'undefined') return say('ตัวรันโค้ดยังโหลดไม่เสร็จ รอสักครู่แล้วกดลองดู', 1); if (/^\s*(?:from|import)\s+(numpy|matplotlib|PIL|pandas|pygame|tkinter|cv2)\b/m.test(s)) return say(`ใช้ไม่ได้ เพราะโค้ดเรียก ${RegExp.$1} ใช้ได้เฉพาะโค้ด turtle`, 1);
+  say('กำลังวาด'); $('eTry').disabled = true;
+  try {
+    if (!PyWrap.ready(s)) { if (PyWrap.NEED.includes(set)) throw 'NEED'; const w = await PyWrap.wrap(set, s, $('eName').value.trim()); if (me !== tryNo) return; $('eCode').value = s = w; eForm(); }
+    const c = await Real.pic(set, s); if (me !== tryNo) return; const t = shrink(c); if (!t) throw 'EMPTY'; tried = {set, code: s, thumb: t}; $('ePic').replaceChildren(el('img', {src: t, alt: 'ภาพลาย'})); say('ใช้ได้ ปรับช่องด้านล่างได้ แล้วกดบันทึกขึ้นเว็บ');
+  } catch (e) { if (me === tryNo) { tried = null; say(e === 'NEED' ? `ชิ้นงาน${set}ต้องมีหน้ากระดาษพิเศษ ให้เลือกจาก "เริ่มจากลายที่มีในเว็บ" แล้วแก้` : why(e, s), 1); } }
+  finally { if (me === tryNo) $('eTry').disabled = false; $('eSwap').hidden = PyWrap.unwrap($('eCode').value) === null; }
+}
+// ภาพย่อ ตัดขอบว่างออก
+function shrink(c) {
+  const S = c.width, d = c.getContext('2d').getImageData(0, 0, S, S).data; let x0 = S, y0 = S, x1 = -1, y1 = -1; for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) if (d[(y * S + x) * 4 + 3] > 40 && !(y > S * .968 && x > S * .5)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 < 0) return null;
+  const w = x1 - x0 + 4, h = y1 - y0 + 4; for (const m of [420, 340, 260, 180]) { const k = Math.min(1, m / Math.max(w, h)), o = el('canvas', {width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k))}), g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, x0 - 1, y0 - 1, w, h, 0, 0, o.width, o.height); for (const q of [.86, .7, .5]) { const s = o.toDataURL('image/webp', q); if (s.length < 48000) return s; } } return null;
+}
+// ช่องแก้ค่า อ่านจากส่วน "เปลี่ยนตรงนี้ได้"
+const VLINE = /^([A-Z][A-Z0-9]*) = (.+?)    # (.+)$/;
+function setV(n, v) { $('eCode').value = $('eCode').value.split('\n').map(l => { const m = l.match(VLINE); return m && m[1] === n ? `${n} = ${v}    # ${m[3]}` : l; }).join('\n'); tried = null; clearTimeout(tryTimer); tryTimer = setTimeout(tryIt, 450); }
+function eForm() {
+  const s = $('eCode').value, str = v => '"' + v.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"', raw = v => v.slice(1, -1).replace(/\\(["\\])/g, '$1'); $('eSwap').hidden = PyWrap.unwrap(s) === null; if (!PyWrap.ready(s)) return $('eForm').replaceChildren();
+  const tag = /^TAG = 0 /m.test(s);
+  $('eForm').replaceChildren(...s.split('# ===== เตรียมปากกา')[0].split('\n').map(l => l.match(VLINE)).filter(m => m && !(tag && /^TAG./.test(m[1]))).map(([, n, v, info]) => {
+    const op = info.match(/\[(.+)\]$/), rg = info.match(/\((\d+)-(\d+)\)/), box = el('div'); let i;
+    if (op) { i = el('select', {}, ...op[1].split('|').map(o => new Option(o.replace(/^\d+ /, ''), o.match(/^\d+/)[0]))); i.value = v; i.onchange = () => setV(n, i.value); box.append(i); }
+    else if (v[0] === '[') { const L = v.match(/#[0-9a-fA-F]{6}/g) || []; L.forEach((c, k) => { const x = el('input', {type: 'color', value: c}); x.setAttribute('aria-label', `${info} ${k + 1}`); x.oninput = () => { L[k] = x.value; setV(n, '[' + L.map(str).join(', ') + ']'); }; box.append(x); }); }
+    else if (/^"#[0-9a-fA-F]{6}"$/.test(v)) { i = el('input', {type: 'color', value: raw(v)}); i.oninput = () => setV(n, str(i.value)); box.append(i); }
+    else if (/^\d+$/.test(v) && rg) { i = el('input', {type: 'range', min: rg[1], max: rg[2]}); i.value = v; i.oninput = () => setV(n, i.value); box.append(i); }
+    else if (v[0] === '"') { i = el('input', {value: raw(v)}); i.oninput = () => setV(n, str(i.value)); box.append(i); } else box.textContent = v;
+    return el('label', {}, info.replace(/ *[\[(].*$/, ''), box);
+  }));
+}
+async function save(copy) {
+  const name = $('eName').value.trim(); if (!name) { say('ใส่ชื่อลายก่อน', 1); return $('eName').focus(); }
+  clearTimeout(tryTimer); if (!tried || tried.code !== $('eCode').value || tried.set !== $('eSet').value) await tryIt(); if (!tried) return;
+  $('eSave').disabled = $('eCopy').disabled = true; say('กำลังบันทึก'); const m = await libAsk({save: {id: cur && !copy ? cur.id : '', set: tried.set, cat: $('eCat').value.trim(), name, code: tried.code, thumb: tried.thumb, show: $('eShow').checked}}); $('eSave').disabled = $('eCopy').disabled = false;
+  if (m) return say(m, 1); $('ed').close(); await draw(); $('state').textContent = `บันทึก "${name}" แล้ว ${$('eShow').checked ? 'นักเรียนเห็นในหน้า' + $('eSet').value + 'ได้เลย' : 'ยังซ่อนอยู่'}`;
+}
+$('edf').onsubmit = e => { e.preventDefault(); save(false); }; $('eCopy').onclick = () => save(true);
+
 $('shut').onclick = () => $('dlg').close();
 function fit() { $('sheets').style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 794); }
 addEventListener('resize', fit);
 
 (async () => { key = mem.get(sessionStorage, 'python-teacher') || ''; if (!key || !API) return; $('err').textContent = 'กำลังเปิด'; $('enter').disabled = true; const m = await load(); $('enter').disabled = false; $('err').textContent = m; if (!m) enter(); })();
 </script>
+<script src="foot.js"></script>
 </body>
 </html>
