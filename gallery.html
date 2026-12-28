@@ -32,7 +32,7 @@ button:disabled{opacity:.5;cursor:default}
 #now{font:500 18px/1.5 Playpen Sans Thai,Mitr,sans-serif;margin:0;background:#d9305f;color:#fff;border-radius:99px;padding:9px 22px;box-shadow:0 4px 0 #97193c,0 10px 14px -4px #0006;width:max-content;max-width:100%;position:relative}
 #now:empty{visibility:hidden}
 .frame{background:var(--paper);border:9px solid var(--ink);padding:clamp(10px,2vw,24px);box-shadow:0 3px 0 #0003,0 18px 26px -10px #0006}
-#heroBox{position:relative;padding:26px 25% 22px 0;align-self:end;display:grid;justify-items:center;gap:14px;padding-bottom:calc(var(--floor) + 20px)}
+#heroBox{grid-template-columns:minmax(0,1fr);position:relative;padding:26px 25% 22px 0;align-self:end;display:grid;justify-items:center;gap:14px;padding-bottom:calc(var(--floor) + 20px)}
 #heroBox:before{content:"";pointer-events:none;position:absolute;left:-14%;right:8%;top:-170px;bottom:calc(var(--floor) - 10px);background:linear-gradient(#fffbe8d9,#fffbe800);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%)}
 #hero{width:100%;aspect-ratio:1;max-width:520px;position:relative;display:grid;place-items:center;cursor:pointer;border:34px solid;--fw:34px;padding:0;box-shadow:0 0 0 2px #0004,0 26px 34px -14px #6b4a00cc}
 #girl{position:absolute;right:0;bottom:22px;width:min(31%,220px)}#girl img{display:block;width:100%;height:auto}
@@ -60,7 +60,7 @@ button:disabled{opacity:.5;cursor:default}
 .art .box.old img{padding:14px;filter:none;background:#fff}
 @media(max-width:820px){.art .frame.box{border-width:20px;--fw:20px}}
 #gl{outline-offset:-4px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
-#stage.r3{background:radial-gradient(90% 80% at 50% 30%,#fff,#cfdcf5)}#hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:14px;font-weight:600;color:#2b3a5c;pointer-events:none}
+#stage.r3{background:radial-gradient(90% 80% at 50% 30%,#fff,#cfdcf5)}
 /* ป้ายชื่อแขวนใต้กรอบ คนละสี */
 .plate{position:relative;display:block;width:max-content;max-width:100%;min-width:min(190px,100%);margin:22px auto 0;padding:13px 20px 15px;text-align:center;border-radius:18px;background:var(--c);color:var(--t);font-size:15px;font-weight:400;line-height:1.4;box-shadow:0 5px 0 var(--d),0 12px 16px -4px #0007}
 .plate:before,.plate:after{content:"";position:absolute;top:-24px;width:5px;height:32px;border-radius:3px;background:linear-gradient(#e0ab45,#fbe3a4);box-shadow:0 0 0 1px #0002}.plate:before{left:26px}.plate:after{right:26px}
@@ -80,15 +80,14 @@ button:disabled{opacity:.5;cursor:default}
 .vt[aria-pressed=true] svg{fill:currentColor}.vt.hit svg{animation:hit .45s}@keyframes hit{40%{transform:scale(1.6) rotate(-10deg)}}
 #view .votes{margin:0 0 14px}#view .vt{border-color:#1c1910}#view .vt[aria-pressed=true]{border-color:transparent}
 /* เชิญชวนให้ส่งผลงาน */
-#invite{background:#c5566f}
+#invite{background:#b64761}
 #invite .hang{align-items:center;justify-content:flex-start;padding-right:min(24%,270px)}
 #invite .art{width:min(210px,100%/4 - 27px)}
 #invite .frame{display:grid;place-items:center;height:210px;background:#fffdf4;color:var(--ink)}
 #invite .frame span{border:2.5px dashed #c5566f;width:100%;height:100%;display:grid;place-items:center;text-align:center;font:500 20px/1.5 Playpen Sans Thai,Mitr,sans-serif;padding:8px}
 #clap{position:absolute;right:max(18px,4vw);bottom:26px;width:min(20vw,200px);z-index:1}#clap img{display:block;width:100%;height:auto}
 #none{color:#fff;text-align:center;padding:10vh 20px;margin:0;font-size:20px;font-weight:600}
-footer{background:var(--ink);color:#fff;padding:26px max(18px,4vw)}
-footer a{color:#fff;font-weight:600}
+.pyfoot{margin-top:0!important}
 
 /* ดูใกล้ ๆ */
 dialog{border:0;padding:0;color:var(--ink);background:#fbfaf4;max-width:none;max-height:none}
@@ -124,14 +123,17 @@ pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono"
 /* ตอนเต่าวาด */
 .bar{height:12px;background:#e4dfcc;border-radius:9px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#234a94,#dd5f7f,#ffb52e);border-radius:9px}
 .num{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#fffd;font:500 min(30vh,190px)/1 Playpen Sans Thai,Mitr,sans-serif;color:#234a94}.num b{animation:num .55s both}@keyframes num{from{transform:scale(1.9);opacity:0}40%{transform:scale(1);opacity:1}to{transform:scale(.82);opacity:.75}}
-#cheer{position:absolute;right:8px;bottom:-4px;width:27%;max-width:130px;z-index:4;animation:up .5s cubic-bezier(.2,1.5,.4,1) both}#cheer img{position:static;padding:0;display:block;width:100%;height:auto}@keyframes up{from{transform:translateY(105%)}}
+#note{display:flex;align-items:center;gap:14px;margin-top:8px}#note #say{margin:0}#note:has(#cheer){background:#ffe27a;border-radius:14px;padding:10px 18px 0}#note:has(#cheer) #say{font:500 21px/1.5 Playpen Sans Thai,Mitr,sans-serif;padding-bottom:10px}#cheer{flex:none;width:62px;animation:up .4s cubic-bezier(.2,1.2,.4,1)}#cheer img{display:block;width:100%;height:auto}@keyframes up{from{transform:translateY(24px)}}
 .live{box-shadow:0 0 0 5px #ffb52e!important}
 #fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;border:0;padding:0;margin:0;background:none;max-width:none;max-height:none;overflow:hidden}#fx::backdrop{display:none}
 #code span{display:block;min-height:1.65em;margin:0 -16px;padding:0 16px;width:max-content;min-width:calc(100% + 32px)}#edits{margin:0 0 10px}#edits b{font-weight:600}#edits b:before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:#63264a;border-left:5px solid #ff8fb1;margin-right:8px;vertical-align:-1px}#hop{min-height:44px}
 #code .on{background:#ffd43b;color:#1c1910}#code .on *{color:#1c1910}#code .in{background:#3a4f86}
-@media(max-width:820px){.hang{gap:34px 18px}#hall .in,#view .body,#show .fit{grid-template-columns:minmax(0,1fr)}#hall{--floor:84px}#hall .in{min-height:0;gap:0}#hall .say{padding-bottom:18px}#hall h1{margin-top:18px}#heroBox{padding-right:22%}#heroBox:before{top:0}#now{justify-self:start;max-width:86%;font-size:15px;padding:7px 14px;border-radius:16px}#hero{border-width:24px;--fw:24px}#girl{width:33%;right:-6px;bottom:14px}#invite .hang{padding-right:0;justify-content:center;padding-bottom:26px}#invite .art{width:calc(50% - 10px)}#invite .frame{height:150px;padding:9px}#invite .frame span{font-size:16px}#invite .hang{gap:26px 18px}#clap{position:relative;display:block;right:auto;bottom:-22px;width:150px;margin:auto}.wall{padding-top:36px}.hang{gap:32px 18px}#stage{height:min(50vh,92vw)}#show .frame{height:58vh}#show .frame{border-width:28px;--fw:28px}#show img{height:calc(58vh - 90px)}#show .fit{align-content:start}}
+@media(max-width:820px){.hang{gap:34px 18px}#hall .in,#view .body,#show .fit{grid-template-columns:minmax(0,1fr)}#hall{--floor:84px}#hall .in{min-height:0;gap:0}#hall .say{padding-bottom:18px}#hall h1{margin-top:18px}#heroBox{padding-right:28%}#heroBox:before{top:0}#now{justify-self:start;max-width:100%;font-size:15px;padding:7px 14px;border-radius:16px}#hero{border-width:24px;--fw:24px}#girl{width:33%;right:-6px;bottom:14px}#invite .hang{padding-right:0;justify-content:center;padding-bottom:26px}#invite .art{width:calc(50% - 10px)}#invite .frame{height:150px;padding:9px}#invite .frame span{font-size:16px}#invite .hang{gap:26px 18px}#clap{position:relative;display:block;right:auto;bottom:-22px;width:150px;margin:auto}.wall{padding-top:36px}.hang{gap:32px 18px}#stage{height:min(50vh,92vw)}#show .frame{height:58vh}#show .frame{border-width:28px;--fw:28px}#show img{height:calc(58vh - 90px)}#show .fit{align-content:start}}
+.nb{display:inline-block}
+@media(max-width:600px){#tools:not([hidden]){display:grid;grid-template-columns:1fr 1fr;width:100%}#play{grid-column:1/-1;justify-content:center}#view .top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#view .top .sp{display:none}#view .top button,#view .tabs button{justify-content:center;text-align:center;padding:8px 4px}#view .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#view .tabs button{font-size:15px;white-space:nowrap;padding:8px 2px}#refold{grid-column:1/-1}#view .row:has(>#copy){display:grid;grid-template-columns:1fr 1fr}#view .row:has(>#copy) button{justify-content:center;text-align:center;padding:8px 6px}#copy{grid-column:1/-1}#view .body{padding-bottom:84px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="tidy.css">
 </head>
 <body>
 <dialog id="gate" aria-labelledby="gt"><div class="cur l"></div><div class="cur r"></div><div class="val"></div>
@@ -142,12 +144,12 @@ pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono"
   <div id="heroBox"><div class="frame fr0" id="hero" role="button" tabindex="0" aria-label="ดูชิ้นที่กำลังวาด"></div><p id="now"></p><picture id="girl" class="shade"><source media="(prefers-reduced-motion:reduce)" srcset="aneesa-point-still.webp"><img src="aneesa-point.webp" alt="ครูอานีซาผายมือแนะนำผลงาน" width="313" height="600"></picture></div>
 </div></header>
 <main id="walls"></main><p id="none" hidden></p>
-<section class="wall" id="invite"><div class="in"><h2 id="ivt">ผนังนี้รอผลงานของน้อง ๆ</h2><p class="n">เลือกชุดที่ชอบ แก้โค้ดให้เป็นลายของตัวเอง แล้วกดส่งผลงานให้ครู</p><div class="hang">
+<section class="wall" id="invite"><div class="in"><h2 id="ivt">ผนังนี้รอ<span style="display:inline-block">ผลงานของน้อง ๆ</span></h2><p class="n">เลือกชุดที่ชอบ แก้โค้ดให้เป็นลายของตัวเอง แล้วกดส่งผลงานให้ครู</p><div class="hang">
 <a class="art" href="pins.html" style="--fr:#e0ab45"><span class="frame"><span>ออกแบบ<br>เข็มกลัด</span></span></a><a class="art" href="cards.html" style="--fr:#16336f"><span class="frame"><span>ออกแบบ<br>การ์ด</span></span></a><a class="art" href="keychains.html" style="--fr:#1c1910"><span class="frame"><span>ออกแบบ<br>พวงกุญแจ</span></span></a><a class="art" href="lab.html" style="--fr:#fbf6e6"><span class="frame"><span>เขียนโค้ดเอง<br>ในห้องทดลอง</span></span></a></div></div>
 <picture id="clap" class="shade"><source media="(prefers-reduced-motion:reduce)" srcset="aneesa-clap-still.webp"><img src="aneesa-clap.webp" alt="ครูอานีซาปรบมือ" width="244" height="566"></picture><div class="skirt"></div><div class="floor"></div></section>
 
 <dialog id="view" aria-labelledby="vt"><div class="row top"><button id="prev">ก่อนหน้า</button><button id="next">ถัดไป</button><span class="sp"></span><button id="shut">ปิด</button></div>
-  <div class="body"><div><div id="stage"></div><div class="tabs"><button id="t3">ของจริง 3 มิติ</button><button id="draw">ดูเต่าวาด</button><button id="t2">ภาพแบบ</button><button id="refold" hidden>พับอีกครั้ง</button></div><div class="bar" id="bar" hidden><i></i></div><p id="say" role="status"></p></div>
+  <div class="body"><div><div id="stage"></div><div class="tabs"><button id="t3">ของจริง 3 มิติ</button><button id="draw">ดูเต่าวาด</button><button id="t2">ภาพแบบ</button><button id="refold" hidden>พับอีกครั้ง</button></div><div class="bar" id="bar" hidden><i></i></div><div id="note"><p id="say" role="status"></p></div></div>
   <div><h2 id="vt"></h2><p id="who"></p><div id="vv"></div><div class="row" id="edits" hidden><b></b><button id="hop">ดูจุดที่แก้</button></div><pre id="code" class="py" tabindex="0" aria-label="โค้ด Python"></pre><div class="row" style="margin-top:12px"><button id="copy">คัดลอกโค้ด</button><button id="lab">ลองแก้ในห้องทดลอง</button><button id="link">คัดลอกลิงก์ชิ้นนี้</button></div></div></div></dialog>
 
 <dialog id="show" aria-label="ฉายผลงาน"><div class="fit"><div class="frame"><img id="si" alt=""></div><div><h2 id="st"></h2><p id="sn"></p><p id="ss"></p><p id="sv"></p></div></div><div class="row"><button id="hold">หยุดไว้</button><button id="end">ออก</button></div></dialog>
@@ -174,7 +176,7 @@ async function ask(q) {
   }
 }
 const full = w => { if (w.sample) return Promise.resolve({ok: true, code: w.code}); if (!more.has(w.id)) more.set(w.id, ask({id: w.id}).then(a => { if (!a.ok) more.delete(w.id); return a; })); return more.get(w.id); };
-const by = w => `${w.name} ${w.room}`, credit = w => w.sample ? `${w.title} ลายตัวอย่าง` : `${w.title} โดย ${by(w)}`;
+const by = w => `${w.name} ${w.room}`, nb = (e, s) => e.replaceChildren(...s.split(' ').flatMap((x, i) => i ? [' ', el('span', {className: 'nb', textContent: x})] : [el('span', {className: 'nb', textContent: x})])), credit = w => w.sample ? `${w.title} ลายตัวอย่าง` : `${w.title} โดย ${by(w)}`;
 
 // ---------- ให้เต่าวาดจากโค้ด ----------
 const SMALL = ['เข็มกลัด', 'การ์ด', 'พวงกุญแจ', 'พวงกุญแจอะคริลิก', 'แม่เหล็กติดตู้เย็น', 'สติกเกอร์ครู', 'ลายเส้น'];
@@ -258,13 +260,13 @@ async function hero() {
   const order = items.length ? items.map(w => [Math.random(), w]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : SAMPLES;
   for (let i = 0; ; i = (i + 1) % order.length) {
     while (away() || scrollY > innerHeight) await wait(600);
-    const w = heroNow = order[i], still = () => { $('hero').replaceChildren(el('img', {src: w.thumb, alt: w.title})); $('now').textContent = credit(w); };
+    const w = heroNow = order[i], still = () => { $('hero').replaceChildren(el('img', {src: w.thumb, alt: w.title})); nb($('now'), credit(w)); };
     if (calm) { still(); return; }
     if (!$('hero').children.length) still();
     const a = await full(w); if (away()) continue; let ok = false;
-    if (a.ok && a.code && a.code.length < 20000) { $('now').textContent = `เต่ากำลังวาด ${credit(w)}`; $('hero').classList.add('live'); try { ok = await turtle($('hero'), w, a.code, away); } catch (e) {} $('hero').classList.remove('live'); if (ok) { Music.finish(true); party($('hero')); } else if (!away()) Music.calm(); }
+    if (a.ok && a.code && a.code.length < 20000) { nb($('now'), `เต่ากำลังวาด ${credit(w)}`); $('hero').classList.add('live'); try { ok = await turtle($('hero'), w, a.code, away); } catch (e) {} $('hero').classList.remove('live'); if (ok) { Music.finish(true); party($('hero')); } else if (!away()) Music.calm(); }
     if (away() && !ok) { still(); continue; }
-    if (!ok) still(); $('now').textContent = credit(w); await wait(7000);
+    if (!ok) still(); nb($('now'), credit(w)); await wait(7000);
   }
 }
 $('hero').onclick = () => { if (!heroNow) return; if (!heroNow.sample) return open_(heroNow); try { localStorage.setItem('python-lab-send', heroNow.code); } catch (e) {} location.href = 'lab.html#send'; }; $('hero').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('hero').click(); } };
@@ -273,7 +275,7 @@ $('hero').onclick = () => { if (!heroNow) return; if (!heroNow.sample) return op
 let cur = null;
 async function open_(w) {
   cur = w; turn++; if (!list.includes(w)) { $('room').value = $('set').value = ''; rooms(); } at = list.indexOf(w);
-  $('vt').textContent = w.title; $('who').textContent = `${by(w)} ชุด${w.set}`; $('vv').replaceChildren(votes(w)); $('edits').hidden = true; $('say').textContent = ''; $('bar').hidden = true; Music.calm(); $('code').textContent = 'กำลังโหลดโค้ด'; $('code').scrollTop = 0;
+  $('vt').textContent = w.title; $('who').textContent = `${by(w)} ชุด${w.set}`; $('vv').replaceChildren(votes(w)); $('edits').hidden = true; $('cheer')?.remove(); $('say').textContent = ''; $('bar').hidden = true; Music.calm(); $('code').textContent = 'กำลังโหลดโค้ด'; $('code').scrollTop = 0;
   $('stage').replaceChildren(el('img', {src: w.thumb, alt: `${w.title} ของ ${w.name}`})); for (const i of ['draw', 'copy', 'lab']) $(i).disabled = true; if (box3) { box3.close(); box3 = null; } $('t3').disabled = !Real.ok; $('refold').hidden = true; $('draw').textContent = 'ดูเต่าวาด';
   $('prev').disabled = $('next').disabled = list.length < 2; if (!$('view').open) $('view').showModal(); $('view').append($('musicBtn')); history.replaceState(null, '', '#w=' + w.id);
   const a = await full(w); if (cur !== w) return; if (a.ok && a.code) { lines(a.code); edits(w, a.code); } else $('code').textContent = a.ok ? 'ไม่มีโค้ด' : a.msg;
@@ -282,11 +284,11 @@ async function open_(w) {
 }
 // ---------- สามมิติ ภาพแบบ และเต่าวาด สลับกันในช่องเดียว ----------
 let box3 = null;
-function tab(id) { for (const k of ['t3', 'draw', 't2']) $(k).setAttribute('aria-pressed', k === id); $('stage').classList.toggle('r3', id === 't3'); $('refold').hidden = true; if (box3) { box3.close(); box3 = null; } if (id !== 'draw') { turn++; $('bar').hidden = true; $('say').textContent = ''; Music.calm(); row.forEach(e => e.classList.remove('on', 'in')); } }
+function tab(id) { $('cheer')?.remove(); for (const k of ['t3', 'draw', 't2']) $(k).setAttribute('aria-pressed', k === id); $('stage').classList.toggle('r3', id === 't3'); $('refold').hidden = true; if (box3) { box3.close(); box3 = null; } if (id !== 'draw') { turn++; $('bar').hidden = true; $('say').textContent = ''; Music.calm(); row.forEach(e => e.classList.remove('on', 'in')); } }
 async function picture() { const w = cur; tab('t2'); const a = await full(w); if (cur !== w) return; $('stage').replaceChildren(el('img', {src: a.image ? 'data:image/jpeg;base64,' + a.image : w.thumb, alt: `${w.title} ของ ${w.name}`})); }
 async function solid() {
   const w = cur; tab('t3'); const me = turn, ok = () => cur === w && turn === me && $('view').open; $('stage').replaceChildren(el('img', {src: w.thumb, alt: `${w.title} ของ ${w.name}`, style: real(w) ? 'padding:12%' : ''})); $('say').textContent = 'กำลังประกอบชิ้นงาน'; const a = await full(w);
-  try { const v = await Real.view($('stage'), w, a.code, ok); if (!v) return; if (!ok()) { v.close(); return; } box3 = v; $('say').textContent = ''; $('refold').hidden = !v.folds; $('stage').append(el('div', {id: 'hint', textContent: v.folds ? 'พับจากรูปคลี่ของนักเรียน ลากเพื่อหมุนดู' : 'ลากเพื่อหมุนดูรอบชิ้นงาน'})); }
+  try { const v = await Real.view($('stage'), w, a.code, ok); if (!v) return; if (!ok()) { v.close(); return; } box3 = v; $('refold').hidden = !v.folds; $('say').textContent = v.folds ? 'พับจากรูปคลี่ของนักเรียน ลากเพื่อหมุนดู' : 'ลากเพื่อหมุนดูรอบชิ้นงาน'; }
   catch (e) { if (ok()) { picture(); $('t3').disabled = true; } }
 }
 $('t3').onclick = solid; $('t2').onclick = picture; $('refold').onclick = () => box3 && box3.fold();
@@ -312,7 +314,7 @@ $('draw').onclick = async () => {
   const clear = () => row.forEach(e => e.classList.remove('on', 'in'));
   try {
     clear(); const ok = await turtle($('stage'), w, a.code, () => cur !== w || !$('view').open, {count, line: l => { if (main[l - 1]) { top = l; inner = 0; } else inner = l; }, tick: x => { bar.style.width = x * 100 + '%'; $('say').textContent = `เต่ากำลังวาด ${Math.round(x * 100)}%`; mark(); }});
-    if (!ok) return; bar.style.width = '100%'; clear(); $('say').textContent = `วาดเสร็จแล้ว ปรบมือให้ ${w.name}`; Music.finish(); party($('stage')); $('stage').append(el('div', {id: 'cheer'}, el('img', {src: calm ? 'aneesa-clap-still.webp' : 'aneesa-clap.webp', alt: 'ครูอานีซาปรบมือ'})));
+    if (!ok) return; bar.style.width = '100%'; clear(); nb($('say'), `วาดเสร็จแล้ว ปรบมือให้ ${w.name}`); Music.finish(); party($('stage')); $('note').prepend(el('div', {id: 'cheer'}, el('img', {src: calm ? 'aneesa-clap-still.webp' : 'aneesa-clap.webp', alt: 'ครูอานีซาปรบมือ'})));
   } catch (e) { if (cur !== w) return; Music.calm(); clear(); $('bar').hidden = true; $('say').textContent = 'โค้ดนี้วาดสดไม่ได้'; $('stage').replaceChildren(el('img', {src: 'data:image/jpeg;base64,' + a.image, alt: w.title})); }
 };
 const step = d => list.length && open_(list[(at + d + list.length) % list.length]); $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('shut').onclick = () => $('view').close();
