@@ -55,6 +55,15 @@ button:disabled{opacity:.5;cursor:default}
 .skirt{position:relative;height:12px;background:#fff6d8;margin:0 calc(-1*max(18px,4vw))}
 .floor{position:relative;height:54px;background:repeating-linear-gradient(94deg,#0000 0 118px,#7a431c66 118px 120px),linear-gradient(#b8763f,#9b5d2e);margin:0 calc(-1*max(18px,4vw))}
 
+/* ไลก์และหัวใจ */
+.item{display:grid;justify-items:center;gap:12px;max-width:100%;width:calc(var(--h)*var(--r) + 52px)}.item .art{width:100%}
+.votes{display:flex;gap:10px;position:relative}
+.vt{border-radius:999px;border-color:#fff;padding:6px 16px 6px 12px;gap:8px;min-height:44px;font:500 18px/1 Mitr,sans-serif;color:#1c1910;background:#fff}
+.vt svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;transition:transform .2s}
+.vt:hover svg{transform:scale(1.15)}
+.vt[data-k=l][aria-pressed=true]{background:#2f6fe0;color:#fff;border-color:#2f6fe0}.vt[data-k=h][aria-pressed=true]{background:#d9305f;color:#fff;border-color:#d9305f}
+.vt[aria-pressed=true] svg{fill:currentColor}.vt.hit svg{animation:hit .45s}@keyframes hit{40%{transform:scale(1.6) rotate(-10deg)}}
+#view .votes{margin:0 0 14px}#view .vt{border-color:#1c1910}#view .vt[aria-pressed=true]{border-color:transparent}
 /* เชิญชวนให้ส่งผลงาน */
 #invite{background:#c5566f}
 #invite .hang{align-items:center;justify-content:flex-start;padding-right:min(24%,270px)}
@@ -89,11 +98,29 @@ pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono"
 #show h2{font-size:clamp(34px,4.6vw,76px);overflow-wrap:anywhere}
 #show p{font-size:clamp(19px,2vw,32px);margin:14px 0 0}
 #show .row{position:absolute;right:18px;bottom:14px}
-@media(max-width:820px){#hall .in,#view .body,#show .fit{grid-template-columns:minmax(0,1fr)}#hall{--floor:84px}#hall .in{min-height:0;gap:0}#hall .say{padding-bottom:18px}#hall h1{margin-top:18px}#heroBox{padding-right:22%}#heroBox:before{top:0}#now{justify-self:start;max-width:86%;font-size:15px;padding:6px 11px}#hero{border-width:11px;outline-offset:-14px}#girl{width:33%;right:-6px;bottom:14px}#invite .hang{padding-right:0;justify-content:center;padding-bottom:26px}#invite .art{width:calc(50% - 10px)}#invite .frame{height:150px;padding:9px}#invite .frame span{font-size:16px}#invite .hang{gap:26px 18px}#clap{position:relative;display:block;right:auto;bottom:-22px;width:150px;margin:auto}.wall{padding-top:36px}.hang{gap:32px 18px}#stage{height:min(50vh,92vw)}#show .frame{height:58vh}#show img{max-height:calc(58vh - 60px)}#show .fit{align-content:start}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ม่านทางเข้า */
+#gate{width:100vw;height:100vh;height:100dvh;background:none;overflow:hidden}#gate::backdrop{background:none}
+.cur{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#5e1230 0,#a92c55 26px,#c9446c 40px,#8f2146 60px,#5e1230 76px);transition:transform 1.5s cubic-bezier(.6,0,.25,1)}
+.cur.l{left:0;box-shadow:12px 0 26px #0007}.cur.r{right:0;box-shadow:-12px 0 26px #0007}
+.val{position:absolute;inset:0 0 auto;height:74px;background:radial-gradient(60px 58px at 60px 16px,#b8345e 96%,#0000 98%) 0 0/120px 74px,linear-gradient(#7d1a3e 0 26px,#0000 26px);filter:drop-shadow(0 5px 5px #0006);transition:transform 1.2s .3s}
+.tix{position:absolute;inset:0;margin:auto;width:min(390px,88vw);height:max-content;background:#fffdf4;border:6px solid #e0ab45;outline:3px solid #16336f;border-radius:20px;padding:20px 26px 26px;display:grid;justify-items:center;gap:8px;text-align:center;box-shadow:0 24px 50px #0008;transition:opacity .3s,transform .4s}
+.tix img{display:block;height:min(30vh,230px);width:auto}.tix h2{font-size:36px}.tix p{margin:0 0 10px}.tix button{width:100%;justify-content:center;min-height:52px;font-size:18px}.tix .gold{background:#ffd43b}.tix .plain{border-color:#0000;background:none;font-size:16px;min-height:44px;text-decoration:underline}
+#gate.go .l{transform:translateX(-104%)}#gate.go .r{transform:translateX(104%)}#gate.go .val{transform:translateY(-110%)}#gate.go .tix{opacity:0;transform:scale(.9)}
+/* ตอนเต่าวาด */
+.bar{height:12px;background:#e4dfcc;border-radius:9px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#234a94,#dd5f7f,#ffb52e);border-radius:9px}
+.num{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#fffd;font:500 min(30vh,190px)/1 Mitr,sans-serif;color:#234a94}.num b{animation:num .55s both}@keyframes num{from{transform:scale(1.9);opacity:0}40%{transform:scale(1);opacity:1}to{transform:scale(.82);opacity:.75}}
+#cheer{position:absolute;right:8px;bottom:-4px;width:27%;max-width:130px;z-index:4;animation:up .5s cubic-bezier(.2,1.5,.4,1) both}#cheer img{position:static;padding:0;display:block;width:100%;height:auto}@keyframes up{from{transform:translateY(105%)}}
+.live{box-shadow:0 0 0 5px #ffb52e!important}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;border:0;padding:0;margin:0;background:none;max-width:none;max-height:none;overflow:hidden}#fx::backdrop{display:none}
+#code span{display:block;min-height:1.65em;margin:0 -16px;padding:0 16px;width:max-content;min-width:calc(100% + 32px)}#edits{margin:0 0 10px}#edits b{font-weight:600}#edits b:before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:#63264a;border-left:5px solid #ff8fb1;margin-right:8px;vertical-align:-1px}#hop{min-height:44px}
+#code .on{background:#ffd43b;color:#1c1910}#code .on *{color:#1c1910}#code .in{background:#3a4f86}
+@media(max-width:820px){.hang{gap:34px 18px}#hall .in,#view .body,#show .fit{grid-template-columns:minmax(0,1fr)}#hall{--floor:84px}#hall .in{min-height:0;gap:0}#hall .say{padding-bottom:18px}#hall h1{margin-top:18px}#heroBox{padding-right:22%}#heroBox:before{top:0}#now{justify-self:start;max-width:86%;font-size:15px;padding:6px 11px}#hero{border-width:11px;outline-offset:-14px}#girl{width:33%;right:-6px;bottom:14px}#invite .hang{padding-right:0;justify-content:center;padding-bottom:26px}#invite .art{width:calc(50% - 10px)}#invite .frame{height:150px;padding:9px}#invite .frame span{font-size:16px}#invite .hang{gap:26px 18px}#clap{position:relative;display:block;right:auto;bottom:-22px;width:150px;margin:auto}.wall{padding-top:36px}.hang{gap:32px 18px}#stage{height:min(50vh,92vw)}#show .frame{height:58vh}#show img{max-height:calc(58vh - 60px)}#show .fit{align-content:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<dialog id="gate" aria-labelledby="gt"><div class="cur l"></div><div class="cur r"></div><div class="val"></div>
+<div class="tix"><picture><source media="(prefers-reduced-motion:reduce)" srcset="aneesa-hi-still.webp"><img src="aneesa-hi.webp" alt="ครูอานีซาต้อนรับ" width="140" height="338"></picture><h2 id="gt">ยินดีต้อนรับ</h2><p>นิทรรศการ Python Art พร้อมให้ชมแล้ว</p><button class="gold" id="open">เปิดม่าน พร้อมเพลง</button><button class="plain" id="hush">เข้าชมแบบไม่มีเสียง</button></div></dialog>
 <header id="hall"><div class="in">
   <div class="say"><a class="btn" href="index.html">หน้ารวม Python Art</a><h1 id="title">นิทรรศการ Python Art</h1><p class="intro" id="intro">ทุกภาพในนี้วาดด้วยโค้ดที่นักเรียนแก้และออกแบบเอง</p>
     <div class="row" id="tools" hidden><select id="room" aria-label="เลือกห้อง"></select><select id="set" aria-label="เลือกชุดผลงาน"></select><button class="dark" id="play">ฉายขึ้นจอ</button></div></div>
@@ -106,12 +133,15 @@ pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono"
 <footer><div class="row"><span>ภาพทุกชิ้นวาดด้วย Python turtle</span><span class="sp"></span><a href="lab.html">ลองเขียนโค้ดเองในห้องทดลอง</a></div></footer>
 
 <dialog id="view" aria-labelledby="vt"><div class="row top"><button id="prev">ก่อนหน้า</button><button id="next">ถัดไป</button><span class="sp"></span><button id="shut">ปิด</button></div>
-  <div class="body"><div><div id="stage"></div><div class="row" style="margin-top:12px"><button class="dark" id="draw">ดูเต่าวาด</button></div><p id="say" role="status"></p></div>
-  <div><h2 id="vt"></h2><p id="who"></p><pre id="code" tabindex="0" aria-label="โค้ด Python"></pre><div class="row" style="margin-top:12px"><button id="copy">คัดลอกโค้ด</button><button id="lab">ลองแก้ในห้องทดลอง</button><button id="link">คัดลอกลิงก์ชิ้นนี้</button></div></div></div></dialog>
+  <div class="body"><div><div id="stage"></div><div class="row" style="margin-top:12px"><button class="dark" id="draw">ดูเต่าวาด</button></div><div class="bar" id="bar" hidden><i></i></div><p id="say" role="status"></p></div>
+  <div><h2 id="vt"></h2><p id="who"></p><div id="vv"></div><div class="row" id="edits" hidden><b></b><button id="hop">ดูจุดที่แก้</button></div><pre id="code" class="py" tabindex="0" aria-label="โค้ด Python"></pre><div class="row" style="margin-top:12px"><button id="copy">คัดลอกโค้ด</button><button id="lab">ลองแก้ในห้องทดลอง</button><button id="link">คัดลอกลิงก์ชิ้นนี้</button></div></div></div></dialog>
 
-<dialog id="show" aria-label="ฉายผลงาน"><div class="fit"><div class="frame"><img id="si" alt=""></div><div><h2 id="st"></h2><p id="sn"></p><p id="ss"></p></div></div><div class="row"><button id="hold">หยุดไว้</button><button id="end">ออก</button></div></dialog>
+<dialog id="show" aria-label="ฉายผลงาน"><div class="fit"><div class="frame"><img id="si" alt=""></div><div><h2 id="st"></h2><p id="sn"></p><p id="ss"></p><p id="sv"></p></div></div><div class="row"><button id="hold">หยุดไว้</button><button id="end">ออก</button></div></dialog>
 
 <script src="config.js"></script>
+<script src="music.js"></script>
+<script src="color.js"></script>
+<script src="diff.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" defer></script>
 <script>
@@ -134,24 +164,58 @@ const by = w => `${w.name} ${w.room}`, credit = w => w.sample ? `${w.title} ล�
 const SMALL = ['เข็มกลัด', 'การ์ด', 'พวงกุญแจ', 'แม่เหล็กติดตู้เย็น', 'สติกเกอร์ครู'];
 let turn = 0;
 const pace = new Map();
-async function turtle(box, w, code, stop) {
-  if (typeof Sk === 'undefined') throw 0; const me = ++turn, big = w.set === 'ห้องทดลอง' ? 600 : SMALL.includes(w.set) ? 1200 : 1800, gone = () => me !== turn || stop();
+async function turtle(box, w, code, stop, o = {}) {
+  if (typeof Sk === 'undefined') throw 0; const me = ++turn, big = w.set === 'ห้องทดลอง' ? 600 : SMALL.includes(w.set) ? 1200 : 1800, gone = () => me !== turn || stop(); let line = null;
   try { await Promise.all(['400', '500'].map(x => document.fonts.load(x + ' 40px Mitr', 'กA'))); } catch (e) {}
   if (gone()) return false;
   const go = async (target, n, most) => {
     const from = performance.now(), src = code.replace(/^ZOOM = [\d.]+/m, 'ZOOM = 2').replace(/^([ \t]*)turtle\.tracer\([^)]*\)/gm, `$1turtle.tracer(${n}, 5)`);
     Sk.TurtleGraphics = {target, width: big, height: big}; if (Sk.builtins) delete Sk.builtins.jseval;
-    Sk.configure({output: () => {}, __future__: Sk.python3, execLimit: null, yieldLimit: 80, killableWhile: true, killableFor: true, read: f => { if (Sk.builtinFiles.files[f] === undefined) throw 'File not found: ' + f; return Sk.builtinFiles.files[f]; }});
+    Sk.configure({output: () => {}, debugging: !!line, breakpoints: (f, l) => { if (f === '<stdin>.py' || f === '<stdin>') line && line(l); return false; }, __future__: Sk.python3, execLimit: null, yieldLimit: 80, killableWhile: true, killableFor: true, read: f => { if (Sk.builtinFiles.files[f] === undefined) throw 'File not found: ' + f; return Sk.builtinFiles.files[f]; }});
     await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, src, true), {'*': () => { if (gone() || performance.now() - from > most) throw 'STOP'; }}); return performance.now() - from;
   };
   try {
-    // รอบแรกวาดเร็ว ๆ แบบไม่โชว์เพื่อจับเวลา แล้วตั้งความเร็วให้วาดจริงประมาณ 9 วินาที
-    if (!pace.has(w.id)) { const t = el('div'); t.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden'; document.body.append(t); try { pace.set(w.id, Math.max(1, Math.round(await go(t, 30, 15000) * 30 / 9000))); } finally { t.remove(); } }
+    // รอบแรกวาดเร็ว ๆ แบบไม่โชว์เพื่อจับเวลา แล้วตั้งความเร็วให้วาดจริงประมาณ 9 วินาที ระหว่างนั้นนับถอยหลัง
+    const time = async () => { if (pace.has(w.id)) return; const t = el('div'); t.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden'; document.body.append(t); try { const ms = await go(t, 30, 15000) * 30, n = Math.max(1, Math.round(ms / 9000)); pace.set(w.id, {n, ms: Math.max(1200, ms / n)}); } finally { t.remove(); } };
+    await Promise.all([time(), o.count ? o.count(gone) : 0]);
     if (gone()) return false;
     const S = Math.min(box.clientWidth, box.clientHeight) * (big === 1800 ? 1800 / 1782 : 1), t = el('div', {className: 'turtle'}); t.style.width = t.style.height = S + 'px'; box.replaceChildren(t);
-    await go(t, pace.get(w.id), 90000); return !gone();
+    const p = pace.get(w.id), from = performance.now(); let end = false; line = o.line || null;
+    Music.draw(); const frame = () => { if (end || gone()) return; const x = Math.min(.98, (performance.now() - from) / p.ms); Music.heat(x); o.tick && o.tick(x); requestAnimationFrame(frame); }; frame();
+    try { p.ms = await go(t, p.n, 90000); } finally { end = true; line = null; if (gone() && me === turn) Music.calm(); } return !gone();
   } catch (e) { if (gone()) return false; throw e; }
 }
+
+// ---------- พลุกระดาษตอนวาดเสร็จ ----------
+function party(box) {
+  if (calm) return; const c = el('canvas', {id: 'fx'}), b = box.getBoundingClientRect(), W = c.width = innerWidth, H = c.height = innerHeight, g = c.getContext('2d'), K = ['#ffd43b', '#dd5f7f', '#4a86e0', '#ff8f5a', '#234a94', '#fff'];
+  // popover ทำให้ลอยเหนือหน้าต่างที่เปิดอยู่
+  c.popover = 'manual'; document.body.append(c); try { c.showPopover(); } catch (e) {}
+  const P = Array.from({length: 130}, (_, i) => { const l = i % 2; return {x: l ? b.left : b.right, y: b.bottom - 20, a: (l ? -1 : 1) * 0 + (l ? 1 : -1) * (120 + Math.random() * 420), u: -(480 + Math.random() * 620), r: Math.random() * 7, s: 6 + Math.random() * 8, k: K[i % 6]}; }); let t0 = performance.now(), last = t0;
+  (function f(t) { const d = Math.min(.04, (t - last) / 1000); last = t; g.clearRect(0, 0, W, H); for (const p of P) { p.u += 1050 * d; p.a *= .988; p.x += p.a * d; p.y += p.u * d; p.r += 7 * d; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.k; g.fillRect(-p.s / 2, -p.s / 3 * Math.cos(p.r * 2), p.s, p.s * .66 * Math.cos(p.r * 2)); g.restore(); } if (t - t0 < 2600) requestAnimationFrame(f); else c.remove(); })(t0);
+}
+
+// ---------- ไลก์และหัวใจ เครื่องละหนึ่งครั้งต่อชิ้น กดซ้ำเพื่อเอาออก ----------
+const ICON = {l: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21H4V10h3zm0-10 4-8c1.7 0 2.8 1.2 2.5 3l-.6 3.5H19a2 2 0 0 1 2 2.4l-1.4 7A2.6 2.6 0 0 1 17 21H7z"/></svg>', h: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 8.9A4.9 4.9 0 0 1 12 6.200a4.900 4.900 0 0 1 9 2.700C21 15 12 20.500 12 20.500z"/></svg>'};
+let mine = {}; try { mine = JSON.parse(localStorage.getItem('python-votes') || '{}'); } catch (e) {}
+const busy = {};
+function votes(w) {
+  const d = el('div', {className: 'votes'}); d.dataset.v = w.id;
+  for (const k of ['l', 'h']) { const b = el('button', {type: 'button', className: 'vt'}); b.dataset.k = k; b.innerHTML = ICON[k] + '<span></span>'; b.onclick = () => vote(w, k, b); d.append(b); }
+  paint(w, d); return d;
+}
+function paint(w, only) { for (const d of only ? [only] : document.querySelectorAll('[data-v="' + w.id + '"]')) for (const b of d.children) { const l = b.dataset.k === 'l', n = l ? w.likes : w.hearts, on = !!(mine[w.id] || {})[b.dataset.k]; b.lastChild.textContent = n; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', `${l ? 'ไลก์' : 'หัวใจ'} ${w.title} ตอนนี้ ${n}`); } }
+async function vote(w, k, b) {
+  const key = w.id + k; if (busy[key]) return; busy[key] = true; const p = k === 'l' ? 'likes' : 'hearts', m = mine[w.id] = mine[w.id] || {}, d = m[k] ? -1 : 1, keep = () => { try { localStorage.setItem('python-votes', JSON.stringify(mine)); } catch (e) {} };
+  m[k] = d > 0; w[p] = Math.max(0, w[p] + d); keep(); paint(w); if (d > 0) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); Music.pop(k === 'h'); }
+  // ส่งครั้งเดียว ไม่ส่งซ้ำเอง เพราะยอดอาจนับสองรอบ
+  let a; try { const c = new AbortController(), t = setTimeout(() => c.abort(), 30000); a = await fetch(API, {method: 'POST', signal: c.signal, body: JSON.stringify({act: 'gallery', vote: w.id, like: k === 'l' ? d : 0, heart: k === 'h' ? d : 0})}).then(r => r.json()); clearTimeout(t); } catch (e) { a = {ok: false}; }
+  busy[key] = false; if (a.ok && a.votes) { if (!busy[w.id + 'l']) w.likes = a.votes[0]; if (!busy[w.id + 'h']) w.hearts = a.votes[1]; } else { m[k] = d < 0; w[p] = Math.max(0, w[p] - d); keep(); if ($('view').open) $('say').textContent = a.msg || 'กดไม่สำเร็จ ลองใหม่อีกครั้ง'; }
+  paint(w);
+}
+// ดึงยอดล่าสุดเป็นระยะ เผื่อเปิดค้างไว้บนจอ
+async function fresh() { for (;;) { await wait(60000 + Math.random() * 15000); if (document.hidden) continue; const a = await ask({votes: true}); if (a.ok && a.votes) for (const w of items) { const v = a.votes[w.id]; if (v && !busy[w.id + 'l'] && !busy[w.id + 'h']) { [w.likes, w.hearts] = v; paint(w); if ($('show').open && $('st').textContent === w.title) $('sv').textContent = total(w); } } } }
+const total = w => `ไลก์ ${w.likes}  หัวใจ ${w.hearts}`;
 
 // ---------- ห้องจัดแสดง ----------
 function rooms() {
@@ -161,7 +225,7 @@ function rooms() {
     const l = list.filter(w => w.room === r), s = el('section', {className: 'wall'}), h = el('div', {className: 'hang'}); s.style.background = WALLS[all.indexOf(r) % WALLS.length];
     l.forEach((w, n) => {
       const k = Math.min(2.2, Math.max(.3, w.w / w.h)), b = el('button', {className: 'art', type: 'button'}, el('span', {className: 'frame'}, el('img', {src: w.thumb, alt: '', loading: 'lazy'})), el('span', {className: 'plate'}, el('b', {textContent: w.title}), w.name, el('br'), `${w.set} โค้ด ${w.lines} บรรทัด`));
-      b.style.setProperty('--r', w.w / w.h); b.style.setProperty('--h', Math.round(k > 1.3 ? 210 : k < .5 ? 330 : 270) + 'px'); b.style.setProperty('--fr', ['#e0ab45', '#1c1910', '#fbf6e6', '#8a4f25', '#d98a9b'][n % 5]); b.onclick = () => open_(w); h.append(b);
+      const it = el('div', {className: 'item'}, b, votes(w)); it.style.setProperty('--r', w.w / w.h); it.style.setProperty('--h', Math.round(k > 1.3 ? 210 : k < .5 ? 330 : 270) + 'px'); b.style.setProperty('--fr', ['#e0ab45', '#1c1910', '#fbf6e6', '#8a4f25', '#d98a9b'][n % 5]); b.onclick = () => open_(w); h.append(it);
     });
     s.append(el('div', {className: 'in'}, el('h2', {textContent: r}), el('p', {className: 'n', textContent: `${l.length} ชิ้น จากนักเรียน ${new Set(l.map(w => w.name)).size} คน`}), h), el('div', {className: 'skirt'}), el('div', {className: 'floor'})); return s;
   }));
@@ -170,7 +234,7 @@ function rooms() {
 $('room').onchange = $('set').onchange = rooms;
 
 // ---------- ชิ้นเด่นในห้องโถง วาดสดทีละชิ้น ----------
-let heroNow = null; const away = () => $('view').open || $('show').open || document.hidden;
+let heroNow = null; const away = () => $('gate').open || $('view').open || $('show').open || document.hidden;
 async function hero() {
   const order = items.length ? items.map(w => [Math.random(), w]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : SAMPLES;
   for (let i = 0; ; i = (i + 1) % order.length) {
@@ -179,9 +243,9 @@ async function hero() {
     if (calm) { still(); return; }
     if (!$('hero').children.length) still();
     const a = await full(w); if (away()) continue; let ok = false;
-    if (a.ok && a.code && a.code.length < 20000) { $('now').textContent = `เต่ากำลังวาด ${credit(w)}`; try { ok = await turtle($('hero'), w, a.code, away); } catch (e) {} }
+    if (a.ok && a.code && a.code.length < 20000) { $('now').textContent = `เต่ากำลังวาด ${credit(w)}`; $('hero').classList.add('live'); try { ok = await turtle($('hero'), w, a.code, away); } catch (e) {} $('hero').classList.remove('live'); if (ok) { Music.finish(true); party($('hero')); } else if (!away()) Music.calm(); }
     if (away() && !ok) { still(); continue; }
-    if (!ok) still(); $('now').textContent = credit(w); await wait(6000);
+    if (!ok) still(); $('now').textContent = credit(w); await wait(7000);
   }
 }
 $('hero').onclick = () => { if (!heroNow) return; if (!heroNow.sample) return open_(heroNow); try { localStorage.setItem('python-lab-send', heroNow.code); } catch (e) {} location.href = 'lab.html#send'; }; $('hero').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('hero').click(); } };
@@ -190,31 +254,51 @@ $('hero').onclick = () => { if (!heroNow) return; if (!heroNow.sample) return op
 let cur = null;
 async function open_(w) {
   cur = w; turn++; if (!list.includes(w)) { $('room').value = $('set').value = ''; rooms(); } at = list.indexOf(w);
-  $('vt').textContent = w.title; $('who').textContent = `${by(w)} ชุด${w.set}`; $('say').textContent = ''; $('code').textContent = 'กำลังโหลดโค้ด'; $('code').scrollTop = 0;
+  $('vt').textContent = w.title; $('who').textContent = `${by(w)} ชุด${w.set}`; $('vv').replaceChildren(votes(w)); $('edits').hidden = true; $('say').textContent = ''; $('bar').hidden = true; Music.calm(); $('code').textContent = 'กำลังโหลดโค้ด'; $('code').scrollTop = 0;
   $('stage').replaceChildren(el('img', {src: w.thumb, alt: `${w.title} ของ ${w.name}`})); for (const i of ['draw', 'copy', 'lab']) $(i).disabled = true; $('draw').textContent = 'ดูเต่าวาด';
-  $('prev').disabled = $('next').disabled = list.length < 2; if (!$('view').open) $('view').showModal(); history.replaceState(null, '', '#w=' + w.id);
-  const a = await full(w); if (cur !== w) return; $('code').textContent = a.ok ? a.code || 'ไม่มีโค้ด' : a.msg;
+  $('prev').disabled = $('next').disabled = list.length < 2; if (!$('view').open) $('view').showModal(); $('view').append($('musicBtn')); history.replaceState(null, '', '#w=' + w.id);
+  const a = await full(w); if (cur !== w) return; if (a.ok && a.code) { lines(a.code); edits(w, a.code); } else $('code').textContent = a.ok ? 'ไม่มีโค้ด' : a.msg;
   if (a.ok && a.code) { $('copy').disabled = $('lab').disabled = false; $('draw').disabled = a.code.length >= 20000; }
   if (a.ok && a.image) { const im = $('stage').querySelector('img'); if (im) im.src = 'data:image/jpeg;base64,' + a.image; }
 }
+let src = '', main = [], row = [];
+function lines(code) {
+  // แยกบรรทัดหลักกับบรรทัดในฟังก์ชันช่วยวาด เพื่อเลื่อนตามเฉพาะบรรทัดหลัก
+  src = code; const L = code.replace(/\r/g, '').split('\n'); let def = -1;
+  main = L.map(s => { if (!s.trim()) return def < 0; const n = s.search(/\S/); if (def >= 0 && n <= def) def = -1; if (def < 0 && /^\s*def /.test(s)) { def = n; return true; } return def < 0; });
+  row = L.map(s => el('span', {innerHTML: colorPython(s) || ' '})); $('code').replaceChildren(...row);
+}
+// เทียบกับต้นแบบ แล้วขึ้นสีบรรทัดที่นักเรียนแก้
+let hits = [], hop = 0;
+async function edits(w, code) {
+  const o = await pyOriginal(w.set, w.title, code); if (cur !== w || src !== code) return; const b = $('edits').firstChild;
+  if (!o) { if (w.set !== 'ห้องทดลอง') return; b.textContent = 'เขียนหรือหาโค้ดมาเอง'; $('hop').hidden = true; $('edits').hidden = false; return; }
+  hits = pyMark(row, pyDiff(o.code, code)); hop = 0; b.textContent = hits.length ? `${w.name} แก้ ${hits.length} บรรทัด` : 'ใช้โค้ดตามต้นแบบ'; $('hop').hidden = !hits.length; $('edits').hidden = false;
+}
+$('hop').onclick = () => { const e = hits[hop++ % hits.length], c = $('code'); c.scrollTo({top: e.offsetTop - c.offsetTop - c.clientHeight * .35, left: 0, behavior: calm ? 'auto' : 'smooth'}); };
+const count = async gone => { if (calm) return; const n = el('div', {className: 'num'}); $('stage').append(n); for (const x of [3, 2, 1]) { if (gone()) break; n.replaceChildren(el('b', {textContent: x})); Music.count(x); await wait(620); } n.remove(); if (!gone()) Music.count(0); };
 $('draw').onclick = async () => {
-  const w = cur, a = await full(w); $('draw').textContent = 'วาดใหม่'; $('say').textContent = 'เต่ากำลังวาด';
-  try { if (await turtle($('stage'), w, a.code, () => cur !== w || !$('view').open)) $('say').textContent = 'วาดเสร็จแล้ว'; }
-  catch (e) { $('say').textContent = 'โค้ดนี้วาดสดไม่ได้'; $('stage').replaceChildren(el('img', {src: 'data:image/jpeg;base64,' + a.image, alt: w.title})); }
+  const w = cur, a = await full(w), bar = $('bar').firstChild; if (cur !== w) return; $('draw').textContent = 'วาดใหม่'; $('say').textContent = 'เตรียมตัว เต่ากำลังจะวาด'; $('bar').hidden = false; bar.style.width = 0; document.getElementById('cheer')?.remove();
+  let top = 0, inner = 0, pt = 0, pi = 0; const mark = () => { if (top !== pt) { row[pt - 1]?.classList.remove('on'); const e = row[top - 1]; if (e) { e.classList.add('on'); const c = $('code'), y = e.offsetTop - c.offsetTop - c.clientHeight * .4; c.scrollTop += (y - c.scrollTop) * (Math.abs(y - c.scrollTop) > 400 ? 1 : .6); } pt = top; } if (inner !== pi) { row[pi - 1]?.classList.remove('in'); if (inner) row[inner - 1]?.classList.add('in'); pi = inner; } };
+  const clear = () => row.forEach(e => e.classList.remove('on', 'in'));
+  try {
+    clear(); const ok = await turtle($('stage'), w, a.code, () => cur !== w || !$('view').open, {count, line: l => { if (main[l - 1]) { top = l; inner = 0; } else inner = l; }, tick: x => { bar.style.width = x * 100 + '%'; $('say').textContent = `เต่ากำลังวาด ${Math.round(x * 100)}%`; mark(); }});
+    if (!ok) return; bar.style.width = '100%'; clear(); $('say').textContent = `วาดเสร็จแล้ว ปรบมือให้ ${w.name}`; Music.finish(); party($('stage')); $('stage').append(el('div', {id: 'cheer'}, el('img', {src: calm ? 'aneesa-clap-still.webp' : 'aneesa-clap.webp', alt: 'ครูอานีซาปรบมือ'})));
+  } catch (e) { if (cur !== w) return; Music.calm(); clear(); $('bar').hidden = true; $('say').textContent = 'โค้ดนี้วาดสดไม่ได้'; $('stage').replaceChildren(el('img', {src: 'data:image/jpeg;base64,' + a.image, alt: w.title})); }
 };
 const step = d => list.length && open_(list[(at + d + list.length) % list.length]); $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('shut').onclick = () => $('view').close();
-$('view').onclose = () => { turn++; cur = null; history.replaceState(null, '', location.pathname); };
+$('view').onclose = () => { document.body.append($('musicBtn')); turn++; cur = null; Music.calm(); history.replaceState(null, '', location.pathname); };
 $('view').onkeydown = e => { if (e.target.id === 'code') return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); };
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); $('say').textContent = m; } catch (e) { $('say').textContent = 'คัดลอกไม่ได้ ลองเลือกข้อความแล้วคัดลอกเอง'; } };
-$('copy').onclick = () => copy($('code').textContent, 'คัดลอกโค้ดแล้ว'); $('link').onclick = () => copy(location.href, 'คัดลอกลิงก์แล้ว');
-$('lab').onclick = () => { try { localStorage.setItem('python-lab-send', $('code').textContent); } catch (e) {} window.open('lab.html#send', '_blank'); };
+$('copy').onclick = () => copy(src, 'คัดลอกโค้ดแล้ว'); $('link').onclick = () => copy(location.href, 'คัดลอกลิงก์แล้ว');
+$('lab').onclick = () => { try { localStorage.setItem('python-lab-send', src); } catch (e) {} window.open('lab.html#send', '_blank'); };
 
 // ---------- ฉายขึ้นจอ เปลี่ยนภาพทุก 8 วินาที ----------
 let live = 0, held = false;
 $('play').onclick = async () => {
   if (!list.length) return; const me = ++live, all = [...new Set(items.map(w => w.room))]; held = false; $('hold').textContent = 'หยุดไว้'; $('show').showModal(); try { await $('show').requestFullscreen(); } catch (e) {}
   for (let i = 0; me === live; i = (i + 1) % list.length) {
-    const w = list[i]; $('show').style.setProperty('--wall', WALLS[all.indexOf(w.room) % WALLS.length]); $('si').src = w.thumb; $('si').alt = w.title; $('st').textContent = w.title; $('sn').textContent = by(w); $('ss').textContent = `${w.set} โค้ด ${w.lines} บรรทัด`;
+    const w = list[i]; $('show').style.setProperty('--wall', WALLS[all.indexOf(w.room) % WALLS.length]); $('si').src = w.thumb; $('si').alt = w.title; $('st').textContent = w.title; $('sn').textContent = by(w); $('ss').textContent = `${w.set} โค้ด ${w.lines} บรรทัด`; $('sv').textContent = total(w);
     full(w).then(a => { if (me === live && a.ok && a.image && $('st').textContent === w.title) $('si').src = 'data:image/jpeg;base64,' + a.image; }); full(list[(i + 1) % list.length]);
     for (let t = 0; t < 80 && me === live; t += held ? 0 : 1) await wait(100);
   }
@@ -223,12 +307,17 @@ $('hold').onclick = () => { held = !held; $('hold').textContent = held ? 'เล
 $('end').onclick = () => $('show').close(); $('show').onclose = () => { live++; if (document.fullscreenElement) document.exitFullscreen(); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('show').open) $('show').close(); });
 
+// ---------- ม่านทางเข้า เปิดครั้งแรกของแต่ละครั้งที่เข้าเว็บ ----------
+{ let seen = /^#w=/.test(location.hash); try { seen = seen || sessionStorage.getItem('python-gate'); } catch (e) {}
+  const enter = async loud => { Music.set(loud); try { sessionStorage.setItem('python-gate', '1'); } catch (e) {} $('gate').classList.add('go'); if (loud) { Music.start().then(() => Music.finish()); } await wait(calm ? 0 : 1500); $('gate').close(); };
+  $('open').onclick = () => enter(true); $('hush').onclick = () => enter(false); $('gate').oncancel = e => { e.preventDefault(); enter(false); }; if (!seen) $('gate').showModal(); }
+
 (async () => {
   const a = API ? await ask({}) : {ok: false, msg: 'หน้านี้เปิดได้จากเว็บที่ใส่ลิงก์ชีทแล้ว'};
   const start = () => { addEventListener('load', hero); if (document.readyState === 'complete') hero(); };
   if (!a.ok || !a.items) { start(); $('intro').textContent = a.items || !/ใส่ชั้น/.test(a.msg) ? a.msg : 'ห้องจัดแสดงยังไม่เปิด'; return; }
   $('title').textContent = document.title = a.info.title; $('intro').textContent = a.info.intro;
-  items = a.items.sort((x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}));
+  fresh(); items = a.items.map(w => ({likes: 0, hearts: 0, ...w})).sort((x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}));
   if (!items.length) { start(); return; }
   $('ivt').textContent = 'อยากแขวนผลงานบ้างไหม';
   const op = (s, t, l) => s.replaceChildren(new Option(t, ''), ...l.map(x => new Option(x, x)));

@@ -61,6 +61,7 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(900px,94vw);max-height
 dialog::backdrop{background:#000a}
 #big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:12px 0}
 #big img{max-width:100%;max-height:60vh;display:block;margin:auto}
+#dcode span{display:block;margin:0 -14px;padding:0 14px;width:max-content;min-width:calc(100% + 28px)}
 pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;border-radius:10px;padding:14px;font:13px/1.6 "JetBrains Mono",monospace}
 @media(max-width:700px){#bar{position:static;padding:12px}#bar h1{flex:1 0 100%}.row>label{flex:1 1 140px}.row select,.row input{width:100%}}
 #extools a{font-weight:600;padding:9px 4px;color:var(--go)}
@@ -105,15 +106,17 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 </div>
 <div id="pick" hidden></div><div id="sheets"></div><p id="empty" hidden></p>
 </main>
-<dialog id="dlg" aria-labelledby="dt"><div class="row" style="align-items:center"><h2 id="dt"></h2><span class="sp"></span><button id="shut">ปิด</button></div><span id="di"></span><div id="big"><img id="dimg" alt=""><pre id="dcode" tabindex="0"></pre></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="row" style="align-items:center"><h2 id="dt"></h2><span class="sp"></span><button id="shut">ปิด</button></div><span id="di"></span><div id="big"><img id="dimg" alt=""><div><p id="dn" style="margin:0 0 8px;font-weight:600"></p><pre id="dcode" class="py" tabindex="0"></pre></div></div></dialog>
 
 <script src="config.js"></script>
 <script src="qr.js"></script>
+<script src="color.js"></script>
+<script src="diff.js"></script>
 <script>
 const $ = i => document.getElementById(i), API = (window.PYTHON_SHEET || '').trim();
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const mem = { get(s, k) { try { return s.getItem(k); } catch (e) { return null; } }, set(s, k, v) { try { v == null ? s.removeItem(k) : s.setItem(k, v); } catch (e) {} } };
-let key = '', works = [], missions = [], mode = 'show', off = new Set(), expo = new Set(), labels = false, pics = new Map(), run = 0;
+let key = '', works = [], missions = [], mode = 'show', off = new Set(), expo = new Set(), labels = false, likes = {}, pics = new Map(), run = 0;
 
 async function ask(q) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
@@ -128,7 +131,7 @@ async function load() {
   if (a.ok && !(a.works && a.info)) return 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่';
   if (!a.ok) return /ใส่ชั้นแบบนี้/.test(a.msg) ? 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่' : a.msg || 'เปิดไม่ได้ ลองใหม่อีกครั้ง';
   const by = (x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}) || x.no - y.no || (x.time || 0) - (y.time || 0);
-  works = a.works.sort(by); missions = a.missions.sort(by); expo = new Set(a.expo || []); setInfo(a.info); fill(); return '';
+  works = a.works.sort(by); missions = a.missions.sort(by); expo = new Set(a.expo || []); likes = a.votes || {}; setInfo(a.info); fill(); return '';
 }
 $('login').onsubmit = async e => {
   e.preventDefault(); key = $('key').value.trim(); $('enter').disabled = true; $('err').textContent = 'กำลังเปิด';
@@ -248,11 +251,11 @@ async function pick(all, none, me) {
   shown = all; if (!all.length) return none('ยังไม่มีผลงานตรงกับที่เลือก');
   for (const w of all) {
     const p = el('button', {className: 'pic', type: 'button', title: 'ดูภาพใหญ่และโค้ด'}, el('i', {textContent: 'กำลังโหลด'})); p.dataset.id = w.id; p.dataset.alt = `${w.title} ของ ${w.name}`; p.onclick = () => open_(w); paint(p, w.id);
-    const b = el('button', {className: 'tg', type: 'button'}), c = el('div', {className: 'it'}, p, el('b', {textContent: w.title}), el('span', {textContent: `${w.name} ${who(w)}`}), b); c.dataset.it = w.id; b.onclick = () => expoSet([w], !expo.has(w.id)); $('pick').append(c);
+    const b = el('button', {className: 'tg', type: 'button'}), c = el('div', {className: 'it'}, p, el('b', {textContent: w.title}), el('span', {textContent: `${w.name} ${who(w)}`}), el('span', {className: 'lk'}), b); c.dataset.it = w.id; b.onclick = () => expoSet([w], !expo.has(w.id)); $('pick').append(c);
   }
   marks(); if (await fetchPics(all, me) && me === run) marks();
 }
-function marks(say) { document.querySelectorAll('[data-it]').forEach(c => { const y = expo.has(c.dataset.it), b = c.querySelector('.tg'); c.classList.toggle('on', y); b.textContent = y ? 'แสดงอยู่' : 'ยังไม่แสดง'; b.setAttribute('aria-pressed', y); }); const n = shown.filter(w => pics.has(w.id)).length; $('state').textContent = say || (n < shown.length ? `กำลังโหลดภาพ ${n} จาก ${shown.length}` : `แสดงอยู่ ${works.filter(w => expo.has(w.id)).length} ชิ้น`); }
+function marks(say) { document.querySelectorAll('[data-it]').forEach(c => { const y = expo.has(c.dataset.it), b = c.querySelector('.tg'); c.classList.toggle('on', y); const v = likes[c.dataset.it] || [0, 0]; c.querySelector('.lk').textContent = y ? `ไลก์ ${v[0]} หัวใจ ${v[1]}` : ''; b.textContent = y ? 'แสดงอยู่' : 'ยังไม่แสดง'; b.setAttribute('aria-pressed', y); }); const n = shown.filter(w => pics.has(w.id)).length; $('state').textContent = say || (n < shown.length ? `กำลังโหลดภาพ ${n} จาก ${shown.length}` : `แสดงอยู่ ${works.filter(w => expo.has(w.id)).length} ชิ้น`); }
 $('exAll').onclick = () => expoSet(shown, true); $('exNone').onclick = () => expoSet(shown, false);
 async function thumb(id) {
   const p = pics.get(id); if (!p || !p.src) return null; const im = new Image(); im.src = p.src; await im.decode();
@@ -291,7 +294,12 @@ function table(list, box) {
   }
 }
 
-function open_(w) { const p = pics.get(w.id); if (!p) return; $('dt').textContent = w.title; $('di').textContent = `${w.name} ${who(w)} ชุด${w.set}${w.time ? ' ส่งเมื่อ ' + new Date(w.time).toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}) : ''}${w.times > 1 ? ' ครั้งที่ ' + w.times : ''}`; $('dimg').src = p.src; $('dimg').alt = `${w.title} ของ ${w.name}`; $('dcode').textContent = p.code || 'ไม่มีโค้ด'; $('dlg').showModal(); }
+function open_(w) { const p = pics.get(w.id); if (!p) return; $('dt').textContent = w.title; $('di').textContent = `${w.name} ${who(w)} ชุด${w.set}${w.time ? ' ส่งเมื่อ ' + new Date(w.time).toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}) : ''}${w.times > 1 ? ' ครั้งที่ ' + w.times : ''}`; $('dimg').src = p.src; $('dimg').alt = `${w.title} ของ ${w.name}`; code_(w, p.code); $('dlg').showModal(); }
+async function code_(w, s) {
+  $('dn').textContent = ''; if (!s) { $('dcode').textContent = 'ไม่มีโค้ด'; return; } const rows = s.replace(/\r/g, '').split('\n').map(x => el('span', {innerHTML: colorPython(x) || ' '})); $('dcode').replaceChildren(...rows); $('dcode').scrollTop = 0;
+  const o = await pyOriginal(w.set, w.title, s); if (!rows[0].isConnected) return; if (!o) { $('dn').textContent = w.set === 'ห้องทดลอง' ? 'เขียนหรือหาโค้ดมาเอง' : 'ไม่พบโค้ดต้นแบบ'; return; }
+  const hit = pyMark(rows, pyDiff(o.code, s)); $('dn').textContent = hit.length ? `แก้จากต้นแบบ "${o.name}" ${hit.length} บรรทัด` : `ใช้โค้ดตามต้นแบบ "${o.name}" ยังไม่ได้แก้`; if (hit[0]) $('dcode').scrollTop = hit[0].offsetTop - $('dcode').offsetTop - 60;
+}
 $('shut').onclick = () => $('dlg').close();
 function fit() { $('sheets').style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 794); }
 addEventListener('resize', fit);
