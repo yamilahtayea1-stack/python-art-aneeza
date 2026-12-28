@@ -5,14 +5,15 @@
 <title>ภารกิจแก้โค้ด Python 20 ด่าน</title>
 <meta name="claude:search" content="ภารกิจแก้โค้ด Python turtle 20 ด่านสำหรับนักเรียน ม.4 แก้โค้ดให้ได้รูปตรงเป้าหมาย ตรวจให้ทันที มีคำใบ้ ตราผ่านด่าน เกียรติบัตรใส่ชื่อ และผลส่งครู หน้าสีเขียวฟ้า เรียกอีกอย่างว่า coding challenge, debug game, learn python turtle geometry">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&family=Mitr:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&family=Mitr&display=swap">
+<style>@font-face{font-family:'Playpen Sans Thai';src:url(hand-thai.woff2);unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC;size-adjust:88%;font-display:swap}@font-face{font-family:'Playpen Sans Thai';src:url(hand-latin.woff2);unicode-range:U+0-FF;size-adjust:88%;font-display:swap}</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#74ded6,#04211f);--ink:light-dark(#042b2a,#e3fbf8);--panel:light-dark(#fff,#0d3634);--line:light-dark(#042b2a,#5b9691);--hot:#c22f12;--soft:light-dark(#3c5f5c,#a9d0cb);--ok:light-dark(#0b6b34,#8be8ab);--err:light-dark(#a81820,#ffb7b0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",Sarabun,sans-serif;overflow-x:clip}
 main{max-width:1240px;margin:auto;padding:22px max(16px,2.5vw) 40px}
-h1,h2{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:500;line-height:1.2;margin:0}
+h1,h2{font-family:Playpen Sans Thai,Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:500;line-height:1.42;margin:0}
 h1{font-size:clamp(30px,5vw,46px)}h2{font-size:21px}p{margin:0}
 button,.btn{display:inline-flex;align-items:center;justify-content:center;font:600 16px "IBM Plex Sans Thai",Sarabun,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none}
 button:disabled{opacity:.55;cursor:default}
@@ -26,9 +27,9 @@ button:disabled{opacity:.55;cursor:default}
 .tile{position:relative;display:block;background:var(--panel);color:var(--ink);border-radius:14px;padding:10px;text-decoration:none;transition:transform .15s}
 .tile:hover{transform:translateY(-3px)}
 .tile img,.tile .free{display:block;width:100%;aspect-ratio:1;border-radius:8px;background:#fff}
-.tile .free{display:grid;place-items:center;color:#c22f12;font:500 21px Mitr,sans-serif;text-align:center}
+.tile .free{display:grid;place-items:center;color:#c22f12;font:500 21px Playpen Sans Thai,Mitr,sans-serif;text-align:center}
 .tile b{display:block;font-weight:600;margin-top:8px;line-height:1.35}
-.tile.done::after{content:"ผ่าน";position:absolute;right:4px;top:4px;width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:#c22f12;color:#fff;font:500 17px Mitr,sans-serif;border:3px solid #fff;transform:rotate(-12deg)}
+.tile.done::after{content:"ผ่าน";position:absolute;right:4px;top:4px;width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:#c22f12;color:#fff;font:500 17px Playpen Sans Thai,Mitr,sans-serif;border:3px solid #fff;transform:rotate(-12deg)}
 .tile.next{outline:4px solid var(--hot)}
 .top{justify-content:space-between;margin-bottom:12px}
 #task{font-size:18px;margin:6px 0 14px;max-width:68ch}
@@ -279,20 +280,20 @@ $('code').oninput = () => { if (now) put('c' + now.id, $('code').value); };
 const C = document.createElement('canvas'); C.width = 1754; C.height = 1240;
 async function drawCert() {
   const g = C.getContext('2d'), W = C.width, H = C.height, all = done.size === M.length, name = $('who').value.trim() || 'ชื่อ นามสกุล', room = $('room').value.trim();
-  try { await Promise.all([document.fonts.load('500 60px Mitr', 'กA'), document.fonts.load('600 30px "IBM Plex Sans Thai"', 'กA')]); } catch (e) {}
+  try { await Promise.all([document.fonts.load('500 60px Playpen Sans Thai', 'กA'), document.fonts.load('600 30px "IBM Plex Sans Thai"', 'กA')]); } catch (e) {}
   const art = get('art'), pic = art ? await img(art).catch(() => null) : null;
   g.fillStyle = '#0b4f4b'; g.fillRect(0, 0, W, H);
   // ลายขอบ วาดแบบเดียวกับด่าน 9 คือวงกลมเรียงหมุน
   g.lineWidth = 2; for (const [x, y] of [[0, 0], [W, 0], [0, H], [W, H]]) for (let i = 0; i < 24; i++) { g.strokeStyle = ['#74ded6', '#ffd34d', '#ff8a70'][i % 3]; g.beginPath(); g.arc(x + 130 * Math.cos(i * Math.PI / 12), y + 130 * Math.sin(i * Math.PI / 12), 130, 0, 7); g.stroke(); }
   g.fillStyle = '#fff'; g.beginPath(); g.roundRect(70, 70, W - 140, H - 140, 30); g.fill();
-  const fit = (s, x, y, size, w, f, c) => { do { g.font = `${f} ${size}px ${f === 500 ? 'Mitr' : '"IBM Plex Sans Thai"'}, sans-serif`; size -= 2; } while (g.measureText(s).width > w && size > 14); g.fillStyle = c; g.fillText(s, x, y); };
+  const fit = (s, x, y, size, w, f, c) => { do { g.font = `${f} ${size}px ${f === 500 ? 'Playpen Sans Thai' : '"IBM Plex Sans Thai"'}, sans-serif`; size -= 2; } while (g.measureText(s).width > w && size > 14); g.fillStyle = c; g.fillText(s, x, y); };
   g.textAlign = 'left'; const X = 150, RW = 820;
   fit(all ? 'เกียรติบัตร' : 'บันทึกความก้าวหน้า', X, 260, 96, RW, 500, '#c22f12');
   fit(all ? 'นักแก้โค้ด Python' : 'ภารกิจแก้โค้ด Python', X, 345, 50, RW, 500, '#0b4f4b');
   fit(name, X, 520, 82, RW, 500, '#06302e'); g.fillStyle = '#74ded6'; g.fillRect(X, 550, RW, 6);
   if (room) fit(room, X, 612, 38, RW, 600, '#3c5f5c');
   fit(all ? 'ผ่านครบ 20 ด่าน ทั้งวนซ้ำ ตัวแปร และฟังก์ชัน' : `ผ่านแล้ว ${done.size} จาก ${M.length} ด่าน`, X, 710, 38, RW, 600, '#06302e');
-  for (let i = 0; i < 20; i++) { const x = X + 30 + i % 10 * 82, y = 800 + (i > 9 ? 84 : 0), ok = done.has(i + 1); g.beginPath(); g.arc(x, y, 32, 0, 7); g.fillStyle = ok ? '#c22f12' : '#e4eeed'; g.fill(); g.textAlign = 'center'; g.font = '500 30px Mitr, sans-serif'; g.fillStyle = ok ? '#fff' : '#58716f'; g.fillText(i + 1, x, y + 11); }
+  for (let i = 0; i < 20; i++) { const x = X + 30 + i % 10 * 82, y = 800 + (i > 9 ? 84 : 0), ok = done.has(i + 1); g.beginPath(); g.arc(x, y, 32, 0, 7); g.fillStyle = ok ? '#c22f12' : '#e4eeed'; g.fill(); g.textAlign = 'center'; g.font = '500 30px Playpen Sans Thai,Mitr, sans-serif'; g.fillStyle = ok ? '#fff' : '#58716f'; g.fillText(i + 1, x, y + 11); }
   g.textAlign = 'left'; fit(new Date().toLocaleDateString('th-TH', {day: 'numeric', month: 'long', year: 'numeric'}), X, 1010, 34, RW, 600, '#3c5f5c');
   fit('ออกแบบภารกิจโดย ครูซา', X, 1062, 28, RW, 600, '#3c5f5c');
   g.strokeStyle = '#0b4f4b'; g.lineWidth = 6; g.beginPath(); g.roundRect(1040, 290, 560, 560, 24); g.fillStyle = '#fff'; g.fill(); g.stroke();

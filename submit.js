@@ -22,7 +22,7 @@
   // ขนาดจริง มิลลิเมตรต่อหนึ่งพิกเซลของภาพที่วาด ใช้ตอนครูพิมพ์ไปตัด
   const page = location.pathname.split('/').pop().replace(/\.html$/, '');
   const SHAPE = {}; if (page === 'cards') try { for (const d of JSON.parse(document.getElementById('data').textContent)) SHAPE[d.id] = d.shape; } catch (e) {}
-  const scale = () => page === 'cards' ? (SHAPE[location.hash.slice(1)] ? 94 / 824 : 97 / 1200) : {pins: 72.414 / 1200, name_cards: 90 / 1380, bookmarks: 45.15 / 582, keychains: 55 / 1200, magnets: 65 / 1200, stickers: 45 / 1200, lab: 0}[page] ?? 1 / 6;
+  const scale = () => page === 'cards' ? (SHAPE[location.hash.slice(1)] ? 94 / 824 : 97 / 1200) : {pins: 72.414 / 1200, name_cards: 90 / 1380, bookmarks: 45.15 / 582, keychains: 55 / 1200, magnets: 65 / 1200, lines: 65 / 1200, stickers: 45 / 1200, lab: 0}[page] ?? 1 / 6;
   let mm = 0;
   // รวมชั้นภาพ แล้วตัดขอบขาวออก
   function shot() {

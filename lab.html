@@ -5,7 +5,8 @@
 <title>ห้องทดลอง Python</title>
 <meta name="claude:search" content="หน้าทดลองเขียนและรันโค้ด Python บนเว็บ วางโค้ดเอง กดรันแล้วเห็นข้อความและภาพ turtle, matplotlib หรือ Pillow จากนั้นดูลายเป็นของจริง 13 อย่าง เช่น เข็มกลัด นามบัตร แก้วน้ำ เสื้อ ถุงผ้า ปรับขนาด สี ข้อความ และบันทึก PDF ขนาดจริง หน้าสีเหลืองสด ใช้บนมือถือได้ เรียกอีกอย่างว่า Python sandbox, turtle graphics playground, product mockup">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&family=Mitr:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&family=Mitr&display=swap">
+<style>@font-face{font-family:'Playpen Sans Thai';src:url(hand-thai.woff2);unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC;size-adjust:88%;font-display:swap}@font-face{font-family:'Playpen Sans Thai';src:url(hand-latin.woff2);unicode-range:U+0-FF;size-adjust:88%;font-display:swap}</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd43b,#1d1a10);--ink:light-dark(#1b1a17,#f7f0dc);--panel:light-dark(#fff,#2a261a);--line:light-dark(#1b1a17,#5d5439);--red:#e0341f;--soft:light-dark(#5b5648,#c3b997);--err:light-dark(#b3200e,#ff9c8d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -24,12 +25,12 @@ button:disabled{opacity:.45;cursor:default}
 <main>
 <style>
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px;margin-bottom:14px}
-h1{font:500 clamp(30px,5vw,42px)/1.15 Mitr,"IBM Plex Sans Thai",sans-serif;margin:0}
+h1{font:500 clamp(30px,5vw,42px)/1.4 Playpen Sans Thai,Mitr,"IBM Plex Sans Thai",sans-serif;margin:0}
 header p{margin:0}
 .lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 section{background:var(--panel);border:2px solid var(--line);border-radius:16px;overflow:hidden}
 .bar{padding:10px 12px;border-bottom:2px solid var(--line)}
-h2{font:500 18px Mitr,"IBM Plex Sans Thai",sans-serif;margin:0 auto 0 0}
+h2{font:500 18px Playpen Sans Thai,Mitr,"IBM Plex Sans Thai",sans-serif;margin:0 auto 0 0}
 #run{background:var(--red);border-color:var(--red);color:#fff;padding-inline:26px}
 .edit{display:flex;height:clamp(300px,58vh,620px);font:16px/24px "JetBrains Mono","IBM Plex Sans Thai",monospace}
 #nums{margin:0;padding:12px 8px 12px 12px;overflow:hidden;text-align:right;color:var(--soft);user-select:none;flex:none;min-width:44px;font:inherit}
@@ -488,8 +489,8 @@ function art(side = 0) {
 }
 const auto = () => native ? '#ffffff' : tone(ART || (ART = demo()));
 function words(g, w, h, s) {
-  if (!TXT.s) return; let z = TXT.size / 100 * h; g.font = `500 ${z}px Mitr,"IBM Plex Sans Thai",sans-serif`;
-  const m = g.measureText(TXT.s).width; if (m > w * .8) { z *= w * .8 / m; g.font = `500 ${z}px Mitr,"IBM Plex Sans Thai",sans-serif`; }
+  if (!TXT.s) return; let z = TXT.size / 100 * h; g.font = `500 ${z}px Playpen Sans Thai,Mitr,"IBM Plex Sans Thai",sans-serif`;
+  const m = g.measureText(TXT.s).width; if (m > w * .8) { z *= w * .8 / m; g.font = `500 ${z}px Playpen Sans Thai,Mitr,"IBM Plex Sans Thai",sans-serif`; }
   const round = M.id === 'pin' ? conf().w / conf().h : 1, y = h / 2 + (TXT.p - 1) * (h / 2 * round * (M.id === 'pin' || thing().round ? .68 : .84) - z * .35);
   const v = parseInt(TXT.c.slice(1), 16), dark = ((v >> 16) * 3 + (v >> 8 & 255) * 6 + (v & 255)) / 10 < 140;
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = z * .26; g.strokeStyle = dark ? '#ffffff' : '#1b1a17'; g.strokeText(TXT.s, w / 2, y); g.fillStyle = TXT.c; g.fillText(TXT.s, w / 2, y);
@@ -968,6 +969,7 @@ turtle.update()
 <script src="config.js"></script>
 <script src="submit.js"></script>
 <script src="diff.js"></script>
+<script src="drag.js"></script>
 <script src="color.js"></script>
 </body>
 </html>

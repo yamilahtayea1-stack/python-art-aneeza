@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ผลงานนักเรียน Python Art</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&family=Mitr:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&family=Mitr&display=swap">
+<style>@font-face{font-family:'Playpen Sans Thai';src:url(hand-thai.woff2);unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC;size-adjust:88%;font-display:swap}@font-face{font-family:'Playpen Sans Thai';src:url(hand-latin.woff2);unicode-range:U+0-FF;size-adjust:88%;font-display:swap}</style>
 <style>
 :root{--ink:#1e1b10;--bg:#e9ece4;--panel:#fff;--line:#c4c8bb;--soft:#5a5f50;--go:#1f4490;--mark:#ffd43b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",Sarabun,sans-serif}
 [hidden]{display:none!important}
-h1,h2{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:500;margin:0;line-height:1.3}
+h1,h2{font-family:Playpen Sans Thai,Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:500;margin:0;line-height:1.42}
 h1{font-size:26px}
 button,select,input{font:inherit;color:inherit;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:6px 12px}
 button{cursor:pointer;font-weight:600}
@@ -32,9 +33,9 @@ label{font-weight:600;font-size:14px;display:grid;gap:3px}
 .sheet{width:210mm;height:296mm;background:#fff;position:relative;overflow:hidden;color:#1e1b10}
 .show{padding:11mm 11mm 9mm;display:flex;flex-direction:column}
 .head{display:flex;justify-content:space-between;align-items:end;gap:6mm;border-bottom:.7mm solid #1e1b10;padding-bottom:2.5mm;margin-bottom:5mm}
-.head b{font:500 7mm/1.25 Mitr,sans-serif;display:block}
+.head b{font:500 7mm/1.5 Playpen Sans Thai,Mitr,sans-serif;display:block}
 .head span{font-size:4mm}
-.head .rm{font:500 7mm/1.25 Mitr,sans-serif;white-space:nowrap}
+.head .rm{font:500 7mm/1.5 Playpen Sans Thai,Mitr,sans-serif;white-space:nowrap}
 .foot{font-size:3.1mm;color:#5a5f50;text-align:right;padding-top:2mm}
 .grid{flex:1;min-height:0;display:grid;gap:5mm}
 .cell{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
@@ -42,15 +43,15 @@ label{font-weight:600;font-size:14px;display:grid;gap:3px}
 .pic img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .pic i{font-style:normal;color:#5a5f50;font-size:14px}
 .cap{text-align:center;padding-top:1.5mm;line-height:1.35}
-.cap b{display:block;font:500 var(--n) Mitr,sans-serif;overflow-wrap:anywhere}
+.cap b{display:block;font:500 var(--n)/1.45 Playpen Sans Thai,Mitr,sans-serif;overflow-wrap:anywhere}
 .cap span{font-size:var(--m);color:#45493c}
 .x{position:absolute;right:0;top:0;min-height:40px;width:40px;padding:0;border-radius:50%;font-size:18px;z-index:2}
 .pc{position:absolute}
 .pc img{display:block;width:100%;height:auto}
 .pc span{position:absolute;left:0;right:0;top:100%;font-size:2.7mm;line-height:4mm;text-align:center;white-space:nowrap;overflow:hidden}
 .pc.pin img{border-radius:50%;outline:.2mm solid #999}
-.pc.pin span{top:65.6mm;left:50%;right:auto;transform:translateX(-50%);font-size:2.1mm;line-height:2.8mm;background:#fff;border-radius:2mm;padding:0 1.5mm;max-width:27mm}
 .rule{position:absolute;left:9mm;right:9mm;bottom:3mm;font-size:3mm;display:flex;align-items:center;gap:3mm}
+.own{position:absolute;left:128mm;right:9mm;bottom:2.4mm;text-align:right;font-size:2.1mm;line-height:2.9mm;color:#444}.own p{margin:0;white-space:nowrap}
 .rule i{width:50mm;height:2mm;border:solid #1e1b10;border-width:0 .4mm .4mm}
 table{border-collapse:collapse;width:100%;font-size:3.3mm}
 th,td{border:.2mm solid #8d9184;height:5.7mm;padding:0 1mm;text-align:center}
@@ -78,7 +79,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 .lb{border:.3mm dashed #8d9184;padding:4mm;display:flex;gap:4mm;align-items:center;min-width:0;overflow:hidden}
 .lb svg{width:31mm;height:31mm;flex:none}
 .lb div{min-width:0}
-.lb b{display:block;font:500 5.4mm/1.25 Mitr,sans-serif;overflow-wrap:anywhere}
+.lb b{display:block;font:500 5.4mm/1.5 Playpen Sans Thai,Mitr,sans-serif;overflow-wrap:anywhere}
 .lb span{display:block;font-size:3.6mm;line-height:1.45}
 @page{size:A4 portrait;margin:0}
 @media print{body{background:#fff}#bar,#login,#pick,#empty,dialog,.x{display:none!important}#sheets{display:block;padding:0;zoom:1!important}.sheet{break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}}
@@ -101,7 +102,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
   </div>
   <div class="row h"><label style="flex:2 1 220px">หัวกระดาษ<input id="title" maxlength="70"></label><label style="flex:2 1 220px">บรรทัดรอง<input id="sub" maxlength="90" placeholder="เช่น ชื่อโรงเรียน หรือชื่อครู"></label></div>
   <form class="row" id="exform" hidden><label style="flex:1 1 200px">ชื่องาน<input id="exTitle" maxlength="80"></label><label style="flex:2 1 260px">คำแนะนำงาน<input id="exIntro" maxlength="300"></label><label>ชื่อนักเรียนที่คนทั่วไปเห็น<select id="exFull"><option value="">ชื่อต้นอย่างเดียว</option><option value="1">ชื่อและนามสกุล</option></select></label><button>บันทึก</button></form>
-  <div class="row" id="extools" hidden><button id="exAll">แสดงทุกชิ้นที่เห็น</button><button id="exNone">เอาออกทุกชิ้นที่เห็น</button><button id="exLabel" aria-pressed="false">ป้ายติดชิ้นงาน มี QR</button><a href="gallery.html" target="_blank" rel="noopener">เปิดหน้านิทรรศการ</a></div>
+  <div class="row" id="extools" hidden><button id="exAll">แสดงทุกชิ้นที่เห็น</button><button id="exNone">เอาออกทุกชิ้นที่เห็น</button><button id="ex3d">ทำภาพสามมิติใหม่</button><button id="exLabel" aria-pressed="false">ป้ายติดชิ้นงาน มี QR</button><a href="gallery.html" target="_blank" rel="noopener">เปิดหน้านิทรรศการ</a></div>
   <div class="row" style="align-items:center"><p id="state" role="status"></p><button id="back" hidden></button></div>
 </div>
 <div id="pick" hidden></div><div id="sheets"></div><p id="empty" hidden></p>
@@ -112,6 +113,9 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 <script src="qr.js"></script>
 <script src="color.js"></script>
 <script src="diff.js"></script>
+<script src="real.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" defer></script>
 <script>
 const $ = i => document.getElementById(i), API = (window.PYTHON_SHEET || '').trim();
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
@@ -223,10 +227,12 @@ function show(list, box) {
 // วางชิ้นงานขนาดจริงลง A4 เข็มกลัดเรียงแบบรังผึ้ง 11 วง ที่เหลือเรียงเป็นแถว
 function real(list, box) {
   const times = +$('copy').value, many = list.flatMap(w => Array(times).fill(w)), page = () => { const s = el('section', {className: 'sheet'}, el('div', {className: 'rule'}, el('i'), 'เส้นนี้ต้องยาว 5 ซม. ตั้งพิมพ์ที่ขนาดจริงหรือ 100%')); box.append(s); return s; };
-  const put = (s, w, x, y, wd, cls = '') => { const p = pics.get(w.id), e = el('div', {className: 'pc ' + cls}, el('img', {src: p.src, alt: `${w.title} ของ ${w.name}`}), el('span', {textContent: cls ? `${w.room} ที่ ${w.no}` : `${who(w)} ${w.name}`})); e.style.cssText = `left:${x}mm;top:${y}mm;width:${wd}mm`; s.append(e); };
+  const put = (s, w, x, y, wd, cls = '') => { const p = pics.get(w.id), e = el('div', {className: 'pc ' + cls}, el('img', {src: p.src, alt: `${w.title} ของ ${w.name}`}), cls ? '' : el('span', {textContent: `${who(w)} ${w.name}`})); e.style.cssText = `left:${x}mm;top:${y}mm;width:${wd}mm`; s.append(e); };
   const pin = many.filter(w => w.set === 'เข็มกลัด'), nine = $('pins').value === '9', side = nine ? [-1.25, -.25, .75] : [-1.5, -.5, .5, 1.5],
     spots = [[-1, side], [0, nine ? [-.75, .25, 1.25] : [-1, 0, 1]], [1, side]].flatMap(([x, l]) => l.map(y => [105 + x * (nine ? 62 : 61.14) - 35, 144.5 + y * (nine ? 76 : 70.6) - 35]));
-  for (let i = 0; i < pin.length; i += spots.length) { const s = page(); s.querySelector('.rule').style.right = 'auto'; s.classList.add('pins'); pin.slice(i, i + spots.length).forEach((w, k) => put(s, w, ...spots[k], 70, 'pin')); }
+  for (let i = 0; i < pin.length; i += spots.length) { const s = page(); s.querySelector('.rule').style.right = 'auto'; s.classList.add('pins'); const on = pin.slice(i, i + spots.length); on.forEach((w, k) => put(s, w, ...spots[k], 70, 'pin'));
+    // ชื่อเจ้าของอยู่ขอบล่างกระดาษ ไม่ติดบนเข็มกลัด
+    const a = side.length, b = spots.length - a; s.append(el('div', {className: 'own'}, ...[['ซ้าย', 0, a], ['กลาง', a, b], ['ขวา', b, spots.length]].map(([t, x, y]) => el('p', {textContent: on.slice(x, y).length ? `${t} บนลงล่าง: ` + on.slice(x, y).map(w => `${w.room} ที่ ${w.no}`).join(', ') : ''})))); }
   const X = 8, Y = 7, W = 194, H = 280, G = 3, T = 4.5, open = [];
   const size = w => { const p = pics.get(w.id); return [w.mm, w.mm * p.h / p.w]; };
   for (const w of many.filter(w => w.set !== 'เข็มกลัด').sort((a, b) => size(b)[1] - size(a)[1])) {
@@ -256,19 +262,21 @@ async function pick(all, none, me) {
   marks(); if (await fetchPics(all, me) && me === run) marks();
 }
 function marks(say) { document.querySelectorAll('[data-it]').forEach(c => { const y = expo.has(c.dataset.it), b = c.querySelector('.tg'); c.classList.toggle('on', y); const v = likes[c.dataset.it] || [0, 0]; c.querySelector('.lk').textContent = y ? `ไลก์ ${v[0]} หัวใจ ${v[1]}` : ''; b.textContent = y ? 'แสดงอยู่' : 'ยังไม่แสดง'; b.setAttribute('aria-pressed', y); }); const n = shown.filter(w => pics.has(w.id)).length; $('state').textContent = say || (n < shown.length ? `กำลังโหลดภาพ ${n} จาก ${shown.length}` : `แสดงอยู่ ${works.filter(w => expo.has(w.id)).length} ชิ้น`); }
-$('exAll').onclick = () => expoSet(shown, true); $('exNone').onclick = () => expoSet(shown, false);
+$('ex3d').onclick = () => { const l = shown.filter(w => expo.has(w.id)); l.length ? expoSet(l, true, true) : marks('ยังไม่มีชิ้นที่แสดงอยู่'); }; $('exAll').onclick = () => expoSet(shown, true); $('exNone').onclick = () => expoSet(shown, false);
 async function thumb(id) {
-  const p = pics.get(id); if (!p || !p.src) return null; const im = new Image(); im.src = p.src; await im.decode();
+  const p = pics.get(id); if (!p || !p.src) return null;
+  // ทำภาพสามมิติจากโค้ดก่อน ถ้าทำไม่ได้ค่อยใช้ภาพแบบแบน ความกว้างลงท้ายด้วยครึ่ง = ภาพสามมิติ
+  const w = works.find(x => x.id === id); if (w && Real.ok && p.code && p.code.length < 20000) try { const o = await Real.still(w, p.code, 560); for (const m of [560, 460, 380]) { const k = Math.min(1, m / Math.max(o.width, o.height)), c = el('canvas', {width: Math.round(o.width * k), height: Math.round(o.height * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o, 0, 0, c.width, c.height); for (const q of [.86, .7, .5]) { const s = c.toDataURL('image/webp', q); if (s.startsWith('data:image/webp') && s.length < 48000) return {id, w: o.width + .5, h: o.height, thumb: s}; } } } catch (e) {} const im = new Image(); im.src = p.src; await im.decode();
   for (const [m, q] of [[560, .8], [480, .7], [380, .65], [300, .55]]) for (const type of ['image/webp', 'image/jpeg']) {
     const k = Math.min(1, m / Math.max(p.w, p.h)), c = el('canvas', {width: Math.round(p.w * k), height: Math.round(p.h * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
     const s = c.toDataURL(type, q); if (s.startsWith('data:' + type) && s.length < 48000) return {id, w: p.w, h: p.h, thumb: s};
   }
   return null;
 }
-async function expoSet(list, on) {
-  list = list.filter(w => expo.has(w.id) !== on); if (!list.length) return marks();
-  const lock = v => document.querySelectorAll('.tg,#exAll,#exNone').forEach(b => b.disabled = v); lock(true); let m = '';
-  if (on) for (let i = 0; i < list.length && !m; i += 10) { marks(`กำลังขึ้นแสดง ${i} จาก ${list.length}`); const add = (await Promise.all(list.slice(i, i + 10).map(w => thumb(w.id)))).filter(Boolean); if (!add.length) { m = 'ภาพยังโหลดไม่เสร็จ รอสักครู่แล้วกดใหม่'; break; } const a = await ask({expo: {add}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }
+async function expoSet(list, on, again) {
+  if (!again) list = list.filter(w => expo.has(w.id) !== on); if (!list.length) return marks();
+  const lock = v => document.querySelectorAll('.tg,#exAll,#exNone,#ex3d').forEach(b => b.disabled = v); lock(true); let m = '';
+  if (on) for (let i = 0; i < list.length && !m; i += 5) { const add = []; for (const w of list.slice(i, i + 5)) { marks(`กำลังทำชิ้นงานสามมิติ ${i + add.length + 1} จาก ${list.length}`); const x = await thumb(w.id); if (x) add.push(x); } if (!add.length) { m = 'ภาพยังโหลดไม่เสร็จ รอสักครู่แล้วกดใหม่'; break; } const a = await ask({expo: {add}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }
   else { marks('กำลังเอาออก'); const a = await ask({expo: {remove: list.map(w => w.id)}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }
   lock(false); if (mode === 'expo') marks(m);
 }
