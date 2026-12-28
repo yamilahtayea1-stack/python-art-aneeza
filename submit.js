@@ -1,0 +1,48 @@
+// ปุ่มส่งผลงานให้ครู ใช้ร่วมกันทุกชุด ทำงานเมื่อใส่ลิงก์ใน config.js แล้ว
+(() => {
+  const URL_ = (window.PYTHON_SHEET || '').trim(), save = document.getElementById('save'), stage = document.getElementById('stage');
+  if (!URL_ || !save || !stage) return;
+  const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+  document.head.append(el('style', {textContent: `#sendBox{border:0;border-radius:16px;padding:18px;width:min(520px,94vw);max-height:94vh;overflow:auto;background:var(--panel,#fff);color:var(--ink,#111)}#sendBox::backdrop{background:#000a}
+#sendBox h2{margin:0 0 6px}#sendBox label{display:block;font-weight:600;margin-top:10px}#sendBox input{display:block;box-sizing:border-box;width:100%;min-height:44px;font:16px "IBM Plex Sans Thai",Sarabun,sans-serif;padding:8px 12px;border:2px solid var(--line,#333);border-radius:10px;background:var(--panel,#fff);color:var(--ink,#111)}
+#sendBox .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sendBox img{display:block;margin:10px auto;width:auto;height:auto;max-width:100%;max-height:34vh;object-fit:contain;border:1px solid #9aa;background:#fff}#sendBox p{margin:10px 0;min-height:1.5em;font-weight:600}#sendBox .btns{display:flex;flex-wrap:wrap;gap:8px}`}));
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const f = (id, o) => el('input', {id, required: true, autocomplete: 'off', ...o}), lab = (t, i) => el('label', {}, t, i);
+  const room = f('sRoom', {placeholder: '4/1'}), no = f('sNo', {placeholder: '9', inputMode: 'numeric'}), name = f('sName'), work = f('sWork', {maxLength: 80}), pic = el('img', {alt: 'ภาพผลงานที่จะส่ง'}), msg = el('p');
+  msg.setAttribute('role', 'status');
+  const go = el('button', {className: 'main', textContent: 'ส่งให้ครู'}), shut = el('button', {type: 'button', textContent: 'ปิด'});
+  const form = el('form', {}, el('h2', {textContent: 'ส่งผลงานให้ครู'}), pic, lab('ชื่อผลงาน', work), el('div', {className: 'two'}, lab('ชั้น', room), lab('เลขที่', no)), lab('ชื่อและนามสกุล', name), msg, el('div', {className: 'btns'}, go, shut));
+  const box = el('dialog', {id: 'sendBox'}, form); box.setAttribute('aria-label', 'ส่งผลงานให้ครู'); document.body.append(box);
+  // รวมชั้นภาพ แล้วตัดขอบขาวออก
+  function shot() {
+    const L = [...stage.querySelectorAll('canvas')].filter(c => c.width && getComputedStyle(c).visibility !== 'hidden' && getComputedStyle(c).display !== 'none').sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0));
+    if (!L.length) return null;
+    const W = L[0].width, H = L[0].height, a = el('canvas', {width: W, height: H}), g = a.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); for (const c of L) g.drawImage(c, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 740) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    if (x1 < 0) return null;
+    const p = W * .02; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(W, x1 + p); y1 = Math.min(H, y1 + p);
+    const k = Math.min(1, 1100 / Math.max(x1 - x0, y1 - y0)), o = el('canvas', {width: Math.round((x1 - x0) * k), height: Math.round((y1 - y0) * k)}), q = o.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, o.width, o.height); q.imageSmoothingQuality = 'high'; q.drawImage(a, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
+    return o.toDataURL('image/jpeg', .88);
+  }
+  const set = document.querySelector('h1').textContent.replace(/ ?Python.*$/, '').trim() || 'ห้องทดลอง';
+  const btn = el('button', {type: 'button', id: 'sendWork', textContent: 'ส่งผลงานให้ครู'}); save.after(btn);
+  const sync = () => btn.hidden = save.hidden; sync(); new MutationObserver(sync).observe(save, {attributes: true, attributeFilter: ['hidden']});
+  let data = null;
+  btn.onclick = () => {
+    data = shot(); const u = read('python-student') || read('python-mission-user') || {}, t = document.getElementById('name'), d = document.getElementById('v-DESIGNER');
+    pic.hidden = !data; if (data) pic.src = data; go.disabled = !data; msg.textContent = data ? '' : 'ยังไม่มีภาพ รันโค้ดให้เสร็จก่อน';
+    room.value = u.room || ''; no.value = u.no || ''; name.value = u.name || (d && d.value !== 'ครูซา' ? d.value : ''); work.value = t?.textContent.trim() || 'ลายของฉัน'; go.textContent = 'ส่งให้ครู'; box.showModal();
+  };
+  shut.onclick = () => box.close();
+  form.onsubmit = async e => {
+    e.preventDefault(); if (!data) return; go.disabled = true; msg.textContent = 'กำลังส่ง รอสักครู่';
+    try {
+      const code = document.getElementById('code')?.value || '', c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
+      const a = await fetch(URL_, {method: 'POST', signal: c.signal, body: JSON.stringify({act: 'work', room: room.value, no: no.value, name: name.value, set, work: work.value, code, image: data.split(',')[1]})}).then(r => r.json()); clearTimeout(t);
+      if (a.ok) { try { localStorage.setItem('python-student', JSON.stringify({room: a.room, no: a.no, name: a.name})); } catch (x) {} msg.textContent = a.again ? `ส่งใหม่แทนอันเดิมแล้ว (ครั้งที่ ${a.again})` : 'ส่งให้ครูแล้ว'; go.textContent = 'ส่งอีกครั้ง'; }
+      else msg.textContent = a.msg || 'ส่งไม่ได้ ลองใหม่อีกครั้ง';
+    } catch (x) { msg.textContent = 'ส่งไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่'; }
+    go.disabled = false;
+  };
+})();
