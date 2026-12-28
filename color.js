@@ -20,8 +20,8 @@
     const n = (bg.match(/[\d.]+/g) || [255, 255, 255]).map(Number), srgb = /srgb/.test(bg) ? 255 : 1; p.classList.toggle('lt', n[3] === 0 || (n[0] * .3 + n[1] * .59 + n[2] * .11) * srgb > 130);
   }
   const ORIG = {}; try { const e = document.getElementById('data'); if (!/missions/.test(location.pathname)) for (const d of JSON.parse(e.textContent)) if (d.code) ORIG[d.id] = d.code; } catch (e) {}
-  let last = null; const roll = () => { p.scrollTop = t.scrollTop; p.scrollLeft = t.scrollLeft; }, paint = () => { if (t.value !== last) { last = t.value; const o = window.pyDiff && ORIG[location.hash.slice(1)]; if (o) { const d = pyDiff(o, last); p.innerHTML = last.split('\n').map((x, i) => d[i] === undefined || /^DESIGNER\s*=/.test(x) ? colorPython(x) : `<mark>${colorPython(x)}</mark>`).join('\n') + '\n '; } else p.innerHTML = colorPython(last) + '\n '; roll(); } };
+  let last = null; const roll = () => { p.scrollTop = t.scrollTop; p.scrollLeft = t.scrollLeft; }, paint = e => { if (t.value !== last) { if (!e) { const r = t.getBoundingClientRect(); if (!r.height || r.top > innerHeight + 300 || r.bottom < -300) return; } last = t.value; const o = window.pyDiff && ORIG[location.hash.slice(1)]; if (o) { const d = pyDiff(o, last); p.innerHTML = last.split('\n').map((x, i) => d[i] === undefined || /^DESIGNER\s*=/.test(x) ? colorPython(x) : `<mark>${colorPython(x)}</mark>`).join('\n') + '\n '; } else p.innerHTML = colorPython(last) + '\n '; roll(); } };
   t.addEventListener('input', paint); t.addEventListener('scroll', roll); new ResizeObserver(() => { fit(); roll(); }).observe(t);
   // หน้าออกแบบเปลี่ยนค่าในช่องด้วยโปรแกรม จึงดูค่าเป็นระยะด้วย
-  setInterval(paint, 120); fit(); paint(); document.fonts?.ready.then(fit); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', fit);
+  setInterval(() => paint(), 150); fit(); paint(1); document.fonts?.ready.then(fit); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', fit);
 })();

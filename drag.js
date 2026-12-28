@@ -17,7 +17,7 @@
     const a = stage.getBoundingClientRect(), b = host.getBoundingClientRect(), u = a.width / 600, [w, h] = SIZE[s.tag], W = Math.max(26, w * s.k / 100 * u), H = Math.max(22, h * s.k / 100 * u);
     d.style.width = W + 'px'; d.style.height = H + 'px'; d.style.left = a.left - b.left - host.clientLeft + host.scrollLeft + s.x / 100 * a.width - W / 2 + 'px'; d.style.top = a.top - b.top - host.clientTop + host.scrollTop + (1 - s.y / 100) * a.height - H / 2 + 'px'; d.classList.toggle('round', s.tag === 3); t.style.fontSize = Math.max(9, Math.min(H * .42, 26)) + 'px';
   }
-  function look() { if (act) return; const n = read(), q = JSON.stringify(n) + str('DESIGNER') + stage.getBoundingClientRect().width; if (n.tag && !old && seen) { const r = stage.getBoundingClientRect(); if (r.bottom < 80 || r.top > innerHeight - 80) host.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); } old = n.tag; s = n; if (q !== seen || !d.hidden !== (n.tag > 0)) { seen = q; place(); } }
+  function look() { if (act) return; const n = read(), q = JSON.stringify(n) + str('DESIGNER') + stage.getBoundingClientRect().width; old = n.tag; s = n; if (q !== seen || !d.hidden !== (n.tag > 0)) { seen = q; place(); } }
   // ส่งค่ากลับผ่านช่องเดิมของหน้า โค้ดกับภาพจะเปลี่ยนตามเอง
   function put(n, v) { const e = document.getElementById('v-' + n); if (e) { if (e.value === String(v)) return; e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); } }
   function save() { put('TAGX', s.x); put('TAGY', s.y); put('TAGSIZE', s.k); }

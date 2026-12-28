@@ -316,7 +316,7 @@ dialog img{display:block;width:100%;max-height:62vh;object-fit:contain;backgroun
 {
 const $ = id => document.getElementById(id);
 const CARDS = JSON.parse($('data').textContent), KEY = 'python-biz-';
-let now = null, busy = false, again = false, timer, noteTimer;
+let cut = false, now = null, busy = false, again = false, timer, noteTimer;
 const load = id => { try { return localStorage.getItem(KEY + id); } catch (e) { return null; } };
 const keep = (id, v) => { try { v === null ? localStorage.removeItem(KEY + id) : localStorage.setItem(KEY + id, v); } catch (e) {} };
 // ชื่อผู้ออกแบบ พิมพ์ครั้งเดียว ใช้กับทุกแบบในหน้านี้
@@ -346,7 +346,7 @@ const quote = s => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 function setVar(name, value) {
   if (name === 'DESIGNER') setWho(unq(value));
   $('code').value = $('code').value.split('\n').map(l => { const m = l.match(LINE); return m && m[1] === name ? `${name} = ${value}    # ${m[3]}` : l; }).join('\n');
-  keep(now.id, $('code').value); clearTimeout(timer); timer = setTimeout(run, 350);
+  keep(now.id, $('code').value); if (busy) { cut = true; Sk.execLimit = 1; } clearTimeout(timer); timer = setTimeout(run, /^TAG/.test(name) ? 30 : 350);
 }
 function drawForm() {
   $('form').replaceChildren(...vars($('code').value).map(v => {
@@ -385,7 +385,7 @@ $('form').onsubmit = e => e.preventDefault();
 async function run() {
   if (busy) { again = true; return; }
   if (typeof Sk === 'undefined') { $('msg').textContent = 'โหลดไม่สำเร็จ เช็กอินเทอร์เน็ต แล้วโหลดหน้าใหม่'; return; }
-  busy = true;
+  busy = true; cut = false;
   const src = $('code').value.replace(/^ZOOM = \d+/m, 'ZOOM = 3'), box = document.createElement('div');
   box.style.cssText = 'position:absolute;inset:0;visibility:hidden'; $('stage').append(box);
   await fontReady(src);
@@ -396,7 +396,7 @@ async function run() {
     await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, src, true));
     [...$('stage').children].forEach(c => c !== box && c.remove()); box.style.visibility = ''; $('msg').textContent = '';
   } catch (e) {
-    box.remove(); const m = String(e), n = m.match(/on line (\d+)/);
+    box.remove(); if (cut) { cut = busy = false; if (again) { again = false; if (now) run(); } return; } const m = String(e), n = m.match(/on line (\d+)/);
     $('msg').textContent = /TimeLimit/.test(m) ? 'โค้ดทำงานนานเกินไป ลองลดจำนวนลงหรือกดคืนค่าเดิม' : `${n ? 'บรรทัด ' + n[1] + ': ' : ''}โค้ดมีจุดที่ผิด แก้แล้วกดรันอีกครั้ง หรือกดคืนค่าเดิม (${m})`;
   }
   busy = false; if (again) { again = false; run(); }
@@ -488,6 +488,7 @@ addEventListener('hashchange', route); window.PY_PAGE = {cards: CARDS, route, ge
 <script src="submit.js"></script>
 <script src="fix.js"></script>
 <script src="lib.js"></script>
+<script src="dock.js"></script>
 <script src="diff.js"></script>
 <script src="drag.js"></script>
 <script src="color.js"></script>

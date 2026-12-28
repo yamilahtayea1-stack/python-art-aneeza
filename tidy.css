@@ -37,7 +37,7 @@ body #kinds button{justify-content:center;text-align:center;line-height:1.25;pad
 body dialog #kind{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
 body dialog #kind button,body #sendBox .btns button,body dialog #close,body #lGo,body #keys button{justify-content:center;text-align:center;line-height:1.3;padding-left:8px;padding-right:8px}
 body dialog #kind button:last-child:nth-child(odd){grid-column:1/-1}
-body #sendBox .btns{display:grid;grid-template-columns:2fr 1fr}
+body #sendBox .btns{display:grid;grid-template-columns:1fr 1fr}
 body dialog #close:only-child,body dialog .row:has(>#close){width:100%}
 body dialog .row>#close{flex:1}body #lGo{width:100%}body .row:has(>a#go){width:100%}body #pic>#close,body dialog>button#close{width:100%}
 body dialog .row:has(>#dl[hidden])>#close,body dialog .row:has(>#dl):not(:has(>#send))>#close{grid-column:1/-1}

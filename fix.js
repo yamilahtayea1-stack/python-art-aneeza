@@ -49,6 +49,28 @@ def hls_to_rgb(h, l, s):
 }
 
 let done = false;
-window.skFix = () => { if (done || typeof Sk === 'undefined' || !Sk.builtinFiles) return; done = true; patch(); };
+window.skFix = () => { if (done || typeof Sk === 'undefined' || !Sk.builtinFiles) return; done = true; patch();
+  // โค้ดที่วาดทันที (tracer 0) ไม่ต้องหยุดพักทุกรอบของลูป ยังพักทุก 0.1 วินาทีให้หน้าเว็บขยับได้
+  const main = Sk.importMainWithBody; let keep = null;
+  Sk.importMainWithBody = function (n, dump, src, s) {
+    const fast = /tracer\(0, 0\)/.test(src) && Sk.yieldLimit; if (fast) Sk.killableWhile = Sk.killableFor = false;
+    const run = x => main.call(Sk, n, dump, x, s), cut = fast && s && (window.PY_PAGE || window.PY_FAST) && split(src); if (!cut) return run(src);
+    // ป้ายชื่ออยู่ชั้นบนสุดเสมอ ภาพด้านล่างไม่เปลี่ยนก็ใช้ภาพเดิม วาดใหม่แค่ป้าย
+    const {target: box, width: w, height: h} = Sk.TurtleGraphics, size = w + 'x' + h, tmp = () => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;visibility:hidden'; box.append(d); Sk.TurtleGraphics = {target: d, width: w, height: h}; return d; };
+    const flat = d => { const c = document.createElement('canvas'), g = c.getContext('2d'), L = [...d.querySelectorAll('canvas')].sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0)); c.width = w; c.height = h; for (const x of L) g.drawImage(x, 0, 0, w, h); d.remove(); return c; };
+    const put = src => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;z-index:2`; c.getContext('2d').drawImage(src, 0, 0); box.append(c); };
+    const top = () => { put(keep.c); if (!cut.tag) return; const d = tmp(); return Sk.misceval.chain(run(cut.tag), () => { put(flat(d)); }); };
+    if (keep && keep.key === cut.key && keep.size === size) return top();
+    const d = tmp(); return Sk.misceval.chain(run(cut.base), () => { keep = {key: cut.key, size, c: flat(d)}; return top(); });
+  };
+  function split(src) {
+    if (/bgcolor/.test(src)) return null; const i = src.lastIndexOf('# ===== ป้ายชื่อบนชิ้นงาน'); if (i < 0) return null; const low = src.slice(0, i), tail = src.slice(i);
+    if (!/^if DESIGNER and TAG > 0:\n    name_tag\([^\n]*\)\s*turtle\.update\(\)\s*$/m.test(tail) || (tail.match(/^\S/gm) || []).length !== 4) return null;
+    const at = low.indexOf('# ===== เตรียมปากกา'), v = low.match(/^TAG = (\d+)/m); if (at < 0 || !v) return null; const on = +v[1] > 0, body = low.slice(at); if (/\bTAG/.test(body.replace(/\bTAG == 0\b/g, ''))) return null;
+    const stop = body.slice(1).search(/^(?:def |# =====)/m); if (stop < 0) return null;
+    let key = low.replace(/^TAG = \d+/m, 'TAG = ' + +on).replace(/^TAG(COLOR|X|Y|SIZE) = .*$/gm, ''); const c = low.lastIndexOf('# ===== ชื่อผู้ออกแบบ'); if (on && c > at && !/\bDESIGNER\b/.test(low.slice(at, c))) key = key.replace(/^DESIGNER = .*$/m, '');
+    return {key, base: low + 'turtle.update()\n', tag: on ? low.slice(0, at) + body.slice(0, stop + 1) + tail : ''};
+  }
+};
 skFix();
 })();

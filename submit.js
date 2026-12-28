@@ -48,13 +48,14 @@
     pic.hidden = !data; if (data) pic.src = data; go.disabled = !data; msg.textContent = data ? '' : 'ยังไม่มีภาพ รันโค้ดให้เสร็จก่อน';
     room.value = u.room || ''; no.value = u.no || ''; name.value = u.name || (d && d.value !== 'ครูซา' ? d.value : ''); work.value = t?.textContent.trim() || 'ลายของฉัน'; go.textContent = 'ส่งให้ครู'; box.showModal();
   };
-  shut.onclick = () => box.close();
+  shut.onclick = () => { box.close(); if (shut.dataset.next) { delete shut.dataset.next; if (document.getElementById('all')) location.hash = '#all'; } };
+  box.addEventListener('close', () => { shut.textContent = 'ปิด'; delete shut.dataset.next; });
   form.onsubmit = async e => {
     e.preventDefault(); if (!data) return; go.disabled = true; msg.textContent = 'กำลังส่ง รอสักครู่';
     try {
       const code = document.getElementById('code')?.value || '', c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
       const a = await fetch(URL_, {method: 'POST', signal: c.signal, body: JSON.stringify({act: 'work', room: room.value, no: no.value, name: name.value, set, work: work.value, code, mm, image: data.split(',')[1]})}).then(r => r.json()); clearTimeout(t);
-      if (a.ok) { try { localStorage.setItem('python-student', JSON.stringify({room: a.room, no: a.no, name: a.name})); } catch (x) {} msg.textContent = a.again ? `ส่งใหม่แทนอันเดิมแล้ว (ครั้งที่ ${a.again})` : 'ส่งให้ครูแล้ว'; go.textContent = 'ส่งอีกครั้ง'; }
+      if (a.ok) { try { localStorage.setItem('python-student', JSON.stringify({room: a.room, no: a.no, name: a.name})); } catch (x) {} msg.textContent = a.again ? `ส่งใหม่แทนอันเดิมแล้ว (ครั้งที่ ${a.again})` : 'ส่งให้ครูแล้ว เก่งมาก'; go.textContent = 'ส่งอีกครั้ง'; if (document.getElementById('all')) { shut.textContent = 'ทำลายอื่นต่อ'; shut.dataset.next = 1; } }
       else msg.textContent = a.msg || 'ส่งไม่ได้ ลองใหม่อีกครั้ง';
     } catch (x) { msg.textContent = 'ส่งไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่'; }
     go.disabled = false;
