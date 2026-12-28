@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ผลงานนักเรียน Python Art</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&family=Mitr&display=swap">
-<style>@font-face{font-family:'Playpen Sans Thai';src:url(hand-thai.woff2);unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC;size-adjust:88%;font-display:swap}@font-face{font-family:'Playpen Sans Thai';src:url(hand-latin.woff2);unicode-range:U+0-FF;size-adjust:88%;font-display:swap}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="fonts.css">
+<script src="fonts.js"></script>
 <style>
 :root{--ink:#1e1b10;--bg:#e9ece4;--panel:#fff;--line:#c4c8bb;--soft:#5a5f50;--go:#1f4490;--mark:#ffd43b}
 *{box-sizing:border-box}
@@ -49,6 +50,7 @@ label{font-weight:600;font-size:14px;display:grid;gap:3px}
 .pc{position:absolute}
 .pc img{display:block;width:100%;height:auto}
 .pc span{position:absolute;left:0;right:0;top:100%;font-size:2.7mm;line-height:4mm;text-align:center;white-space:nowrap;overflow:hidden}
+.pc.rot img{position:absolute;left:0;top:100%;transform-origin:0 0;transform:rotate(-90deg)}
 .pc.pin img{border-radius:50%;outline:.2mm solid #999}
 .rule{position:absolute;left:9mm;right:9mm;bottom:3mm;font-size:3mm;display:flex;align-items:center;gap:3mm}
 .own{position:absolute;left:128mm;right:9mm;bottom:2.4mm;text-align:right;font-size:2.1mm;line-height:2.9mm;color:#444}.own p{margin:0;white-space:nowrap}
@@ -227,14 +229,16 @@ function show(list, box) {
 // วางชิ้นงานขนาดจริงลง A4 เข็มกลัดเรียงแบบรังผึ้ง 11 วง ที่เหลือเรียงเป็นแถว
 function real(list, box) {
   const times = +$('copy').value, many = list.flatMap(w => Array(times).fill(w)), page = () => { const s = el('section', {className: 'sheet'}, el('div', {className: 'rule'}, el('i'), 'เส้นนี้ต้องยาว 5 ซม. ตั้งพิมพ์ที่ขนาดจริงหรือ 100%')); box.append(s); return s; };
-  const put = (s, w, x, y, wd, cls = '') => { const p = pics.get(w.id), e = el('div', {className: 'pc ' + cls}, el('img', {src: p.src, alt: `${w.title} ของ ${w.name}`}), cls ? '' : el('span', {textContent: `${who(w)} ${w.name}`})); e.style.cssText = `left:${x}mm;top:${y}mm;width:${wd}mm`; s.append(e); };
+  const put = (s, w, x, y, wd, cls = '') => { const p = pics.get(w.id), e = el('div', {className: 'pc ' + cls}, el('img', {src: p.src, alt: `${w.title} ของ ${w.name}`}), cls ? '' : el('span', {textContent: `${who(w)} ${w.name}`})); e.style.cssText = `left:${x}mm;top:${y}mm;width:${wd}mm`; if (!cls && turned(w)) { const p = pics.get(w.id), a = w.mm; e.classList.add('rot'); e.style.height = a + 'mm'; e.firstChild.style.width = a + 'mm'; } s.append(e); };
   const pin = many.filter(w => w.set === 'เข็มกลัด'), nine = $('pins').value === '9', side = nine ? [-1.25, -.25, .75] : [-1.5, -.5, .5, 1.5],
     spots = [[-1, side], [0, nine ? [-.75, .25, 1.25] : [-1, 0, 1]], [1, side]].flatMap(([x, l]) => l.map(y => [105 + x * (nine ? 62 : 61.14) - 35, 144.5 + y * (nine ? 76 : 70.6) - 35]));
   for (let i = 0; i < pin.length; i += spots.length) { const s = page(); s.querySelector('.rule').style.right = 'auto'; s.classList.add('pins'); const on = pin.slice(i, i + spots.length); on.forEach((w, k) => put(s, w, ...spots[k], 70, 'pin'));
     // ชื่อเจ้าของอยู่ขอบล่างกระดาษ ไม่ติดบนเข็มกลัด
     const a = side.length, b = spots.length - a; s.append(el('div', {className: 'own'}, ...[['ซ้าย', 0, a], ['กลาง', a, b], ['ขวา', b, spots.length]].map(([t, x, y]) => el('p', {textContent: on.slice(x, y).length ? `${t} บนลงล่าง: ` + on.slice(x, y).map(w => `${w.room} ที่ ${w.no}`).join(', ') : ''})))); }
   const X = 8, Y = 7, W = 194, H = 280, G = 3, T = 4.5, open = [];
-  const size = w => { const p = pics.get(w.id); return [w.mm, w.mm * p.h / p.w]; };
+  const fits = (a, b) => Math.floor((W + G) / (a + G)) * Math.floor((H + G) / (b + T + G));
+  const turned = w => { const p = pics.get(w.id), a = w.mm, b = a * p.h / p.w; return b > 120 && b <= W && fits(b, a) > fits(a, b); };
+  const size = w => { const p = pics.get(w.id), a = w.mm, b = a * p.h / p.w; return turned(w) ? [b, a] : [a, b]; };
   for (const w of many.filter(w => w.set !== 'เข็มกลัด').sort((a, b) => size(b)[1] - size(a)[1])) {
     const [a, b] = size(w);
     if (a > W || b + T > H) { const s = el('section', {className: 'sheet'}); box.append(s); put(s, w, (210 - a) / 2, b > 286 ? 295.6 - b : (291 - b) / 2, a); continue; }

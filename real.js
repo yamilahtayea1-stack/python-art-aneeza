@@ -5,7 +5,7 @@
   // รันโค้ดเต่าทีละงาน ห้องแสดงภาพกับสามมิติใช้คิวเดียวกัน
   let chain = Promise.resolve(); window.SkQueue = f => { const r = chain.then(f, f); chain = r.catch(() => {}); return r; };
   async function draw(set, code) {
-    try { await Promise.all(['Mitr', 'Playpen Sans Thai'].map(x => document.fonts.load('400 40px ' + x, 'กA'))); } catch (e) {}
+    await fontReady(code);
     const lab = set === 'ห้องทดลอง', S = lab ? 600 : SMALL.includes(set) ? 1200 : 1800, box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden'; document.body.append(box); let out = '';
     let src = code.replace(/^ZOOM = [\d.]+/m, 'ZOOM = ' + (S === 1800 ? 3 : 2)).replace(/^([ \t]*)turtle\.tracer\([^)]*\)/gm, '$1turtle.tracer(0, 0)').replace(/^GUIDE = 1/m, 'GUIDE = 0').replace(/^( {4})seen = \{\}\n/m, "$1print('@@N' + repr([put(p) for p in faces]) + '@@')\n$1seen = {}\n");
     if (lab && !/tracer\(/.test(src)) src = src.replace(/^(import turtle.*|from turtle import \*.*)$/m, '$1\n') ;

@@ -5,8 +5,9 @@
 <title>ห้องทดลอง Python</title>
 <meta name="claude:search" content="หน้าทดลองเขียนและรันโค้ด Python บนเว็บ วางโค้ดเอง กดรันแล้วเห็นข้อความและภาพ turtle, matplotlib หรือ Pillow จากนั้นดูลายเป็นของจริง 13 อย่าง เช่น เข็มกลัด นามบัตร แก้วน้ำ เสื้อ ถุงผ้า ปรับขนาด สี ข้อความ และบันทึก PDF ขนาดจริง หน้าสีเหลืองสด ใช้บนมือถือได้ เรียกอีกอย่างว่า Python sandbox, turtle graphics playground, product mockup">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&family=Mitr&display=swap">
-<style>@font-face{font-family:'Playpen Sans Thai';src:url(hand-thai.woff2);unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC;size-adjust:88%;font-display:swap}@font-face{font-family:'Playpen Sans Thai';src:url(hand-latin.woff2);unicode-range:U+0-FF;size-adjust:88%;font-display:swap}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="fonts.css">
+<script src="fonts.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd43b,#1d1a10);--ink:light-dark(#1b1a17,#f7f0dc);--panel:light-dark(#fff,#2a261a);--line:light-dark(#1b1a17,#5d5439);--red:#e0341f;--soft:light-dark(#5b5648,#c3b997);--err:light-dark(#b3200e,#ff9c8d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -369,6 +370,7 @@ async function run() {
   const box = document.createElement('div'); $('fit').replaceChildren(box); $('fit').dataset.w = w; $('fit').dataset.h = h;
   $('text').classList.toggle('art', art); $('stage').hidden = !art; $('save').hidden = !art; $('see').hidden = true; fit();
   if (innerWidth <= 800) { code.blur(); $('state').scrollIntoView({block: 'start'}); }
+  if (art) await fontReady(src);
   Sk.TurtleGraphics = {target: box, width: w, height: h, animate: !$('fast').checked};
   Sk.configure({
     output: print, inputfun: ask, inputfunTakesPrompt: true, __future__: Sk.python3,

@@ -1,6 +1,6 @@
 // เทียบโค้ดของนักเรียนกับโค้ดต้นแบบ แล้วบอกว่าแก้บรรทัดไหน
 (() => {
-  const split = s => s.replace(/"Mitr, Kanit, Arial"/g, '"Playpen Sans Thai, Mitr, Arial"').replace(/\r/g, '').replace(/\s+$/, '').split('\n').map(x => x.replace(/\s+$/, '')), key = s => (s.match(/^\s*([A-Za-z_]\w*)\s*=/) || [])[1];
+  const split = s => fontSame(s).replace(/\r/g, '').replace(/\s+$/, '').split('\n').map(x => x.replace(/\s+$/, '')), key = s => (s.match(/^\s*([A-Za-z_]\w*)\s*=/) || [])[1];
   // คืนอาร์เรย์ตามบรรทัดของ b : undefined = เหมือนเดิม, null = เพิ่มใหม่, ข้อความ = ของเดิม
   window.pyDiff = (a, b) => {
     a = split(a); b = split(b); const out = new Array(b.length); let s = 0, x = a.length, y = b.length;

@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>นิทรรศการ Python Art</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&family=Mitr&display=swap">
-<style>@font-face{font-family:'Playpen Sans Thai';src:url(hand-thai.woff2);unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC;size-adjust:88%;font-display:swap}@font-face{font-family:'Playpen Sans Thai';src:url(hand-latin.woff2);unicode-range:U+0-FF;size-adjust:88%;font-display:swap}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="fonts.css">
+<script src="fonts.js"></script>
 <style>
 :root{--ink:#1c1910;--sun:#ffd43b;--paper:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -181,7 +182,7 @@ let turn = 0;
 const pace = new Map();
 async function turtle(box, w, code, stop, o = {}) {
   if (typeof Sk === 'undefined') throw 0; const me = ++turn, big = w.set === 'ห้องทดลอง' ? 600 : SMALL.includes(w.set) ? 1200 : 1800, gone = () => me !== turn || stop(); let line = null;
-  try { await Promise.all(['Mitr', 'Playpen Sans Thai'].map(x => document.fonts.load('400 40px ' + x, 'กA'))); } catch (e) {}
+  await fontReady(code);
   if (gone()) return false;
   const go = (target, n, most) => SkQueue(async () => {
     if (gone()) throw 'STOP'; const from = performance.now(), src = code.replace(/^ZOOM = [\d.]+/m, 'ZOOM = ' + (big === 1800 ? 3 : 2)).replace(/^([ \t]*)turtle\.tracer\([^)]*\)/gm, `$1turtle.tracer(${n}, 5)`);
