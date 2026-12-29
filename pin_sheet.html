@@ -157,12 +157,12 @@ $('fit').onclick = () => set({zoom: Math.round(face() / cut() * 97), x: 0, y: 0}
 $('face').onclick = () => { pressed = !pressed; $('face').ariaPressed = pressed; draw(); };
 for (const i of ['zoom', 'turn']) $(i).oninput = e => set({[i]: +e.target.value});
 $('back').oninput = e => set({back: e.target.value});
-try { for (const i of ['fw', 'cw']) $(i).value = localStorage.getItem('pin-' + i) || $(i).value; } catch (e) {}
+try { for (const i of ['fw', 'cw']) $(i).value = localStorage.getItem('pin-' + i) || $(i).value; if ($('fw').value === '55' && $('cw').value === '67') $('cw').value = 55; } catch (e) {}
 $('many').onchange = () => draw();
-const sizes = () => { try { for (const i of ['fw', 'cw']) localStorage.setItem('pin-' + i, $(i).value); } catch (e) {} say(+$('cw').value < +$('fw').value ? 'กระดาษตัดต้องกว้างกว่าหน้าเข็มกลัด' : '', true); draw(); };
-const CUT = {34: 46, 44: 54, 54: 66, 55: 67, 58: 70}, cutFor = f => { try { return +localStorage.getItem('pin-cut-' + f) || CUT[f] || f + 12; } catch (e) { return CUT[f] || f + 12; } };
+const sizes = () => { try { for (const i of ['fw', 'cw']) localStorage.setItem('pin-' + i, $(i).value); } catch (e) {} say(+$('cw').value < +$('fw').value ? 'กระดาษตัดต้องไม่เล็กกว่าหน้าเข็มกลัด' : '', true); draw(); };
+const CUT = {34: 46, 44: 54, 54: 66, 55: 55, 58: 70}, cutFor = f => { try { return +localStorage.getItem('pin-cut-' + f) || CUT[f] || f + 12; } catch (e) { return CUT[f] || f + 12; } };
 const mark = () => document.querySelectorAll('#size button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === $('fw').value));
-$('fw').oninput = () => { $('cw').value = cutFor(+$('fw').value); sizes(); mark(); }; $('cw').oninput = () => { if (+$('cw').value > +$('fw').value) try { localStorage.setItem('pin-cut-' + $('fw').value, $('cw').value); } catch (e) {} sizes(); };
+$('fw').oninput = () => { $('cw').value = cutFor(+$('fw').value); sizes(); mark(); }; $('cw').oninput = () => { if (+$('cw').value >= +$('fw').value) try { localStorage.setItem('pin-cut-' + $('fw').value, $('cw').value); } catch (e) {} sizes(); };
 $('size').onclick = e => { const b = e.target.closest('button'); if (b) { $('fw').value = b.dataset.s; $('fw').oninput(); } }; mark();
 let drag = null;
 $('edit').onpointerdown = e => { if (!pins[now]) return; drag = [e.clientX, e.clientY, pins[now].x, pins[now].y]; $('edit').setPointerCapture(e.pointerId); };

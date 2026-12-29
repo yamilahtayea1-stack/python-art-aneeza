@@ -70,7 +70,7 @@ dialog img{display:block;width:100%;max-height:62vh;object-fit:contain;backgroun
   <div class="row top"><a class="btn" href="#all">ดูทุกแบบ</a><div class="row"><a class="btn" id="prev">ก่อนหน้า</a><a class="btn" id="next">ถัดไป</a></div></div>
   <h1 id="name"></h1>
   <div class="work">
-    <div class="pane"><div id="frame"><div id="stage"></div><i></i></div><p style="margin-top:8px">นอกเส้นประจะพับไปด้านหลัง เส้นนี้ไม่ติดไปกับภาพ</p><p id="msg" role="alert"></p>
+    <div class="pane"><div id="frame"><div id="stage"></div><i></i></div><p style="margin-top:8px">นอกเส้นประจะพับไปด้านหลัง ขนาด 55 ตัดตรงเส้นประพอดี เส้นนี้ไม่ติดไปกับภาพ</p><p id="msg" role="alert"></p>
       <div id="mine" hidden><div class="row"><label class="btn main" id="mpick">ใส่รูปของเรา<input type="file" id="mfile" accept="image/*" multiple></label><button id="mdel">ลบรูปนี้</button><button id="mfit">จัดใหม่</button></div><div id="mlist"></div><div id="mtool"><label for="mzoom">ขนาดรูป</label><input type="range" id="mzoom" min="40" max="400"><label for="mturn">หมุนรูป</label><input type="range" id="mturn" min="-180" max="180"></div><p id="mtip" role="status"></p></div>
       <div class="row"><button class="main" id="save">บันทึกหรือพิมพ์</button><button id="reset">คืนค่าเดิม</button></div></div>
     <div class="pane" id="editpane"><h2>เปลี่ยนตรงนี้ได้</h2><form id="form"></form></div>
@@ -795,7 +795,7 @@ $('copy').onclick = async () => {
 };
 // ---------- บันทึกภาพ 1 วง หรือแผ่น A4 เลือกขนาดหน้าเข็มกลัดได้ ----------
 // กระดาษต้องกว้างกว่าหน้าเข็มกลัด เพราะขอบพับไปด้านหลัง ตัวเลขนี้แก้ได้ให้ตรงกับแผ่นตัดของเครื่อง
-const CUT = {34: 46, 44: 54, 54: 66, 55: 67, 58: 70}; let face = 58, cutw = 70;
+const CUT = {34: 46, 44: 54, 54: 66, 55: 55, 58: 70}; let face = 58, cutw = 70;
 const cutFor = f => { try { return +localStorage.getItem('pin-cut-' + f) || CUT[f]; } catch (e) { return CUT[f]; } };
 try { const f = +localStorage.getItem('pin-size'); if (CUT[f]) face = f; } catch (e) {} cutw = cutFor(face);
 function layout(D, gap = .6) {
@@ -845,7 +845,7 @@ function show(kind) {
     if (by && unq(by.value)) g.fillText('ออกแบบโดย ' + unq(by.value), 9 * mm, y, 66 * mm);
     g.textAlign = 'right'; g.fillText(`หน้าเข็มกลัด ${face} มม. ตัด ${cutw} มม.`, 201 * mm, y, 66 * mm);
   }
-  document.querySelectorAll('#size button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === face)); if (document.activeElement !== $('cutw')) $('cutw').value = cutw; $('cutw').min = face + 4;
+  document.querySelectorAll('#size button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === face)); if (document.activeElement !== $('cutw')) $('cutw').value = cutw; $('cutw').min = face;
   document.querySelector('[data-k=sheet]').textContent = `แผ่น A4 ${spots(false).length} วง`; document.querySelector('[data-k=sheet9]').textContent = `แผ่น A4 ${spots(true).length} วง เว้นห่าง`;
   $('img').src = c.toDataURL('image/png'); shown = [c, kind]; $('dlnote').textContent = '';
   $('tip').textContent = sheet ? 'พิมพ์ที่ขนาดจริงหรือ 100% แล้ววัดเส้นด้านล่างต้องยาว 5 ซม. ตัดตามขอบวง' : 'นำภาพนี้ไปใส่ในหน้าจัดหลายลายในแผ่นเดียวได้';
@@ -853,7 +853,7 @@ function show(kind) {
 }
 $('save').onclick = () => { show('one'); $('pic').showModal(); };
 $('size').onclick = e => { const b = e.target.closest('button'); if (!b) return; face = +b.dataset.s; cutw = cutFor(face); try { localStorage.setItem('pin-size', face); } catch (x) {} show(shown[1]); };
-$('cutw').oninput = () => { const v = +$('cutw').value; if (!(v >= face + 4 && v <= 100)) return; cutw = v; try { localStorage.setItem('pin-cut-' + face, v); } catch (x) {} show(shown[1]); };
+$('cutw').oninput = () => { const v = +$('cutw').value; if (!(v >= face && v <= 100)) return; cutw = v; try { localStorage.setItem('pin-cut-' + face, v); } catch (x) {} show(shown[1]); };
 $('cutw').onchange = () => { $('cutw').value = cutw; };
 $('kind').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); };
 $('close').onclick = () => $('pic').close();
