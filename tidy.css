@@ -26,8 +26,8 @@ body .kinds button:first-child:nth-last-child(odd){grid-column:1/-1}
 body .row.top:has(>.btn){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:stretch}
 body .row.top:has(>.btn)>.row{display:grid;grid-template-columns:1fr 1fr}
 body .row.top .btn{padding:8px 4px}
-body #one .row:has(>#save),body .row:has(>#run):not(.bar),body .row:has(>#sample),body .row:has(>#prt),body .row:has(>a#go),body .row:has(>#del),body .row:has(>#full),body .row:has(>#pdf),body .row:has(>#dl){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
-body .row:has(>#save)>*,body .row:has(>#run):not(.bar)>*,body .row:has(>#sample)>*,body .row:has(>#prt)>*,body .row:has(>a#go)>*,body .row:has(>#del)>*,body .row:has(>#full)>*,body .row:has(>#pdf)>*,body .row:has(>#dl)>*{justify-content:center;text-align:center;line-height:1.3;padding-left:8px;padding-right:8px}
+body #one .row:has(>#save),body .row:has(>#run):not(.bar),body .row:has(>#sample),body .row:has(>#prt),body .row:has(>a#go):has(>#hub),body .row:has(>#del),body .row:has(>#full),body .row:has(>#pdf),body .row:has(>#dl){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+body .row:has(>#save)>*,body .row:has(>#run):not(.bar)>*,body .row:has(>#sample)>*,body .row:has(>#prt)>*,body .row:has(>a#go):has(>#hub)>*,body .row:has(>#del)>*,body .row:has(>#full)>*,body .row:has(>#pdf)>*,body .row:has(>#dl)>*{justify-content:center;text-align:center;line-height:1.3;padding-left:8px;padding-right:8px}
 body #one .row>#save,body .row>#prt,body .row>#full,body .row:has(>#dl)>#dl{grid-column:1/-1}
 body .row:has(>#run):not(.bar)>:not(button):not(a){grid-column:1/-1;text-align:left;padding:0}
 body .row:has(>#run):not(.bar)>a:last-of-type:nth-of-type(odd){grid-column:1/-1}
@@ -39,7 +39,7 @@ body dialog #kind button,body #sendBox .btns button,body dialog #close,body #lGo
 body dialog #kind button:last-child:nth-child(odd){grid-column:1/-1}
 body #sendBox .btns{display:grid;grid-template-columns:1fr 1fr}
 body dialog #close:only-child,body dialog .row:has(>#close){width:100%}
-body dialog .row>#close{flex:1}body #lGo{width:100%}body .row:has(>a#go){width:100%}body #pic>#close,body dialog>button#close{width:100%}
+body dialog .row>#close{flex:1}body #lGo{width:100%}body .row:has(>a#go):has(>#hub){width:100%}body #pic>#close,body dialog>button#close{width:100%}
 body dialog .row:has(>#dl[hidden])>#close,body dialog .row:has(>#dl):not(:has(>#send))>#close{grid-column:1/-1}
 body #keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}body #keys button{padding:6px 2px}
 body .row>#hub{grid-column:1/-1}body .row.top:has(>.btn)>.row{align-items:stretch;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
