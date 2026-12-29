@@ -40,6 +40,7 @@
     start, set, get on() { return on; }, build, play, state: (m, h) => { mode = m; heat = h || 0; },
     calm() { if (mode !== 'calm') { mode = 'calm'; step = 0; } heat = 0; },
     draw() { mode = 'draw'; heat = 0; step = 0; }, heat(h) { heat = Math.max(0, Math.min(1, h)); },
+    duck(v) { if (C) out.gain.setTargetAtTime(v ? .1 : 1.1, C.currentTime, .15); },
     count(n) { if (on && C && C.state === 'running') { tone(C.currentTime, n ? 72 : 84, .22, n ? .18 : .5, 'triangle'); } },
     pop(h) { if (on && C && C.state === 'running') { const t = C.currentTime; bell(t, h ? 84 : 79, .16); bell(t + .08, h ? 91 : 86, .16); } },
     finish(quiet) { mode = 'calm'; heat = 0; step = 0; if (!on || !C || C.state !== 'running') return; const t = C.currentTime + .02, k = quiet ? .5 : 1; next = t + (quiet ? 1.2 : 2); kick(t, .6 * k); hiss(t, .16 * k, 1.3, 5000); [65, 69, 72, 77].forEach(m => tone(t, m, .1 * k, 1.4, 'triangle')); [77, 81, 84, 89, 93, 96].forEach((m, i) => bell(t + .09 * i, m, .12 * k)); }

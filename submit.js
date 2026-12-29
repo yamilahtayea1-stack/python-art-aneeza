@@ -24,11 +24,13 @@
   const SHAPE = {}; if (page === 'cards') try { for (const d of JSON.parse(document.getElementById('data').textContent)) SHAPE[d.id] = d.shape; } catch (e) {}
   const scale = () => page === 'cards' ? (SHAPE[location.hash.slice(1)] ? 105 / 824 : 91 / 1200) : {pins: 72.414 / 1200, name_cards: 90 / 1380, bookmarks: 50.17 / 582, keychains: 50.5 / 1200, acrylic: 100 / 1200, magnets: (location.hash.startsWith('#m-') ? 500 / 9 : 52) / 1200, lines: 500 / 9 / 1200, stickers: 50.5 / 1200, lab: 0}[page] ?? 1 / 6;
   let mm = 0;
+  // รูปที่ผู้ใช้ใส่เองไม่ถูกส่งไป วาดช่องรูปหน้ายิ้มแทน
+  function blank(g, c, u) { const r = +c.dataset.r || 186, dot = (x, y, z) => { g.beginPath(); g.arc((300 + x) * u, (300 - y) * u, z * u, 0, 7); g.fill(); }; g.fillStyle = c.dataset.mine; dot(0, 0, r + 2); g.fillStyle = g.strokeStyle = '#fff'; for (const s of [-1, 1]) dot(s * r * .26, r * .12, r * .08); g.lineWidth = r * .07 * u; g.lineCap = 'round'; g.beginPath(); g.arc(300 * u, 300 * u, r * .42 * u, Math.PI / 6, Math.PI * 5 / 6); g.stroke(); }
   // รวมชั้นภาพ แล้วตัดขอบขาวออก
   function shot() {
     const L = [...stage.querySelectorAll('canvas')].filter(c => c.width && getComputedStyle(c).visibility !== 'hidden' && getComputedStyle(c).display !== 'none').sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0));
     if (!L.length) return null;
-    const W = L[0].width, H = L[0].height, a = el('canvas', {width: W, height: H}), g = a.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); for (const c of L) g.drawImage(c, 0, 0, W, H);
+    const W = L[0].width, H = L[0].height, a = el('canvas', {width: W, height: H}), g = a.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); for (const c of L) if (c.dataset.mine) blank(g, c, W / 600); else g.drawImage(c, 0, 0, W, H);
     const d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
     for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 740) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
     if (x1 < 0) return null;
