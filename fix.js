@@ -54,6 +54,8 @@ window.skFix = () => { if (done || typeof Sk === 'undefined' || !Sk.builtinFiles
   const main = Sk.importMainWithBody; let keep = null;
   Sk.importMainWithBody = function (n, dump, src, s) {
     const fast = /tracer\(0, 0\)/.test(src) && Sk.yieldLimit; if (fast) Sk.killableWhile = Sk.killableFor = false;
+    // Skulpt หยุดพักกลางคันแล้วบางครั้งข้ามคำสั่งวาดไป ภาพขาดบางชิ้น ลายในเว็บวาดจบเร็วจึงรันรวดเดียว และกันลูปไม่รู้จบด้วยเวลา
+    if (fast && /^DESIGNER = /m.test(src)) { Sk.yieldLimit = null; if (Sk.execLimit == null) { Sk.execLimit = 15000; Sk.killableWhile = Sk.killableFor = true; } }
     const run = x => main.call(Sk, n, dump, x, s), cut = fast && s && (window.PY_PAGE || window.PY_FAST) && split(src); if (!cut) return run(src);
     // ป้ายชื่ออยู่ชั้นบนสุดเสมอ ภาพด้านล่างไม่เปลี่ยนก็ใช้ภาพเดิม วาดใหม่แค่ป้าย
     const {target: box, width: w, height: h} = Sk.TurtleGraphics, size = w + 'x' + h, tmp = () => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;visibility:hidden'; box.append(d); Sk.TurtleGraphics = {target: d, width: w, height: h}; return d; };
