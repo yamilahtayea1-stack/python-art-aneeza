@@ -17,7 +17,7 @@ const lvDone = l => ['f', 'a', 'b'].filter(x => st.done[`l${l.id}-${x}`]).length
 let sending = false;
 const note = t => { $('sync').textContent = t; };
 async function flush() {
-  if (!API || sending) return; sending = true;
+  if (!API || sending || !(get('basics-queue') || []).length) return; sending = true; note('กำลังส่งผลให้ครู');
   try {
     let q;
     while ((q = get('basics-queue') || []).length) {
@@ -138,12 +138,12 @@ async function check(q, code) {
 const paint = s => esc(s).replace(/(&quot;.*?&quot;|&#39;.*?&#39;)|(#.*)|\b(if|elif|else|for|while|in|def|return|import|from|and|or|not|break|continue|True|False|None)\b|\b(print|input|int|float|str|len|range|sum|max|min|sorted|round)\b(?=\()|\b(\d+(?:\.\d+)?)\b/gm, (x, s, c, k, b, m) => s ? `<span class="s">${s}</span>` : c ? `<span class="c">${c}</span>` : k ? `<span class="k">${k}</span>` : b ? `<span class="b">${b}</span>` : `<span class="m">${m}</span>`);
 function editor(id, start, {onCheck, onRun, checkText = 'ตรวจคำตอบ', onSend} = {}) {
   const ta = el('textarea', {id: 'code', spellcheck: false, autocapitalize: 'off', autocomplete: 'off', value: st.code[id] ?? start}); ta.setAttribute('aria-label', 'เขียนโค้ด Python'); ta.setAttribute('autocorrect', 'off');
-  const pre = el('pre'), num = el('div', {className: 'n'}); pre.setAttribute('aria-hidden', 'true'); num.setAttribute('aria-hidden', 'true');
-  const ed = el('div', {className: 'ed'}, num, pre, ta), out = el('div', {className: 'out'}), keys = el('div', {className: 'keys'}), acts = el('div', {className: 'acts'});
-  const draw = () => { pre.innerHTML = paint(ta.value) + '\n'; const n = ta.value.split('\n').length; num.textContent = Array.from({length: n}, (_, i) => i + 1).join('\n'); ed.style.setProperty('--h', Math.min(520, Math.max(170, n * 26 + 52)) + 'px'); roll(); };
-  const roll = () => { pre.scrollTop = num.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; };
+  const pre = el('pre'); pre.setAttribute('aria-hidden', 'true');
+  const ed = el('div', {className: 'ed'}, pre, ta), out = el('div', {className: 'out'}), keys = el('div', {className: 'keys'}), acts = el('div', {className: 'acts'});
+  // แต่ละบรรทัดตัดขึ้นบรรทัดใหม่เองเมื่อจอแคบ เลขบรรทัดจึงยังตรง
+  const draw = () => { pre.innerHTML = ta.value.split('\n').map(x => `<div>${paint(x) || ' '}</div>`).join(''); };
   const ins = (t, back = 0) => { ta.focus({preventScroll: true}); ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); if (back) ta.selectionStart = ta.selectionEnd = ta.selectionEnd - back; ta.dispatchEvent(new Event('input')); };
-  ta.oninput = () => { st.code[id] = ta.value; keep(); draw(); }; ta.onscroll = roll;
+  ta.oninput = () => { st.code[id] = ta.value; keep(); draw(); };
   ta.onkeydown = e => {
     if (e.isComposing) return; const a = ta.selectionStart, line = ta.value.slice(ta.value.lastIndexOf('\n', a - 1) + 1, a);
     if (e.key === 'Tab' && !e.shiftKey && !ta.dataset.esc) { e.preventDefault(); ins('    '); }
@@ -174,6 +174,11 @@ function editor(id, start, {onCheck, onRun, checkText = 'ตรวจคำต�
   idle(); draw(); return el('div', {className: 'win'}, el('div', {className: 'bar', textContent: 'โค้ดของฉัน.py'}), ed, keys, acts, out);
 }
 
+function party() {
+  if (calm) return; const box = el('div', {className: 'party'}), C = ['#f0386b', '#ff8a00', '#0ca678', '#1c7ed6', '#7a4fd0', '#ffd43b'];
+  for (let i = 0; i < 46; i++) { const p = el('i'); p.style.cssText = `left:${Math.random() * 100}%;background:${C[i % 6]};animation-delay:${Math.random() * .5}s;--x:${Math.random() * 120 - 60}px;border-radius:${i % 3 ? 3 : 50}px`; box.append(p); }
+  document.body.append(box); setTimeout(() => box.remove(), 3200);
+}
 // ---------- โจทย์ที่ตรวจได้ ใช้ร่วมกันทุกด่านและภารกิจ ----------
 function task(item, title, q, after) {
   const msg = el('div', {className: 'msg', hidden: true}); msg.setAttribute('role', 'status');
@@ -187,7 +192,7 @@ function task(item, title, q, after) {
     if (!code.trim()) { msg.textContent = 'ยังไม่มีโค้ด เริ่มเขียนก่อนนะ'; return; }
     const r = await check(q, code); if (r.err?.head?.startsWith('โหลด') || r.err?.soft) { msg.textContent = r.err.head + ' ' + r.err.text; return; }
     if (!st.done[item]) st.tries[item] = (st.tries[item] || 0) + 1; keep();
-    if (r.ok) { pass(item, title, code); msg.className = 'msg good'; msg.replaceChildren(el('b', {textContent: 'ถูกต้อง ผ่านแล้ว!'}), el('p', {textContent: 'ถ้าเพื่อนถาม ลองอธิบายว่าแต่ละบรรทัดทำอะไร'})); sol.hidden = false; after?.(msg); return; }
+    if (r.ok) { pass(item, title, code); msg.className = 'msg good'; msg.replaceChildren(el('b', {textContent: 'ถูกต้อง ผ่านแล้ว!'}), el('p', {textContent: 'ถ้าเพื่อนถาม ลองอธิบายว่าแต่ละบรรทัดทำอะไร'})); sol.hidden = false; party(); after?.(msg); return; }
     msg.className = 'msg bad';
     msg.replaceChildren(el('b', {textContent: r.err ? r.err.head : r.why ? 'อีกนิดเดียว' : 'ผลยังไม่ตรงเป้าหมาย'}), el('p', {textContent: r.err ? r.err.text : r.why || (q.chk ? 'เทียบผลของเรากับเป้าหมายอีกครั้ง: ' + q.goal : r.T.in ? `เมื่อป้อน ${r.T.in.join(', ')}` : r.T.add ? `เมื่อเรียก ${r.T.add}` : 'เทียบทีละบรรทัด')}));
     if (r.err && r.T?.in && !/^SyntaxError/.test(r.err.raw)) msg.append(el('p', {textContent: `ตอนทดสอบด้วยค่า ${r.T.in.join(', ')}`}));
@@ -217,18 +222,27 @@ function level(l, s) {
   if (s === 't') { const tail = el('div'), say = el('p', {textContent: '', role: 'status'}); if (st.done[id('t')]) tail.append(next()); body = el('div', {className: 'two'}, el('div', {className: 'tell'}, talk(l.play.say, 'aneesa-hi-still.webp'), say), el('div', {}, editor(id('t'), l.play.code, {onRun: (r, code) => { if (r.err) return; if (code.trim() === l.play.code.trim() && !st.done[id('t')]) { say.textContent = 'รันได้แล้ว ลองแก้โค้ดสักจุดแล้วรันอีกครั้ง'; return; } say.textContent = 'เยี่ยม แก้แล้วรันได้ ผลเปลี่ยนตามที่คิดไหม'; pass(id('t'), name + ' ลอง', code); tail.replaceChildren(next()); }}), tail)); }
   const q = {f: l.fix, a: l.make[0], b: l.make[1]}[s];
   if (q) body = task(id(s), `${name} ${STEP[i][1]}`, q, m => { nav.children[i].classList.add('d'); m.append(next()); });
-  W.replaceChildren(el('div', {className: 'crumb'}, goBtn('แผนที่', 'home', ''), el('h2', {textContent: name})), el('p', {textContent: l.sub}), nav, body);
+  W.style.setProperty('--c', `color-mix(in srgb,${HUE[l.id - 1]} 42%,#fff)`); W.className = 'band tint';
+  W.replaceChildren(head(name, l.sub, isle(l.sign, HUE[l.id - 1], lvDone(l) === 3)), nav, body);
 }
 function mission(m) {
-  const a = el('input', {id: 'hand', inputMode: 'text', autocomplete: 'off'}), r = el('p', {className: 'lbl'}), f = el('form', {className: 'hand'}, a, el('button', {textContent: 'ตรวจ'})), more = el('div', {hidden: !st.done['m-' + m.id]}); r.setAttribute('role', 'status'); let n = 0;
-  a.setAttribute('aria-label', 'คำตอบที่คิดด้วยมือ');
-  f.onsubmit = e => { e.preventDefault(); const v = parseFloat(a.value.replace(/,/g, '').replace('−', '-')); if (Number.isNaN(v)) { r.textContent = 'พิมพ์คำตอบเป็นตัวเลขก่อนนะ'; return; } n++; const ok = Math.abs(v - m.hand.a) < 1e-6; r.textContent = ok ? 'ถูกต้อง ' + m.hand.how : n < 2 ? 'ยังไม่ใช่ ลองคิดอีกครั้ง' : 'เฉลย ' + m.hand.how; if (ok || n > 1) more.hidden = false; };
-  const L2 = M.filter(x => x.g === m.g), nx = L2[L2.indexOf(m) + 1];
-  more.append(el('h3', {textContent: 'ให้โค้ดช่วยตรวจ', style: 'font-size:24px;margin:22px 0 12px'}), task('m-' + m.id, `ภารกิจ ${m.g} ${m.t}`, m, x => x.append(el('div', {className: 'next'}, nx ? goBtn('ภารกิจถัดไป', 'm-' + nx.id) : goBtn('กลับห้องภารกิจ', 'missions')))));
-  W.replaceChildren(el('div', {className: 'crumb'}, goBtn('ห้องภารกิจ', 'missions', ''), el('h2', {textContent: m.t})), el('p', {textContent: `${m.g} · ${m.topic} · ใช้ความรู้จากด่าน ${m.use.join(', ')}`}), el('div', {className: 'tell'}, talk(m.story), el('p', {className: 'lbl', textContent: 'คิดด้วยมือก่อน: ' + m.hand.q}), f, r), more);
+  const item = 'm-' + m.id, L2 = M.filter(x => x.g === m.g), nx = L2[L2.indexOf(m) + 1], [color, draw] = window.ART[m.id]; let k = 0, n = 0;
+  const pic = el('span'), cap = el('span', {className: 'cap'}), play = el('button', {type: 'button', className: 'play'}, pic, cap);
+  const show = () => { const [g, t] = draw(k); pic.innerHTML = `<svg viewBox="0 0 240 180" aria-hidden="true">${g}</svg>`; cap.textContent = t; pic.className = ''; void pic.offsetWidth; pic.className = k ? 'pop' : ''; }; play.onclick = () => { k++; show(); }; show();
+  const way = el('ol', {className: 'way'}, ...['คิดด้วยมือ', 'เขียนโค้ด', 'ผ่านภารกิจ'].map(t => el('li', {textContent: t}))), mark = i => [...way.children].forEach((x, j) => x.classList.toggle('on', j < i));
+  const a = el('input', {id: 'hand', inputMode: 'text', autocomplete: 'off', placeholder: 'คำตอบ'}), r = el('p', {className: 'ans'}), f = el('form', {className: 'hand'}, a, el('button', {textContent: 'ตรวจ'})), more = el('div', {className: 'lab', hidden: !st.done[item]}); r.setAttribute('role', 'status');
+  a.setAttribute('aria-label', 'คำตอบที่คิดด้วยมือ'); mark(st.done[item] ? 3 : 0);
+  f.onsubmit = e => { e.preventDefault(); const v = parseFloat(a.value.replace(/,/g, '').replace('−', '-')); if (Number.isNaN(v)) { r.textContent = 'พิมพ์คำตอบเป็นตัวเลขก่อนนะ'; return; } n++; const ok = Math.abs(v - m.hand.a) < 1e-6; r.textContent = ok ? 'ถูกต้อง ' + m.hand.how : n < 2 ? 'ยังไม่ใช่ ลองคิดอีกครั้ง' : 'เฉลย ' + m.hand.how; r.className = 'ans ' + (ok ? 'y' : 'n'); if (ok || n > 1) { more.hidden = false; if (!st.done[item]) mark(1); } };
+  more.append(el('h3', {textContent: 'ให้โค้ดช่วยตรวจ'}), task(item, `ภารกิจ ${m.g} ${m.t}`, m, x => { mark(3); x.append(el('div', {className: 'next'}, nx ? goBtn('ภารกิจถัดไป: ' + nx.t, 'm-' + nx.id) : goBtn('กลับห้องภารกิจ', 'missions'))); }));
+  W.style.setProperty('--c', color); W.className = 'band tint';
+  W.replaceChildren(
+    el('header', {className: 'mh'}, el('div', {className: 'mt'}, goBtn('‹ ห้องภารกิจ', 'missions', 'back'), el('h2', {textContent: m.t}), el('p', {textContent: m.topic}), el('div', {className: 'chips'}, el('span', {textContent: m.g}), ...m.use.map(u => { const c = goBtn('ด่าน ' + u, 'l' + u, 'chip'); c.style.setProperty('--h', HUE[u - 1]); return c; }))), play), way,
+    el('div', {className: 'ask'}, el('div', {className: 'bub'}, el('img', {src: 'aneesa-point-still.webp', alt: 'ครูอานีซา'}), el('p', {textContent: m.story})), el('div', {className: 'ticket'}, el('b', {textContent: 'คิดด้วยมือก่อน'}), el('p', {textContent: m.hand.q}), f, r)), more);
 }
+const head = (t, sub, svg) => el('header', {className: 'mh lv'}, el('div', {className: 'mt'}, goBtn('‹ แผนที่', 'home', 'back'), el('h2', {textContent: t}), el('p', {textContent: sub})), el('span', {className: 'pic', innerHTML: svg}));
 function project() {
-  W.replaceChildren(el('div', {className: 'crumb'}, goBtn('แผนที่', 'home', ''), el('h2', {textContent: 'โครงงานเกมคณิตของฉัน'})), el('div', {className: 'two'}, el('div', {className: 'tell'}, talk('นี่คือเกมคูณเลข 5 ข้อที่เล่นได้แล้ว เปลี่ยนให้เป็นเกมของตัวเองนะ', 'aneesa-clap-still.webp'), el('p', {className: 'lbl', textContent: 'ลองเพิ่มอย่างน้อย 2 อย่าง'}), el('ul', {}, ...['เปลี่ยนชื่อเกมและคำทักทาย', 'เปลี่ยนชนิดโจทย์เป็นเรื่องที่เรียนอยู่', 'ให้คำชมต่างกันตามคะแนน', 'เพิ่มระดับง่าย กลาง ยาก', 'ให้โอกาสตอบสองครั้งต่อข้อ', 'แยกการตั้งโจทย์เป็นฟังก์ชัน'].map(t => el('li', {textContent: t}))), el('p', {className: 'lbl', textContent: 'เสร็จแล้ว'}), el('p', {textContent: 'ให้เพื่อนลองเล่น แล้วจดว่าจะปรับอะไรต่อ'})), editor('project', window.PROJECT, {onRun: (r, c) => { if (!r.err && c.trim() !== window.PROJECT.trim()) { st.done.project = 1; keep(); } }, onSend: (c, b) => { if (!user) { login(); return; } st.done.project = 1; keep(); report('project', 'โครงงานเกมคณิต', c); b.textContent = 'ส่งแล้ว ส่งซ้ำได้'; }})));
+  W.style.setProperty('--c', '#ffcf66'); W.className = 'band tint';
+  W.replaceChildren(head('โครงงานเกมคณิตของฉัน', 'รวมทุกอย่างที่เรียนมาเป็นเกมเดียว', isle('', '', st.done.project, true)), el('div', {className: 'two'}, el('div', {className: 'tell'}, talk('นี่คือเกมคูณเลข 5 ข้อที่เล่นได้แล้ว เปลี่ยนให้เป็นเกมของตัวเองนะ', 'aneesa-clap-still.webp'), el('p', {className: 'lbl', textContent: 'ลองเพิ่มอย่างน้อย 2 อย่าง'}), el('ul', {}, ...['เปลี่ยนชื่อเกมและคำทักทาย', 'เปลี่ยนชนิดโจทย์เป็นเรื่องที่เรียนอยู่', 'ให้คำชมต่างกันตามคะแนน', 'เพิ่มระดับง่าย กลาง ยาก', 'ให้โอกาสตอบสองครั้งต่อข้อ', 'แยกการตั้งโจทย์เป็นฟังก์ชัน'].map(t => el('li', {textContent: t}))), el('p', {className: 'lbl', textContent: 'เสร็จแล้ว'}), el('p', {textContent: 'ให้เพื่อนลองเล่น แล้วจดว่าจะปรับอะไรต่อ'})), editor('project', window.PROJECT, {onRun: (r, c) => { if (!r.err && c.trim() !== window.PROJECT.trim()) { st.done.project = 1; keep(); } }, onSend: (c, b) => { if (!user) { login(); return; } st.done.project = 1; keep(); report('project', 'โครงงานเกมคณิต', c); b.textContent = 'ส่งแล้ว ส่งซ้ำได้'; }})));
 }
 
 // ---------- แผนที่ ----------
@@ -243,7 +257,9 @@ function home() {
   const end = el('button', {className: 'isle', innerHTML: isle('', '', st.done.project, true) + '<b>โครงงาน</b><span>สร้างเกมคณิต</span>'}); end.onclick = () => to('project');
   isles.innerHTML = '<svg id="road" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14"/></svg>'; isles.append(me, ...list, end); cols = 0; lay();
   const G = [...new Set(M.map(m => m.g))];
-  $('grades').replaceChildren(...G.map((g, i) => el('div', {className: 'grade g' + i}, el('h3', {textContent: g}), el('div', {className: 'ms'}, ...M.filter(m => m.g === g).map(m => { const b = el('button', {}, el('b', {textContent: m.t}), el('span', {textContent: m.topic}), el('span', {textContent: 'ใช้ด่าน ' + m.use.join(', ')}), ...(st.done['m-' + m.id] ? [el('i', {textContent: '✓ ผ่านแล้ว'})] : [])); b.onclick = () => to('m-' + m.id); return b; })))));
+  $('grades').replaceChildren(...G.map((g, i) => { const Q = M.filter(m => m.g === g), n = Q.filter(m => st.done['m-' + m.id]).length;
+    return el('div', {className: 'grade g' + i}, el('div', {className: 'gh'}, el('h3', {textContent: g}), el('span', {className: 'stars', role: 'img', ariaLabel: `ผ่าน ${n} จาก ${Q.length} ภารกิจ`, innerHTML: Q.map((_, j) => `<svg viewBox="0 0 24 24"><path d="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.100L12 17.6l-6.3 3.6 1.5-7.100L1.800 9.200 9 8.400z" fill="${j < n ? '#ffd43b' : '#ffffff90'}" stroke="#16264f" stroke-width="1.6" stroke-linejoin="round"/></svg>`).join('')})),
+      el('div', {className: 'ms'}, ...Q.map(m => { const b = el('button', {}, el('span', {className: 'art', innerHTML: window.artSvg(m.id, {growth: 4, series: 4, compound: 4, ship: 4}[m.id] || 0)}), el('span', {className: 'tx'}, el('b', {textContent: m.t}), el('span', {textContent: m.topic}), st.done['m-' + m.id] ? el('i', {textContent: '✓ ผ่านแล้ว'}) : el('span', {className: 'use', textContent: 'ใช้ด่าน ' + m.use.join(', ')}))); b.style.setProperty('--c', window.ART[m.id][0]); b.onclick = () => to('m-' + m.id); return b; }))); }));
 }
 function lay() {
   const w = isles.clientWidth; if (!w) return; const c = getComputedStyle(isles).gridTemplateColumns.split(' ').length, K = [...isles.children].slice(1);
@@ -272,5 +288,9 @@ function route() {
   if (h === 'missions') $('rooms').scrollIntoView(); else scrollTo(0, 0);
   if (inner) python().catch(() => {});
 }
+// ---------- คำคมท้ายหน้า สุ่มไม่ซ้ำจนกว่าจะครบ ----------
+let bag = [], cur = '';
+const quote = () => { if (!bag.length) { bag = [...window.QUOTES].sort(() => Math.random() - .5); if (bag.at(-1) === cur) bag.unshift(bag.pop()); } cur = bag.pop(); const q = $('quote'); q.replaceChildren(...cur.replace(/ (ๆ)/g, '\u00a0$1').split(' ').flatMap((w, i) => [i ? ' ' : '', el('span', {textContent: w})])); if (!calm) { q.classList.remove('new'); void q.offsetWidth; q.classList.add('new'); } };
+quote(); $('again').onclick = quote; setInterval(() => { if (!document.hidden) quote(); }, 7000);
 addEventListener('hashchange', route); showUser(); route(); if (API) { flush(); if (!user) login(); }
 }
