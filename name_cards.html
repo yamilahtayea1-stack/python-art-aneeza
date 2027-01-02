@@ -585,7 +585,7 @@ function route() {
   $('stage').replaceChildren(); $('msg').textContent = ''; $('code').value = named(load(now.id) || now.code); $('code').scrollTop = 0;
   tools(); drawForm(); fit(); scrollTo(0, 0); run();
 }
-addEventListener('hashchange', route); window.PY_PAGE = {cards: CARDS, route, get now() { return now; }}; route();
+addEventListener('hashchange', route); window.PY_PAGE = {cards: CARDS, route, room, get now() { return now; }}; route();
 }
 </script>
 <script src="config.js"></script>

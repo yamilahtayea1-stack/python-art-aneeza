@@ -1,6 +1,7 @@
 // ลายที่ครูเพิ่มเองจากหน้าครู ดึงจากชีทมาต่อในหน้านี้ และปุ่มเลือกหมวด
 (() => {
   if (window.skFix) skFix();
+  if (window.PY_EDIT) return;
   const API = (window.PYTHON_SHEET || '').trim(), P = window.PY_PAGE, all = document.getElementById('all'), grid = all && all.querySelector('.grid'); if (!P || !grid) return;
   const set = document.querySelector('h1').textContent.replace(/ ?Python.*$/, '').trim(), KEY = 'python-lib-' + set, OLD = 'แบบเดิม', N = P.cards.length; let last = '';
   const chip = (t, c) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.textContent = t; b.setAttribute('aria-pressed', c === ''); return b; };

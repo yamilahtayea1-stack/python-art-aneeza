@@ -6,6 +6,10 @@
     const s = localStorage.getItem('python-lab-send'), c = document.getElementById('code'); history.replaceState(null, '', location.pathname);
     if (s && c && (!c.value.trim() || c.value === s || confirm('ในห้องทดลองมีโค้ดเดิมอยู่ จะแทนด้วยโค้ดจากนิทรรศการไหม'))) { c.value = s; c.dispatchEvent(new Event('input', {bubbles: true})); }
   } catch (e) {}
+  // ครูเปิดหน้านี้จากหน้าครูเพื่อแก้งานนักเรียน ไม่จำอะไรลงเครื่อง และไม่มีปุ่มส่งงาน
+  let inside = false; try { inside = /[?&]edit=1/.test(location.search) && parent !== window && parent.location.origin === location.origin && /teacher\.html$/.test(parent.location.pathname); } catch (e) {}
+  if (inside) { window.PY_EDIT = {id: ''}; Storage.prototype.setItem = Storage.prototype.removeItem = () => {}; Storage.prototype.getItem = () => null; }
+  const hid = () => inside ? PY_EDIT.id : location.hash.slice(1);
   if (!URL_ || !save || !stage) return;
   const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
   document.head.append(el('style', {textContent: `#sendBox{border:0;border-radius:16px;padding:18px;width:min(520px,94vw);max-height:94vh;overflow:auto;background:var(--panel,#fff);color:var(--ink,#111)}#sendBox::backdrop{background:#000a}
@@ -24,7 +28,7 @@
   // ขนาดจริง มิลลิเมตรต่อหนึ่งพิกเซลของภาพที่วาด ใช้ตอนครูพิมพ์ไปตัด
   const page = location.pathname.split('/').pop().replace(/\.html$/, '');
   const SHAPE = {}; if (page === 'cards') try { for (const d of JSON.parse(document.getElementById('data').textContent)) SHAPE[d.id] = d.shape; } catch (e) {}
-  const scale = () => page === 'cards' ? (SHAPE[location.hash.slice(1)] ? 105 / 824 : 91 / 1200) : {pins: 72.414 / 1200, name_cards: 90 / 1380, bookmarks: 50.17 / 582, keychains: 50.5 / 1200, acrylic: 100 / 1200, magnets: (location.hash.startsWith('#m-') ? 500 / 9 : 52) / 1200, lines: 500 / 9 / 1200, stickers: 50.5 / 1200, lab: 0}[page] ?? 1 / 6;
+  const scale = () => page === 'cards' ? (SHAPE[hid()] ? 105 / 824 : 91 / 1200) : {pins: 72.414 / 1200, name_cards: 90 / 1380, bookmarks: 50.17 / 582, keychains: 50.5 / 1200, acrylic: 100 / 1200, magnets: (hid().startsWith('m-') ? 500 / 9 : 52) / 1200, lines: 500 / 9 / 1200, stickers: 50.5 / 1200, lab: 0}[page] ?? 1 / 6;
   let mm = 0;
   // ถ้านักเรียนเลือกไม่ส่งรูปที่ใส่เอง วาดช่องรูปหน้ายิ้มแทน
   function blank(g, c, u) { const r = +c.dataset.r || 186, dot = (x, y, z) => { g.beginPath(); g.arc((300 + x) * u, (300 - y) * u, z * u, 0, 7); g.fill(); }; g.fillStyle = c.dataset.mine; dot(0, 0, r + 2); g.fillStyle = g.strokeStyle = '#fff'; for (const s of [-1, 1]) dot(s * r * .26, r * .12, r * .08); g.lineWidth = r * .07 * u; g.lineCap = 'round'; g.beginPath(); g.arc(300 * u, 300 * u, r * .42 * u, Math.PI / 6, Math.PI * 5 / 6); g.stroke(); }
@@ -41,9 +45,10 @@
     if (scale() === 1 / 6) { x0 = Math.max(x0, 270); y0 = Math.max(y0, 9); x1 = Math.min(x1, 1530); y1 = Math.min(y1, 1791); } // เฉพาะในกระดาษ A4
     const k = Math.min(1, 1700 / Math.max(x1 - x0, y1 - y0)), o = el('canvas', {width: Math.round((x1 - x0) * k), height: Math.round((y1 - y0) * k)}), q = o.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, o.width, o.height); q.imageSmoothingQuality = 'high'; q.drawImage(a, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
     if (page === 'pins') { q.globalCompositeOperation = 'destination-in'; q.beginPath(); q.arc(o.width / 2, o.height / 2, o.width / 2, 0, 7); q.fill(); q.globalCompositeOperation = 'destination-over'; q.fillRect(0, 0, o.width, o.height); }
-    mm = scale() * (x1 - x0);
+    mm = scale() * (x1 - x0); if (inside) Object.assign(PY_EDIT, {mm, box: [x0, y0, x1, y1], W});
     return o.toDataURL('image/jpeg', .88);
   }
+  if (inside) { PY_EDIT.shot = shot; addEventListener('load', () => document.body.append(el('script', {src: 'edit.js'}))); return; }
   const btn = el('button', {type: 'button', id: 'sendWork', textContent: 'ส่งผลงานให้ครู'}); save.after(btn);
   const sync = () => btn.hidden = save.hidden; sync(); new MutationObserver(sync).observe(save, {attributes: true, attributeFilter: ['hidden']});
   let data = null;

@@ -99,6 +99,10 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 .lb div{min-width:0}
 .lb b{display:block;font:500 5.4mm/1.5 Playpen Sans Thai,Mitr,sans-serif;overflow-wrap:anywhere}
 .lb span{display:block;font-size:3.6mm;line-height:1.45}
+/* แก้งานนักเรียน */
+#pick .by.no{color:#a5123c;font-weight:600}#fixtools [aria-pressed=true]{background:var(--ink);color:#fff}
+#fx{width:min(1240px,98vw);max-width:none;height:96vh;height:96dvh;max-height:none;padding:16px;overflow:hidden}#fx[open]{display:flex;flex-direction:column;gap:10px}#fx label{flex:1 1 210px}#fx input{width:100%}#fx .g{flex:0 0 auto}#fxBox{flex:1;min-height:0;position:relative;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}#fxBox iframe{width:100%;height:100%;border:0;display:block}#fxWait{position:absolute;inset:0;display:grid;place-items:center;background:#fffdf4;font-weight:600;margin:0;padding:20px;text-align:center}#fxMsg{margin:0;font-weight:600;flex:1 1 200px}#fxMsg.bad{color:#a5123c}
+@media(max-width:700px){#fx{padding:10px;width:100vw;max-width:100vw;height:100dvh;border-radius:0}#fx h2{font-size:19px}#fx label{flex:1 1 150px}#fx .row{gap:8px}}
 /* การ์ดโชว์ */
 #cdOwn{display:flex;flex-wrap:wrap;gap:6px;max-height:88px;overflow:auto;flex:1 1 300px}#cdOwn button{min-height:38px;padding:3px 11px;font-size:14px}#cdOwn [aria-pressed=true]{background:#ffd43b;border-color:#b87a08}#cdExpo{justify-self:start;background:#fff3cd;border-color:#e0ab45}
 .cards,.cards *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cards h3,.cards p,.cards figure{margin:0}.cards h3{font:700 5.3mm/1.36 Playpen Sans Thai,Mitr,sans-serif;color:var(--ink)}
@@ -150,7 +154,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 <div id="bar">
   <div class="row" style="align-items:center"><h1>ผลงานนักเรียน</h1><span class="sp"></span><button id="reload">โหลดใหม่</button><button id="out">ออก</button><button class="go" id="print">พิมพ์</button></div>
   <div class="row">
-    <div class="seg" role="group" aria-label="แบบหน้ากระดาษ"><button data-mode="show">จัดแสดง</button><button data-mode="real">ขนาดจริงไว้ตัด</button><button data-mode="mission">ภารกิจ 20 ด่าน</button><button data-mode="expo">นิทรรศการ</button><button data-mode="card">การ์ดโชว์</button><button data-mode="lib">คลังลายของครู</button><button data-mode="del">ลบงาน</button></div>
+    <div class="seg" role="group" aria-label="แบบหน้ากระดาษ"><button data-mode="show">จัดแสดง</button><button data-mode="real">ขนาดจริงไว้ตัด</button><button data-mode="mission">ภารกิจ 20 ด่าน</button><button data-mode="expo">นิทรรศการ</button><button data-mode="card">การ์ดโชว์</button><button data-mode="lib">คลังลายของครู</button><button data-mode="fix">แก้งาน</button><button data-mode="del">ลบงาน</button></div>
     <label class="z">ห้อง<select id="room"></select></label>
     <label class="w">ชุด<select id="set"></select></label>
     <label class="w">หาชื่อ<input id="find" type="search" size="14"></label>
@@ -163,14 +167,19 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
   <div class="row" id="extools" hidden><button id="exAll">แสดงทุกชิ้นที่เห็น</button><button id="exNone">เอาออกทุกชิ้นที่เห็น</button><button id="ex3d">ทำภาพสามมิติใหม่</button><button id="exLabel" aria-pressed="false">ป้ายติดชิ้นงาน มี QR</button><a href="gallery.html" target="_blank" rel="noopener">เปิดหน้านิทรรศการ</a></div>
   <div class="row" id="cardtools" hidden><button class="go" id="cdGo">จัดลง A4</button><button id="cdBack" hidden>เลือกผลงานต่อ</button><button id="cdAll">เลือกทุกชิ้นที่เห็น</button><button id="cdNone">ล้างที่เลือก</button><label>แบบการ์ด<select id="cdKind"><option value="auto">เลือกให้ตามชนิดงาน</option><option value="bag">ใส่ถุง 8 x 10 ซม. ทุกชิ้น</option><option value="tent">ป้ายตั้งทุกชิ้น</option></select></label><label>เข็มกลัด<select id="cdPin"><option value="34">34 มม.</option><option value="44">44 มม.</option><option value="54">54 มม.</option><option value="55">55 มม.</option><option value="58" selected>58 มม.</option></select></label><label>ชิ้นละ<select id="cdCopy"><option value="1">1 ใบ</option><option value="2">2 ใบ</option><option value="3">3 ใบ</option></select></label><label>พิมพ์<select id="cdSide"><option value="both">หน้าและหลัง</option><option value="front">เฉพาะด้านหน้า</option><option value="back">เฉพาะด้านหลัง</option></select></label><label class="ck"><input type="checkbox" id="cdFill" checked> เติมช่องว่างด้วยการ์ดชวนลองทำ</label></div>
   <div class="row" hidden><b>ชิ้นไหนเด็กเขียนเอง</b><span id="cdOwn"></span></div><button id="cdExpo" hidden></button>
+  <div class="row" id="fixtools" hidden><button id="fixOnly" aria-pressed="false">ดูเฉพาะที่ยังเป็นชื่อครู</button></div>
   <div class="row" id="deltools" hidden><button class="bad" id="delGo" disabled>ลบชิ้นที่เลือก</button><button id="delAll">เลือกทุกชิ้นที่เห็น</button><button id="delNone">ล้างที่เลือก</button><button id="delBin" aria-pressed="false">งานที่ลบแล้ว</button></div>
   <div class="row" id="libtools" hidden><button class="go" id="libNew">+ เพิ่มลายใหม่</button><label>ชิ้นงาน<select id="libSet"></select></label><label>หมวด<select id="libCat"></select></label><label>หาชื่อลาย<input id="libFind" type="search" size="14"></label></div>
   <div class="row" style="align-items:center"><p id="state" role="status"></p><button id="back" hidden></button></div>
 </div>
 <div id="pick" hidden></div><div id="libs" hidden></div><div id="sheets"></div><p id="empty" hidden></p>
 </main>
-<dialog id="dlg" aria-labelledby="dt"><div class="row" style="align-items:center"><h2 id="dt"></h2><span class="sp"></span><button id="shut">ปิด</button></div><span id="di"></span><div id="big"><img id="dimg" alt=""><div><p id="dn" style="margin:0 0 8px;font-weight:600"></p><pre id="dcode" class="py" tabindex="0"></pre></div></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="row" style="align-items:center"><h2 id="dt"></h2><span class="sp"></span><button class="go" id="dfix">แก้งานนี้</button><button id="shut">ปิด</button></div><span id="di"></span><div id="big"><img id="dimg" alt=""><div><p id="dn" style="margin:0 0 8px;font-weight:600"></p><pre id="dcode" class="py" tabindex="0"></pre></div></div></dialog>
 
+<dialog id="fx" aria-labelledby="fxh"><div class="row" style="align-items:center"><div><h2 id="fxh"></h2><span id="fxi"></span></div><span class="sp"></span><button id="fxX">ยกเลิก</button></div>
+  <div class="row"><label id="fxByL">ออกแบบโดย<input id="fxBy" maxlength="60" autocomplete="off"></label><button class="g" id="fxName">ใช้ชื่อนักเรียน</button><label>ชื่อผลงาน<input id="fxT" maxlength="80" autocomplete="off"></label></div>
+  <div id="fxBox"><p id="fxWait" role="status"></p></div>
+  <div class="row" style="align-items:center"><p id="fxMsg" role="status"></p><button class="go" id="fxSave">บันทึกแทนงานเดิม</button></div></dialog>
 <dialog id="ed" aria-labelledby="edh"><form id="edf" autocomplete="off">
   <div class="row" style="align-items:center"><h2 id="edh">เพิ่มลายใหม่</h2><span class="sp"></span><button type="button" id="edX">ปิด</button></div>
   <div class="ed">
@@ -215,7 +224,7 @@ async function load() {
   if (a.ok && !(a.works && a.info)) return 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่';
   if (!a.ok) return /ใส่ชั้นแบบนี้/.test(a.msg) ? 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่' : a.msg || 'เปิดไม่ได้ ลองใหม่อีกครั้ง';
   const by = (x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}) || x.no - y.no || (x.time || 0) - (y.time || 0);
-  works = a.works.sort(by); missions = a.missions.sort(by); expo = new Set(a.expo || []); likes = a.votes || {}; setInfo(a.info); fill(); return '';
+  works = a.works.sort(by); missions = a.missions.sort(by); expo = new Set(a.expo || []); likes = a.votes || {}; canFix = !!a.canFix; setInfo(a.info); fill(); return '';
 }
 $('eye').onclick = () => { const on = $('key').type === 'password'; $('key').type = on ? 'text' : 'password'; $('eye').textContent = on ? 'ซ่อน' : 'แสดง'; $('eye').setAttribute('aria-pressed', on); };
 $('login').onsubmit = async e => {
@@ -275,6 +284,7 @@ async function draw() {
   document.querySelectorAll('.w').forEach(e => e.hidden = mode === 'mission'); document.querySelector('.s').hidden = mode !== 'show'; document.querySelectorAll('.r').forEach(e => e.hidden = mode !== 'real'); document.querySelector('.h').hidden = mode === 'real';
   const ex = mode === 'expo'; $('pick').hidden = !ex || labels; $('pick').replaceChildren(); $('exform').hidden = $('extools').hidden = !ex; $('exLabel').setAttribute('aria-pressed', labels); if (ex) document.querySelector('.h').hidden = true; $('print').hidden = ex && !labels;
   const dl = mode === 'del'; $('deltools').hidden = !dl; if (dl) { $('pick').hidden = false; document.querySelector('.h').hidden = $('print').hidden = true; }
+  const fm = mode === 'fix'; $('fixtools').hidden = !fm; if (fm) { $('pick').hidden = false; document.querySelector('.h').hidden = $('print').hidden = true; }
   const cd = mode === 'card'; $('cardtools').hidden = !cd; if (cd) document.querySelector('.h').hidden = true; else { $('cdExpo').hidden = $('cdOwn').parentElement.hidden = true; }
   const lb = mode === 'lib'; $('libs').hidden = $('libtools').hidden = !lb; document.querySelector('.z').hidden = lb; if (lb) { document.querySelectorAll('.w,.s,.r,.h').forEach(e => e.hidden = true); $('print').hidden = true; }
   $('empty').hidden = true; $('back').hidden = true; $('print').disabled = true; $('state').textContent = ''; box.replaceChildren();
@@ -283,6 +293,7 @@ async function draw() {
   if (lb) return libDraw(none);
   const all = works.filter(w => (!room || w.room === room) && (!set || w.set === set) && (!q || (w.name + ' ' + w.title).toLowerCase().includes(q))), list = all.filter(w => !off.has(w.id));
   if (cd) return ShowCard.show(all, none, me);
+  if (fm) return fixPick(all, none, me);
   if (dl) return binOn ? binShow(none, me) : delPick(all, none, me);
   if (ex) return labels ? tags(all.filter(w => expo.has(w.id)), box, none) : pick(all, none, me);
   if (all.length > list.length) { $('back').hidden = false; $('back').textContent = `เอากลับมา ${all.length - list.length} ชิ้น`; }
@@ -341,6 +352,54 @@ function real(list, box) {
   }
 }
 
+// ---------- แก้งานให้นักเรียน เปิดหน้าออกแบบของชุดนั้นในกรอบ วาดใหม่แล้วบันทึกแทนของเดิม ----------
+var canFix = false; let fixOnly = false, fw = null, fdirty = false, fsame = false, ftime;
+const byOf = c => { const m = (c || '').match(/^DESIGNER = "((?:[^"\\]|\\.)*)"/m); return m ? m[1].replace(/\\(["\\])/g, '$1') : null; }, KRU = /^\s*(ครูซา|)\s*$/;
+const unnamed = w => { const p = pics.get(w.id), b = p && byOf(p.code); return b != null && KRU.test(b); };
+function fixMarks(say) {
+  const n = shown.filter(w => pics.has(w.id)).length, bad = shown.filter(unnamed).length; let see = 0; $('fixOnly').setAttribute('aria-pressed', fixOnly);
+  document.querySelectorAll('[data-fx]').forEach(c => { const w = works.find(x => x.id === c.dataset.fx), p = pics.get(c.dataset.fx), b = p && byOf(p.code), no = w && unnamed(w), e = c.querySelector('.by'); e.textContent = !p ? '' : b == null ? 'ไม่มีช่องออกแบบโดย' : no ? (b.trim() ? 'ยังเป็นชื่อครูซา' : 'ยังไม่ใส่ชื่อ') : 'ออกแบบโดย ' + b; e.classList.toggle('no', !!no); c.hidden = fixOnly && !no; if (!c.hidden) see++; });
+  $('state').textContent = say || (n < shown.length ? `กำลังโหลดภาพ ${n} จาก ${shown.length}` : bad ? `ยังไม่เปลี่ยนชื่อ ${bad} ชิ้น จาก ${shown.length} ชิ้น` : `${shown.length} ชิ้น เปลี่ยนชื่อครบแล้ว`);
+}
+async function fixPick(all, none, me) {
+  shown = all; if (!all.length) { fixMarks(' '); return none('ยังไม่มีผลงานตรงกับที่เลือก'); }
+  for (const w of all) {
+    const p = el('button', {className: 'pic', type: 'button', title: 'ดูภาพใหญ่และโค้ด'}, el('i', {textContent: 'กำลังโหลด'})); p.dataset.id = w.id; p.dataset.alt = `${w.title} ของ ${w.name}`; p.onclick = () => open_(w); paint(p, w.id);
+    const b = el('button', {className: 'tg', type: 'button', textContent: 'แก้ไข'}), c = el('div', {className: 'it'}, p, el('b', {textContent: w.title}), el('span', {textContent: `${w.name} ${who(w)}`}), el('span', {className: 'by'}), b); b.setAttribute('aria-label', `แก้ไข ${w.title} ของ ${w.name}`); c.dataset.fx = w.id; b.onclick = () => fixOpen(w); $('pick').append(c);
+  }
+  const t = setInterval(() => me === run ? fixMarks() : clearInterval(t), 700); fixMarks(); await fetchPics(all, me); clearInterval(t); if (me === run) fixMarks();
+}
+$('fixOnly').onclick = () => { fixOnly = !fixOnly; fixMarks(); };
+const fsay = (t, bad) => { $('fxMsg').textContent = t; $('fxMsg').classList.toggle('bad', !!bad); }, fpost = m => { const f = $('fxBox').querySelector('iframe'); if (f) f.contentWindow.postMessage(m, location.origin); };
+async function fixOpen(w) {
+  const p = pics.get(w.id); if (!p) return; if (!canFix) return void ($('state').textContent = 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่ก่อน จึงแก้งานได้');
+  fw = w; fdirty = false; const by = byOf(p.code), page = w.set === 'ห้องทดลอง' ? 'lab' : PAGE[w.set], can = page && p.code.trim(); if ($('dlg').open) $('dlg').close();
+  $('fxh').textContent = `แก้งาน ${w.title}`; $('fxi').textContent = `${w.name} ${who(w)} ชุด${w.set}`; $('fxT').value = w.title; $('fxBy').value = by || ''; $('fxByL').hidden = $('fxName').hidden = by == null || !can; fsay('');
+  $('fxBox').querySelector('iframe')?.remove(); $('fxWait').hidden = false; $('fxBy').disabled = $('fxName').disabled = $('fxSave').disabled = !!can; $('fxWait').textContent = can ? 'กำลังเปิดงาน' : 'งานนี้ไม่มีโค้ดให้แก้ เปลี่ยนชื่อผลงานได้อย่างเดียว';
+  if (can) { const f = el('iframe', {src: page + '.html?edit=1', title: 'หน้าแก้งาน'}); $('fxBox').prepend(f); clearTimeout(ftime); ftime = setTimeout(() => { if (!$('fxWait').hidden) $('fxWait').textContent = 'เปิดงานไม่สำเร็จ เช็กอินเทอร์เน็ต กดยกเลิกแล้วลองใหม่'; }, 70000); }
+  $('fx').showModal();
+}
+addEventListener('message', e => {
+  const f = $('fxBox').querySelector('iframe'), m = e.data; if (!f || e.source !== f.contentWindow || e.origin !== location.origin || !m || !fw) return; const p = pics.get(fw.id);
+  if (m.py === 'ready') fpost({py: 'work', set: fw.set, title: fw.title, code: p.code, image: p.src, mm: fw.mm});
+  if (m.py === 'open') { clearTimeout(ftime); $('fxWait').hidden = true; $('fxBy').disabled = $('fxName').disabled = $('fxSave').disabled = false; $('fxByL').hidden = $('fxName').hidden = m.by == null; if (m.by != null) $('fxBy').value = m.by; fsay(m.msg ? 'โค้ดของนักเรียนมีจุดที่ผิด แก้ก่อนแล้วบันทึก' : m.photo ? 'รูปของนักเรียนยังอยู่ครบ แต่ป้ายที่ทับบนรูปติดไปกับรูปแล้ว ย้ายหรือเปลี่ยนคำจะเห็นซ้อนกัน' : '', m.msg); }
+  if (m.py === 'dirty') fdirty = true;
+  if (m.py === 'bad') { fsay(m.msg, 1); if (!$('fxWait').hidden) $('fxWait').textContent = m.msg; else $('fxSave').disabled = false; }
+  if (m.py === 'done') fixSave(m);
+});
+$('fxBy').oninput = () => { fdirty = true; fpost({py: 'by', name: $('fxBy').value}); }; $('fxT').oninput = () => { fdirty = true; };
+$('fxName').onclick = () => { $('fxBy').value = fw.name; $('fxBy').oninput(); };
+$('fxSave').onclick = () => { if (!$('fxT').value.trim()) return fsay('ใส่ชื่อผลงานก่อน', 1); $('fxSave').disabled = true; fsay('กำลังบันทึก'); $('fxBox').querySelector('iframe') ? fpost({py: 'save'}) : fixSave({same: true}); };
+async function fixSave(m) {
+  const w = fw, title = $('fxT').value.trim(); if (m.same && title === w.title) { $('fxSave').disabled = false; return fsay('ยังไม่ได้แก้อะไร'); }
+  const a = await ask({fix: m.same ? {id: w.id, title} : {id: w.id, title, code: m.code, image: m.image.split(',')[1], mm: m.mm}}); $('fxSave').disabled = false; if (!a.ok || !a.fixed) return fsay(a.ok ? 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่' : a.msg, 1);
+  const old = w.id, was = expo.has(old); w.title = a.title; if (!m.same) { w.id = a.fixed; w.mm = a.mm; await unpack(w.id, {code: m.code, image: m.image.split(',')[1]}); if (old !== w.id) { pics.delete(old); expo.delete(old); if (was) { expo.add(w.id); likes[w.id] = likes[old]; } } }
+  fdirty = false; fixShut(); ShowCard.reset(); await draw(); if (was && !m.same) { $('state').textContent = 'กำลังทำภาพในนิทรรศการใหม่'; await expoSet([w], true, true); }
+  const t = `บันทึกงาน ${w.title} ของ ${w.name} แล้ว`; mode === 'fix' ? fixMarks(t) : $('state').textContent = t;
+}
+function fixShut() { clearTimeout(ftime); $('fxBox').querySelector('iframe')?.remove(); $('fx').close(); fw = null; }
+const fixQuit = () => { if (!fdirty || confirm('ยังไม่ได้บันทึก จะออกใช่ไหม')) fixShut(); }; $('fxX').onclick = fixQuit; $('fx').addEventListener('cancel', e => { e.preventDefault(); fixQuit(); });
+$('dfix').onclick = () => { const w = works.find(x => x.id === $('dfix').dataset.w); if (w) { if (!canFix) $('dlg').close(); fixOpen(w); } };
 // ---------- เลือกชิ้นขึ้นนิทรรศการ ----------
 function setInfo(i) { if (!i) return; $('exTitle').value = i.title; $('exIntro').value = i.intro; $('exFull').value = i.full ? '1' : ''; }
 $('exform').onsubmit = async e => { e.preventDefault(); $('state').textContent = 'กำลังบันทึก'; const a = await ask({expo: {info: {title: $('exTitle').value, intro: $('exIntro').value, full: !!$('exFull').value}}}); if (a.ok) setInfo(a.info); $('state').textContent = a.ok ? 'บันทึกแล้ว' : a.msg; };
@@ -429,7 +488,7 @@ function table(list, box) {
   }
 }
 
-function open_(w) { const p = pics.get(w.id); if (!p) return; $('dt').textContent = w.title; $('di').textContent = `${w.name} ${who(w)} ชุด${w.set}${w.time ? ' ส่งเมื่อ ' + new Date(w.time).toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}) : ''}${w.times > 1 ? ' ครั้งที่ ' + w.times : ''}`; $('dimg').src = p.src; $('dimg').alt = `${w.title} ของ ${w.name}`; code_(w, p.code); $('dlg').showModal(); }
+function open_(w) { const p = pics.get(w.id); if (!p) return; $('dfix').dataset.w = w.id; $('dt').textContent = w.title; $('di').textContent = `${w.name} ${who(w)} ชุด${w.set}${w.time ? ' ส่งเมื่อ ' + new Date(w.time).toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}) : ''}${w.times > 1 ? ' ครั้งที่ ' + w.times : ''}`; $('dimg').src = p.src; $('dimg').alt = `${w.title} ของ ${w.name}`; code_(w, p.code); $('dlg').showModal(); }
 async function code_(w, s) {
   $('dn').textContent = ''; if (!s) { $('dcode').textContent = 'ไม่มีโค้ด'; return; } const rows = s.replace(/\r/g, '').split('\n').map(x => el('span', {innerHTML: colorPython(x) || ' '})); $('dcode').replaceChildren(...rows); $('dcode').scrollTop = 0;
   const o = await pyOriginal(w.set, w.title, s); if (!rows[0].isConnected) return; if (!o) { $('dn').textContent = w.set === 'ห้องทดลอง' ? 'เขียนหรือหาโค้ดมาเอง' : 'ไม่พบโค้ดต้นแบบ'; return; }
