@@ -75,7 +75,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 #pick .pic{height:150px;flex:none}
 #pick b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 #pick span{font-size:14px;color:var(--soft)}
-#pick .tg{margin-top:auto}#pick .nmb[aria-pressed=true]{background:#5a4a78;border-color:#5a4a78;color:#fff}
+.pc .fold{position:absolute;left:50%;top:0;height:2mm;border-left:.3mm dashed #fff;mix-blend-mode:difference}.pc.rot .fold{left:0;top:50%;height:0;width:2mm;border-left:0;border-top:.3mm dashed #fff}#pick .tg{margin-top:auto}#pick .nmb[aria-pressed=true]{background:#5a4a78;border-color:#5a4a78;color:#fff}
 .bad:not(:disabled){background:#b3200e;border-color:#b3200e;color:#fff}#pick .it.rm{border-color:#b3200e}#pick .it.rm .tg{background:#b3200e;border-color:#b3200e;color:#fff}
 #ed{width:min(1180px,97vw);max-width:none;max-height:96vh}
 #ed .ed{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin:14px 0}
@@ -161,7 +161,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
     <label class="w">หาชื่อ<input id="find" type="search" size="14"></label>
     <label class="s">ชิ้นต่อหน้า<select id="per"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>9</option><option>12</option></select></label>
     <label class="r">พิมพ์ชิ้นละ<select id="copy"><option value="1">1 อัน</option><option value="2">2 อัน</option><option value="3">3 อัน</option><option value="4">4 อัน</option><option value="5">5 อัน</option><option value="6">6 อัน</option><option value="10">10 อัน</option><option value="20">20 อัน</option><option value="full">เต็มแผ่น A4</option></select></label>
-    <label class="r">เข็มกลัดต่อแผ่น<select id="pins"><option value="11">11 วง</option><option value="9">9 วง เว้นห่าง</option></select></label><label class="r ck"><input type="checkbox" id="tagged"> พิมพ์ชื่อนักเรียนกำกับ</label>
+    <label class="r">เข็มกลัดต่อแผ่น<select id="pins"><option value="11">11 วง</option><option value="9">9 วง เว้นห่าง</option></select></label><label class="r">พวงกุญแจและที่คั่นสี่เหลี่ยม<select id="duo"><option value="">ด้านเดียว</option><option value="1">2 ด้าน ตัดแล้วพับประกบ</option></select></label><label class="r ck"><input type="checkbox" id="tagged"> พิมพ์ชื่อนักเรียนกำกับ</label>
   </div>
   <div class="row h"><label style="flex:2 1 220px">หัวกระดาษ<input id="title" maxlength="70"></label><label style="flex:2 1 220px">บรรทัดรอง<input id="sub" maxlength="90" placeholder="เช่น ชื่อโรงเรียน หรือชื่อครู"></label></div>
   <form class="row" id="exform" hidden><label style="flex:1 1 200px">ชื่องาน<input id="exTitle" maxlength="80"></label><label style="flex:2 1 260px">คำแนะนำงาน<input id="exIntro" maxlength="300"></label><label>ชื่อนักเรียนที่คนทั่วไปเห็น<select id="exFull"><option value="">ชื่อต้นอย่างเดียว</option><option value="1">ชื่อและนามสกุล</option></select></label><button>บันทึก</button></form>
@@ -253,7 +253,7 @@ $('title').value = mem.get(localStorage, 'python-teacher-title') || 'ผลง�
 for (const k of ['title', 'sub']) $(k).oninput = () => { mem.set(localStorage, 'python-teacher-' + k, $(k).value); document.querySelectorAll('[data-t=' + k + ']').forEach(e => e.textContent = $(k).value); };
 $('pins').value = mem.get(localStorage, 'python-teacher-pins') === '9' ? '9' : '11';
 $('pins').addEventListener('change', () => mem.set(localStorage, 'python-teacher-pins', $('pins').value));
-for (const k of ['room', 'set', 'per', 'copy', 'pins', 'tagged']) $(k).onchange = draw;
+for (const k of ['room', 'set', 'per', 'copy', 'pins', 'tagged', 'duo']) $(k).onchange = draw;
 $('find').oninput = draw;
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; draw(); });
 $('back').onclick = () => { off.clear(); draw(); }; ShowCard.bind();
@@ -309,7 +309,7 @@ async function draw() {
     const ok = list.filter(w => w.mm), old = list.length - ok.length, warn = old ? ` อีก ${old} ชิ้นไม่มีขนาดจริง พิมพ์ได้ในแบบจัดแสดง หรือให้นักเรียนส่งใหม่` : '';
     if (!ok.length) return none('ผลงานที่เลือกไม่มีขนาดจริง พิมพ์ได้ในแบบจัดแสดง หรือให้นักเรียนส่งใหม่');
     count(ok); if (!await fetchPics(ok, me) || me !== run) return;
-    const made = await real(ok.filter(w => pics.get(w.id).src), box, me); if (me !== run) return; fit(); $('state').textContent = `พิมพ์ได้ ${made} ชิ้น จาก ${ok.length} ลาย ใช้ A4 ${box.children.length} แผ่น${warn}`; $('print').disabled = false;
+    const made = await real(ok.filter(w => pics.get(w.id).src), box, me); if (me !== run) return; fit(); const duo = $('duo').value && ok.filter(w => DUO.includes(w.set)), no = duo ? duo.filter(w => !(cuts.get(w.id + '|' + w.mm + '|2') || [{}])[0].two).length : 0; $('state').textContent = `พิมพ์ได้ ${made} ชิ้น จาก ${ok.length} ลาย ใช้ A4 ${box.children.length} แผ่น${duo && duo.length > no ? ' ชิ้น 2 ด้านให้พับตรงกลาง' : ''}${no ? ` อีก ${no} ลายไม่ใช่สี่เหลี่ยม พิมพ์ด้านเดียว` : ''}${warn}`; $('print').disabled = false;
   }
 }
 const groups = l => [...new Set(l.map(w => w.room))].map(r => [r, l.filter(w => w.room === r)]);
@@ -340,13 +340,18 @@ function bare(g, W, H) {
   const size = c => (c.x1 - c.x0 + 1) * (c.y1 - c.y0 + 1), top = Math.max(...all.map(size)), drop = new Set(all.filter(c => c.far && size(c) < top * .05).map(c => c.n)); if (!drop.size) return; g.fillStyle = '#fff'; for (let p = 0; p < A * B; p++) if (drop.has(L[p])) g.fillRect(p % A * z - 1, (p / A | 0) * z - 1, z + 2, z + 2);
 }
 // ตัดขอบขาวรอบชิ้นงาน ชิ้นที่มีหน้าและหลังแยกเป็นสองแผ่น จะได้วางชิดกันและได้หลายชิ้นต่อกระดาษ
-const ONE = ['พวงกุญแจ', 'แม่เหล็กติดตู้เย็น', 'สติกเกอร์ครู', 'ลายเส้น', 'การ์ด', 'ที่คั่นหนังสือ'], PAIR = ['พวงกุญแจอะคริลิก', 'นามบัตร'], cuts = new Map();
+const ONE = ['พวงกุญแจ', 'แม่เหล็กติดตู้เย็น', 'สติกเกอร์ครู', 'ลายเส้น', 'การ์ด', 'ที่คั่นหนังสือ'], PAIR = ['พวงกุญแจอะคริลิก', 'นามบัตร'], DUO = ['พวงกุญแจ', 'ที่คั่นหนังสือ'], cuts = new Map();
 async function slices(w) {
-  const k = w.id + '|' + w.mm; if (cuts.has(k)) return cuts.get(k); const p = pics.get(w.id), im = new Image(); im.src = p.src; await im.decode(); const W = im.naturalWidth, H = im.naturalHeight, u = w.mm / W, c = el('canvas', {width: W, height: H}), g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0); if (ONE.includes(w.set)) bare(g, W, H);
+  const two = $('duo').value && DUO.includes(w.set), k = w.id + '|' + w.mm + (two ? '|2' : ''); if (cuts.has(k)) return cuts.get(k); const p = pics.get(w.id), im = new Image(); im.src = p.src; await im.decode(); const W = im.naturalWidth, H = im.naturalHeight, u = w.mm / W, c = el('canvas', {width: W, height: H}), g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0); if (ONE.includes(w.set)) bare(g, W, H);
   const d = g.getImageData(0, 0, W, H).data, R = new Uint32Array(H), C = new Uint32Array(W); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 735) { R[y]++; C[x]++; } }
   const ends = A => { let a = 0, b = A.length - 1; while (a < b && A[a] < 2) a++; while (b > a && A[b] < 2) b--; return [a, b + 1]; }, [x0, x1] = ends(C), [y0, y1] = ends(R);
   // ช่องว่างกว้างสุดใกล้กลางภาพ คือรอยต่อหน้ากับหลัง
   const gap = (A, a, b) => { let best = null, s = -1; for (let i = a + (b - a) * .3 | 0; i <= a + (b - a) * .7; i++) { if (A[i] < 2) { if (s < 0) s = i; if (!best || i - s > best[1] - best[0]) best = [s, i]; } else s = -1; } return best && (best[1] - best[0]) * u > .6 ? best : null; };
+  // พิมพ์ 2 ด้าน: ชิ้นสี่เหลี่ยมเต็มขอบเท่านั้น วางหน้ากับหลังชิดกัน พับตรงกลางแล้วประกบ
+  if (two) {
+    const ink = (x, y) => { const i = (y * W + x) * 4; return d[i] + d[i + 1] + d[i + 2] < 735; }, q = 3, a = x0 + q, b = y0 + q, x = x1 - 1 - q, y = y1 - 1 - q; let n = 0, t = 0; for (let i = 0; i <= 60; i++) { const p = Math.round(a + (x - a) * i / 60), v = Math.round(b + (y - b) * i / 60); for (const e of [[p, b], [p, y], [a, v], [x, v]]) { t++; if (ink(...e)) n++; } }
+    if (n > t * .95) { const cw = x - a + 1, ch = y - b + 1, o = el('canvas', {width: cw * 2, height: ch}), h = o.getContext('2d'); h.drawImage(c, a, b, cw, ch, 0, 0, cw, ch); h.drawImage(c, a, b, cw, ch, cw, 0, cw, ch); const out = [{src: o.toDataURL('image/jpeg', .93), w: cw * 2 * u, h: ch * u, two: true}]; cuts.set(k, out); return out; }
+  }
   let boxes = [[x0, y0, x1, y1]]; if (PAIR.includes(w.set)) { const v = gap(C, x0, x1), q = v ? null : gap(R, y0, y1); if (v) boxes = [[x0, y0, v[0], y1], [v[1] + 1, y0, x1, y1]]; else if (q) boxes = [[x0, y0, x1, q[0]], [x0, q[1] + 1, x1, y1]]; }
   const out = boxes.map(([a, b, x, y]) => { const m = Math.round(.25 / u), l = Math.max(0, a - m), t = Math.max(0, b - m), o = el('canvas', {width: Math.min(W, x + m) - l, height: Math.min(H, y + m) - t}); o.getContext('2d').drawImage(c, -l, -t); return {src: o.toDataURL('image/jpeg', .93), w: o.width * u, h: o.height * u}; }); cuts.set(k, out); return out;
 }
@@ -362,7 +367,7 @@ async function real(list, box, me) {
   const X = 8, Y = 6, W = 194, H = 282, G = 2, T = named ? 4.5 : 0, open = [], jobs = [];
   for (const w of list.filter(w => w.set !== 'เข็มกลัด')) { jobs.push({w, parts: await slices(w)}); if (me !== run) return 0; }
   const fits = (a, b) => Math.floor((W + G) / (a + G)) * Math.floor((H + G) / (b + T + G)), turned = q => q.h <= W && q.w + T <= H && (q.w > W || fits(q.h, q.w) > fits(q.w, q.h)), size = q => turned(q) ? [q.h, q.w] : [q.w, q.h];
-  const put = (s, w, q, x, y) => { const t = turned(q), e = el('div', {className: 'pc' + (t ? ' rot' : '')}, el('img', {src: q.src, alt: w.title})); e.style.cssText = `left:${x}mm;top:${y}mm;width:${t ? q.h : q.w}mm`; if (t) { e.style.height = q.w + 'mm'; e.firstChild.style.width = q.w + 'mm'; } if (named) e.append(el('span', {textContent: `${who(w)} ${w.name}`})); s.append(e); };
+  const put = (s, w, q, x, y) => { const t = turned(q), e = el('div', {className: 'pc' + (t ? ' rot' : '')}, el('img', {src: q.src, alt: w.title})); e.style.cssText = `left:${x}mm;top:${y}mm;width:${t ? q.h : q.w}mm`; if (t) { e.style.height = q.w + 'mm'; e.firstChild.style.width = q.w + 'mm'; } if (q.two) e.append(el('i', {className: 'fold'})); if (named) e.append(el('span', {textContent: `${who(w)} ${w.name}`})); s.append(e); };
   // หาที่ว่างในแผ่นที่เปิดไว้ก่อน ไม่มีค่อยขึ้นแผ่นใหม่
   const spot = (a, b, more) => { for (const pg of open) { const sh = pg.rows.find(r => r.x + a <= W + .01 && b + T <= r.h + .01); if (sh) { const o = [pg, X + sh.x, Y + sh.y]; sh.x += a + G; return o; } if (pg.y + b + T <= H + .01) { const o = [pg, X, Y + pg.y]; pg.rows.push({y: pg.y, h: b + T, x: a + G}); pg.y += b + T + G; return o; } } if (!more) return null; const pg = {s: page(), y: b + T + G, rows: [{y: 0, h: b + T, x: a + G}]}; open.push(pg); return [pg, X, Y]; };
   const place = (j, more) => { const mem = open.map(p => [p.y, p.rows.map(r => ({...r}))]), got = []; for (const q of j.parts) { const [a, b] = size(q); if (a > W || b + T > H) { if (!more) return false; const s = el('section', {className: 'sheet'}); box.append(s); put(s, j.w, q, (210 - a) / 2, b > 286 ? 295.6 - b : (291 - b) / 2); continue; } const o = spot(a, b, more); if (!o) { open.forEach((p, i) => { [p.y, p.rows] = mem[i]; }); return false; } got.push([o[0].s, j.w, q, o[1], o[2]]); } got.forEach(v => put(...v)); made++; return true; };
