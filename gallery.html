@@ -139,7 +139,7 @@ pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono"
 #cheer{position:absolute;right:26px;bottom:0;height:114px;z-index:4;animation:up .4s cubic-bezier(.2,1.2,.4,1)}#cheer img{display:block;height:100%;width:auto}
 #view .meta{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}#view .votes{margin:0}
 #edits{display:flex;align-items:center;gap:10px}#edits[hidden]{display:none}
-#view pre{flex:1;min-height:0;height:auto;border-radius:16px}
+#view pre{flex:1;min-height:0;height:auto;border-radius:16px;scrollbar-color:#8a8470 #1c1910}
 .acts{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.acts button{justify-content:center;text-align:center;min-height:50px;width:100%;padding:8px;border-radius:12px;line-height:1.3}
 @keyframes up{from{transform:translateY(24px)}}
 .live{box-shadow:0 0 0 5px #ffb52e!important}
@@ -306,13 +306,13 @@ async function open_(w) {
 // ---------- สามมิติ ภาพแบบ และเต่าวาด สลับกันในช่องเดียว ----------
 let box3 = null;
 function tab(id) { $('cheer')?.remove(); for (const k of ['t3', 'draw', 't2']) $(k).setAttribute('aria-pressed', k === id); $('stage').classList.toggle('r3', id === 't3'); $('view').classList.toggle('dr', id === 'draw'); $('refold').hidden = true; if (box3) { box3.close(); box3 = null; } if (id !== 'draw') { turn++; $('bar').hidden = true; $('say').textContent = ''; Music.calm(); row.forEach(e => e.classList.remove('on', 'in')); } }
-async function picture() { const w = cur; tab('t2'); const a = await full(w); if (cur !== w) return; $('stage').replaceChildren(el('img', {src: a.image ? 'data:image/jpeg;base64,' + a.image : w.thumb, alt: `${w.title} ของ ${w.name}`})); }
+async function picture() { const w = cur; tab('t2'); $('say').textContent = 'ภาพที่นักเรียนส่งมา'; const a = await full(w); if (cur !== w) return; $('stage').replaceChildren(el('img', {src: a.image ? 'data:image/jpeg;base64,' + a.image : w.thumb, alt: `${w.title} ของ ${w.name}`})); }
 async function solid() {
   const w = cur; tab('t3'); const me = turn, ok = () => cur === w && turn === me && $('view').open; $('stage').replaceChildren(el('img', {src: w.thumb, alt: `${w.title} ของ ${w.name}`, style: real(w) ? 'padding:12%' : ''})); $('say').textContent = 'กำลังประกอบชิ้นงาน'; const a = await full(w);
   try { const v = await Real.view($('stage'), w, a.code, ok); if (!v) return; if (!ok()) { v.close(); return; } box3 = v; $('refold').hidden = !v.folds; $('say').textContent = v.folds ? 'พับจากรูปคลี่ของนักเรียน ลากเพื่อหมุนดู' : 'ลากเพื่อหมุนดูรอบชิ้นงาน'; }
   catch (e) { if (ok()) { picture(); $('t3').disabled = true; } }
 }
-$('t3').onclick = solid; $('t2').onclick = () => { picture(); $('say').textContent = 'ภาพที่นักเรียนส่งมา'; }; $('refold').onclick = () => box3 && box3.fold();
+$('t3').onclick = solid; $('t2').onclick = picture; $('refold').onclick = () => box3 && box3.fold();
 let src = '', main = [], row = [];
 function lines(code) {
   // แยกบรรทัดหลักกับบรรทัดในฟังก์ชันช่วยวาด เพื่อเลื่อนตามเฉพาะบรรทัดหลัก
