@@ -45,3 +45,20 @@ body #keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}bo
 body .row>#hub{grid-column:1/-1}body .row.top:has(>.btn)>.row{align-items:stretch;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 }
 :root{--red:#cf2c18}
+/* จอคอม ไอแพด แท็บเล็ต ใช้พื้นที่เกือบเต็มจอ โทรศัพท์ (รวมตอนตะแคง) คงเดิม */
+@media(min-width:761px) and (min-height:500px){
+body main{max-width:none;padding-left:clamp(16px,2vw,48px);padding-right:clamp(16px,2vw,48px)}
+body .pyfoot .in{max-width:none;padding-left:clamp(22px,2vw,48px);padding-right:clamp(22px,2vw,48px)}
+body #hall .in{max-width:1640px}
+body .wall .in{max-width:none}
+/* ภาพที่วาดไม่สูงเกินจอ จะได้เห็นทั้งชิ้นพร้อมช่องแก้ค่า */
+body #one .work #frame{margin-left:auto;margin-right:auto;max-width:max(var(--mn,460px),calc((100vh - 210px)*var(--wh,1)))}
+}
+@media(min-width:1400px) and (min-height:500px){
+body #one .work:has(#form):not(.solo){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px}
+body #one #form{columns:2;column-gap:34px}
+body #one #form>*{break-inside:avoid}
+body .hero~section:last-of-type .tile{grid-column:span 2}
+body .hero h1 svg{max-width:min(860px,100%)}body .hero p{font-size:25px}
+body #all .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+}
