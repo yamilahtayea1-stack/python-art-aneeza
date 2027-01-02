@@ -94,7 +94,7 @@ if art_hole:
     art_fill(art_oval(0, 264, art_hole * 1.93, art_hole * 1.93), "#ffffff")
     art_line(art_oval(0, 264, art_hole * 1.93, art_hole * 1.93), "#bbbbbb", 1)
 art_credit(0, -276, "center")\n`,
-      acr: `art_w, art_h = [(29, 46), (28, 47), (32, 46), (28, 37), (45.5, 43.5)][art_frame - 1]
+      acr: `art_w, art_h = [(30, 47), (28, 47), (32, 46), (28, 37), (45.5, 43.5)][art_frame - 1]
 art_w = art_w * 6 * art_size / 100
 art_h = art_h * 6 * art_size / 100
 
