@@ -59,7 +59,7 @@ button:disabled{opacity:.5;cursor:default}
 .art:hover .box img{transform:scale(1.06) rotate(-1.5deg)}
 .art .box.old img{padding:14px;filter:none;background:#fff}
 @media(max-width:820px){.art .frame.box{border-width:20px;--fw:20px}}
-#gl{outline-offset:-4px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+#gl{outline-offset:-4px}.tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:#e6ebf7}.tabs button{justify-content:center;text-align:center;min-height:46px;padding:6px 4px;border:0;border-radius:11px;background:none;color:#16336f;white-space:nowrap}.tabs button:disabled{opacity:.45}.tabs [aria-pressed=true]{background:#16336f;color:#fff}
 #stage.r3{background:radial-gradient(90% 80% at 50% 30%,#fff,#cfdcf5)}
 /* ป้ายชื่อแขวนใต้กรอบ คนละสี */
 .plate{position:relative;display:block;width:max-content;max-width:100%;min-width:min(190px,100%);margin:22px auto 0;padding:13px 20px 15px;text-align:center;border-radius:18px;background:var(--c);color:var(--t);font-size:15px;font-weight:400;line-height:1.4;box-shadow:0 5px 0 var(--d),0 12px 16px -4px #0007}
@@ -92,17 +92,27 @@ button:disabled{opacity:.5;cursor:default}
 /* ดูใกล้ ๆ */
 dialog{border:0;padding:0;color:var(--ink);background:#fbfaf4;max-width:none;max-height:none}
 dialog::backdrop{background:#000b}
-#view{width:min(1240px,96vw);max-height:95vh;border-radius:14px;overflow:auto}
-#view .top{position:sticky;top:0;background:#fbfaf4;padding:12px 18px;z-index:2}
-#view .body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;padding:4px 18px 20px}
-#stage{background:#fff;border:1.5px solid #d5d1c0;position:relative;height:min(64vh,620px);display:grid;place-items:center;overflow:hidden}
+#view{width:min(1280px,96vw);height:min(860px,95vh);height:min(860px,95dvh);border-radius:20px;border:3px solid #e0ab45;overflow:hidden}
+#view[open]{display:flex;flex-direction:column}
+#vTop{flex:none;display:flex;align-items:center;gap:8px;padding:12px 18px;background:#16336f;color:#fff;z-index:10}
+#vTop .ti{flex:1;min-width:0;padding-right:10px}
+#view h2{outline:0;font-size:28px;line-height:1.35;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who{margin:0;color:#dbe5ff;font-size:16px;line-height:1.4}
+#vTop button,#view #musicBtn{position:static!important;flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px!important;padding:8px 16px!important;border:1.5px solid #8fa6dc!important;border-radius:12px!important;background:#24458a!important;color:#fff!important;font-size:16px!important;box-shadow:none!important;white-space:nowrap}
+#vTop button:hover{background:#345aa8!important}#vTop #shut{background:#ffd43b!important;border-color:#ffd43b!important;color:#1c1910!important}
+#pos{flex:none;min-width:58px;text-align:center;font-size:16px;color:#dbe5ff;font-variant-numeric:tabular-nums}
+#view .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:20px;padding:18px}
+#view .l,#view .r{display:flex;flex-direction:column;gap:12px;min-height:0}
+#stBox{position:relative;flex:1;min-height:0}
+#stage{container-type:size;isolation:isolate;background:#fff;border:1.5px solid #d9d3bd;border-radius:16px;position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+#stage .turtle{width:min(100cqw,100cqh)!important;height:min(100cqw,100cqh)!important}
+#refold{position:absolute;right:12px;top:12px;z-index:3}
+#refold[hidden]{display:none}
 #stage img,#hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px}
 .turtle{position:absolute;inset:0;margin:auto;overflow:hidden}
 .turtle canvas{position:absolute!important;margin:0!important;width:100%!important;height:100%!important;left:0;top:0}
-#view h2{font-size:32px;overflow-wrap:anywhere}
-#who{margin:4px 0 14px}
 pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono",monospace;padding:16px;border-radius:10px;overflow:auto;height:min(44vh,420px);tab-size:4}
-#say{min-height:1.5em;margin:8px 0 0;font-weight:600}
+#say{margin:0;font-weight:600}
 
 /* ฉายขึ้นจอ */
 #show{width:100vw;height:100vh;height:100dvh;background:var(--wall,#234a94);color:#fff}
@@ -121,16 +131,27 @@ pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono"
 .tix img{display:block;height:min(30vh,230px);width:auto}.tix h2{font-size:36px}.tix p{margin:0 0 10px}.tix button{width:100%;justify-content:center;min-height:52px;font-size:18px}.tix .gold{background:#ffd43b}.tix .plain{border-color:#0000;background:none;font-size:16px;min-height:44px;text-decoration:underline}
 #gate.go .l{transform:translateX(-104%)}#gate.go .r{transform:translateX(104%)}#gate.go .val{transform:translateY(-110%)}#gate.go .tix{opacity:0;transform:scale(.9)}
 /* ตอนเต่าวาด */
-.bar{height:12px;background:#e4dfcc;border-radius:9px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#234a94,#dd5f7f,#ffb52e);border-radius:9px}
+.bar{height:12px;background:#fff;border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#234a94,#dd5f7f,#ffb52e);border-radius:9px}
 .num{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#fffd;font:500 min(30vh,190px)/1 Playpen Sans Thai,Mitr,sans-serif;color:#234a94}.num b{animation:num .55s both}@keyframes num{from{transform:scale(1.9);opacity:0}40%{transform:scale(1);opacity:1}to{transform:scale(.82);opacity:.75}}
-#note{display:flex;align-items:center;gap:14px;margin-top:8px}#note #say{margin:0}#note:has(#cheer){background:#ffe27a;border-radius:14px;padding:10px 18px 0}#note:has(#cheer) #say{font:500 21px/1.5 Playpen Sans Thai,Mitr,sans-serif;padding-bottom:10px}#cheer{flex:none;width:62px;animation:up .4s cubic-bezier(.2,1.2,.4,1)}#cheer img{display:block;width:100%;height:auto}@keyframes up{from{transform:translateY(24px)}}
+/* แถบข้อความใต้ภาพ ครูอยู่ฝั่งขวา หันหน้าเข้าหาข้อความ สูงเท่าเดิมตั้งแต่เริ่มวาดจนวาดเสร็จ ภาพจึงไม่ขยับ */
+#note{flex:none;position:relative;display:flex;align-items:center;min-height:50px;padding:8px 18px;border-radius:14px;background:#f1eddc}#note .tx{flex:1;min-width:0}
+#view.dr #note{min-height:104px}#note:has(#cheer){background:#ffe27a;padding-right:128px}#note:has(#cheer) #say{font:500 23px/1.5 Playpen Sans Thai,Mitr,sans-serif}#note:has(#cheer) .bar{display:none}
+#cheer{position:absolute;right:26px;bottom:0;height:114px;z-index:4;animation:up .4s cubic-bezier(.2,1.2,.4,1)}#cheer img{display:block;height:100%;width:auto}
+#view .meta{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}#view .votes{margin:0}
+#edits{display:flex;align-items:center;gap:10px}#edits[hidden]{display:none}
+#view pre{flex:1;min-height:0;height:auto;border-radius:16px}
+.acts{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.acts button{justify-content:center;text-align:center;min-height:50px;width:100%;padding:8px;border-radius:12px;line-height:1.3}
+@keyframes up{from{transform:translateY(24px)}}
 .live{box-shadow:0 0 0 5px #ffb52e!important}
 #fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;border:0;padding:0;margin:0;background:none;max-width:none;max-height:none;overflow:hidden}#fx::backdrop{display:none}
-#code span{display:block;min-height:1.65em;margin:0 -16px;padding:0 16px;width:max-content;min-width:calc(100% + 32px)}#edits{margin:0 0 10px}#edits b{font-weight:600}#edits b:before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:#63264a;border-left:5px solid #ff8fb1;margin-right:8px;vertical-align:-1px}#hop{min-height:44px}
+#code span{display:block;min-height:1.65em;margin:0 -16px;padding:0 16px;width:max-content;min-width:calc(100% + 32px)}#edits b{font-weight:600}#edits b:before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:#63264a;border-left:5px solid #ff8fb1;margin-right:8px;vertical-align:-1px}#hop{min-height:44px}
 #code .on{background:#ffd43b;color:#1c1910}#code .on *{color:#1c1910}#code .in{background:#3a4f86}
-@media(max-width:820px){.hang{gap:34px 18px}#hall .in,#view .body,#show .fit{grid-template-columns:minmax(0,1fr)}#hall{--floor:84px}#hall .in{min-height:0;gap:0}#hall .say{padding-bottom:18px}#hall h1{margin-top:18px}#heroBox{padding-right:28%}#heroBox:before{top:0}#now{justify-self:start;max-width:100%;font-size:15px;padding:7px 14px;border-radius:16px}#hero{border-width:24px;--fw:24px}#girl{width:33%;right:-6px;bottom:14px}#invite .hang{padding-right:0;justify-content:center;padding-bottom:26px}#invite .art{width:calc(50% - 10px)}#invite .frame{height:150px;padding:9px}#invite .frame span{font-size:16px}#invite .hang{gap:26px 18px}#clap{position:relative;display:block;right:auto;bottom:-22px;width:150px;margin:auto}.wall{padding-top:36px}.hang{gap:32px 18px}#stage{height:min(50vh,92vw)}#show .frame{height:58vh}#show .frame{border-width:28px;--fw:28px}#show img{height:calc(58vh - 90px)}#show .fit{align-content:start}}
+@media(max-width:820px){.hang{gap:34px 18px}#hall .in,#show .fit{grid-template-columns:minmax(0,1fr)}#hall{--floor:84px}#hall .in{min-height:0;gap:0}#hall .say{padding-bottom:18px}#hall h1{margin-top:18px}#heroBox{padding-right:28%}#heroBox:before{top:0}#now{justify-self:start;max-width:100%;font-size:15px;padding:7px 14px;border-radius:16px}#hero{border-width:24px;--fw:24px}#girl{width:33%;right:-6px;bottom:14px}#invite .hang{padding-right:0;justify-content:center;padding-bottom:26px}#invite .art{width:calc(50% - 10px)}#invite .frame{height:150px;padding:9px}#invite .frame span{font-size:16px}#invite .hang{gap:26px 18px}#clap{position:relative;display:block;right:auto;bottom:-22px;width:150px;margin:auto}.wall{padding-top:36px}.hang{gap:32px 18px}#show .frame{height:58vh}#show .frame{border-width:28px;--fw:28px}#show img{height:calc(58vh - 90px)}#show .fit{align-content:start}}
 .nb{display:inline-block}
-@media(max-width:600px){#tools:not([hidden]){display:grid;grid-template-columns:1fr 1fr;width:100%}#play{grid-column:1/-1;justify-content:center}#view .top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#view .top .sp{display:none}#view .top button,#view .tabs button{justify-content:center;text-align:center;padding:8px 4px}#view .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#view .tabs button{font-size:15px;white-space:nowrap;padding:8px 2px}#refold{grid-column:1/-1}#view .row:has(>#copy){display:grid;grid-template-columns:1fr 1fr}#view .row:has(>#copy) button{justify-content:center;text-align:center;padding:8px 6px}#view .body{padding-bottom:84px}}
+@media(max-width:600px){#tools:not([hidden]){display:grid;grid-template-columns:1fr 1fr;width:100%}#play{grid-column:1/-1;justify-content:center}}
+/* จอแคบและโทรศัพท์ เต็มจอ เลื่อนลงต่อกันเป็นคอลัมน์เดียว */
+@media(max-width:820px){#view{width:100vw;height:100vh;height:100dvh;border:0;border-radius:0}#vTop{flex-wrap:wrap;padding:10px 14px;gap:8px}#vTop .ti{flex:1 1 100%;padding:0}#view h2{font-size:23px;white-space:normal;overflow-wrap:anywhere}#who{font-size:15px}#vTop button,#view #musicBtn{flex:1 1 0;padding:6px 8px!important;font-size:15px!important}#pos{min-width:44px;font-size:15px}#view .body{display:block;overflow:auto;overscroll-behavior:contain;padding:14px}#view .r{margin-top:16px}#stBox{flex:none;height:min(46vh,92vw)}.tabs button{font-size:15px}#view.dr #note{min-height:92px}#note:has(#cheer){padding-right:96px}#note:has(#cheer) #say{font-size:19px}#cheer{right:14px;height:102px}#view pre{flex:none;height:min(46vh,380px)}}
+@media(max-width:480px){#view .meta{display:grid;grid-template-columns:minmax(0,1fr)}#view .votes{display:grid;grid-template-columns:1fr 1fr}#view .votes button{justify-content:center}#edits{justify-content:space-between}.acts button{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="tidy.css">
@@ -148,9 +169,9 @@ pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono"
 <a class="art" href="pins.html" style="--fr:#e0ab45"><span class="frame"><span>ออกแบบ<br>เข็มกลัด</span></span></a><a class="art" href="cards.html" style="--fr:#16336f"><span class="frame"><span>ออกแบบ<br>การ์ด</span></span></a><a class="art" href="keychains.html" style="--fr:#1c1910"><span class="frame"><span>ออกแบบ<br>พวงกุญแจ</span></span></a><a class="art" href="lab.html" style="--fr:#fbf6e6"><span class="frame"><span>เขียนโค้ดเอง<br>ในห้องทดลอง</span></span></a></div></div>
 <picture id="clap" class="shade"><source media="(prefers-reduced-motion:reduce)" srcset="aneesa-clap-still.webp"><img src="aneesa-clap.webp" alt="ครูอานีซาปรบมือ" width="244" height="566"></picture><div class="skirt"></div><div class="floor"></div></section>
 
-<dialog id="view" aria-labelledby="vt"><div class="row top"><button id="prev">ก่อนหน้า</button><button id="next">ถัดไป</button><span class="sp"></span><button id="shut">ปิด</button></div>
-  <div class="body"><div><div id="stage"></div><div class="tabs"><button id="t3">ของจริง 3 มิติ</button><button id="draw">ดูเต่าวาด</button><button id="t2">ภาพแบบ</button><button id="refold" hidden>พับอีกครั้ง</button></div><div class="bar" id="bar" hidden><i></i></div><div id="note"><p id="say" role="status"></p></div></div>
-  <div><h2 id="vt"></h2><p id="who"></p><div id="vv"></div><div class="row" id="edits" hidden><b></b><button id="hop">ดูจุดที่แก้</button></div><pre id="code" class="py" tabindex="0" aria-label="โค้ด Python"></pre><div class="row" style="margin-top:12px"><button id="why" class="exOpen">อธิบายโค้ด</button><button id="copy">คัดลอกโค้ด</button><button id="lab">ลองแก้ในห้องทดลอง</button><button id="link">คัดลอกลิงก์ชิ้นนี้</button></div></div></div></dialog>
+<dialog id="view" aria-labelledby="vt"><div id="vTop"><div class="ti"><h2 id="vt" tabindex="-1" autofocus></h2><p id="who"></p></div><button id="prev">ก่อนหน้า</button><span id="pos"></span><button id="next">ถัดไป</button><button id="shut">ปิด</button></div>
+  <div class="body"><div class="l"><div id="stBox"><div id="stage"></div><button id="refold" hidden>พับอีกครั้ง</button></div><div class="tabs" role="group" aria-label="เลือกวิธีดู"><button id="t3">ของจริง 3 มิติ</button><button id="draw">ดูเต่าวาด</button><button id="t2">ภาพแบบ</button></div><div id="note"><div class="tx"><p id="say" role="status"></p><div class="bar" id="bar" hidden><i></i></div></div></div></div>
+  <div class="r"><div class="meta"><div id="vv"></div><div id="edits" hidden><b></b><button id="hop">ดูจุดที่แก้</button></div></div><pre id="code" class="py" tabindex="0" aria-label="โค้ด Python"></pre><div class="acts"><button id="why" class="exOpen">อธิบายโค้ด</button><button id="copy">คัดลอกโค้ด</button><button id="lab">ลองแก้ในห้องทดลอง</button><button id="link">คัดลอกลิงก์ชิ้นนี้</button></div></div></div></dialog>
 
 <dialog id="show" aria-label="ฉายผลงาน"><div class="fit"><div class="frame"><img id="si" alt=""></div><div><h2 id="st"></h2><p id="sn"></p><p id="ss"></p><p id="sv"></p></div></div><div class="row"><button id="hold">หยุดไว้</button><button id="end">ออก</button></div></dialog>
 
@@ -277,21 +298,21 @@ async function open_(w) {
   cur = w; turn++; if (!list.includes(w)) { $('room').value = $('set').value = ''; rooms(); } at = list.indexOf(w);
   $('vt').textContent = w.title; $('who').textContent = `${by(w)} ชุด${w.set}`; $('vv').replaceChildren(votes(w)); $('edits').hidden = true; $('cheer')?.remove(); $('say').textContent = ''; $('bar').hidden = true; Music.calm(); $('code').textContent = 'กำลังโหลดโค้ด'; $('code').scrollTop = 0;
   $('stage').replaceChildren(el('img', {src: w.thumb, alt: `${w.title} ของ ${w.name}`})); for (const i of ['draw', 'why', 'copy', 'lab']) $(i).disabled = true; if (box3) { box3.close(); box3 = null; } $('t3').disabled = !Real.ok; $('refold').hidden = true; $('draw').textContent = 'ดูเต่าวาด';
-  $('prev').disabled = $('next').disabled = list.length < 2; if (!$('view').open) $('view').showModal(); $('view').append($('musicBtn')); history.replaceState(null, '', '#w=' + w.id);
+  $('prev').disabled = $('next').disabled = list.length < 2; if (!$('view').open) $('view').showModal(); $('shut').before($('musicBtn')); $('pos').textContent = `${at + 1} / ${list.length}`; $('view').querySelector('.body').scrollTop = 0; history.replaceState(null, '', '#w=' + w.id);
   const a = await full(w); if (cur !== w) return; if (a.ok && a.code) { lines(a.code); edits(w, a.code); } else $('code').textContent = a.ok ? 'ไม่มีโค้ด' : a.msg;
   if (a.ok && a.code) { $('why').disabled = $('copy').disabled = $('lab').disabled = false; $('draw').disabled = a.code.length >= 20000; }
   if (!a.ok) return; if (!$('draw').disabled && Real.ok && w.set !== 'ห้องทดลอง' || (w.set === 'ห้องทดลอง' && a.code && Real.ok)) solid(); else picture();
 }
 // ---------- สามมิติ ภาพแบบ และเต่าวาด สลับกันในช่องเดียว ----------
 let box3 = null;
-function tab(id) { $('cheer')?.remove(); for (const k of ['t3', 'draw', 't2']) $(k).setAttribute('aria-pressed', k === id); $('stage').classList.toggle('r3', id === 't3'); $('refold').hidden = true; if (box3) { box3.close(); box3 = null; } if (id !== 'draw') { turn++; $('bar').hidden = true; $('say').textContent = ''; Music.calm(); row.forEach(e => e.classList.remove('on', 'in')); } }
+function tab(id) { $('cheer')?.remove(); for (const k of ['t3', 'draw', 't2']) $(k).setAttribute('aria-pressed', k === id); $('stage').classList.toggle('r3', id === 't3'); $('view').classList.toggle('dr', id === 'draw'); $('refold').hidden = true; if (box3) { box3.close(); box3 = null; } if (id !== 'draw') { turn++; $('bar').hidden = true; $('say').textContent = ''; Music.calm(); row.forEach(e => e.classList.remove('on', 'in')); } }
 async function picture() { const w = cur; tab('t2'); const a = await full(w); if (cur !== w) return; $('stage').replaceChildren(el('img', {src: a.image ? 'data:image/jpeg;base64,' + a.image : w.thumb, alt: `${w.title} ของ ${w.name}`})); }
 async function solid() {
   const w = cur; tab('t3'); const me = turn, ok = () => cur === w && turn === me && $('view').open; $('stage').replaceChildren(el('img', {src: w.thumb, alt: `${w.title} ของ ${w.name}`, style: real(w) ? 'padding:12%' : ''})); $('say').textContent = 'กำลังประกอบชิ้นงาน'; const a = await full(w);
   try { const v = await Real.view($('stage'), w, a.code, ok); if (!v) return; if (!ok()) { v.close(); return; } box3 = v; $('refold').hidden = !v.folds; $('say').textContent = v.folds ? 'พับจากรูปคลี่ของนักเรียน ลากเพื่อหมุนดู' : 'ลากเพื่อหมุนดูรอบชิ้นงาน'; }
   catch (e) { if (ok()) { picture(); $('t3').disabled = true; } }
 }
-$('t3').onclick = solid; $('t2').onclick = picture; $('refold').onclick = () => box3 && box3.fold();
+$('t3').onclick = solid; $('t2').onclick = () => { picture(); $('say').textContent = 'ภาพที่นักเรียนส่งมา'; }; $('refold').onclick = () => box3 && box3.fold();
 let src = '', main = [], row = [];
 function lines(code) {
   // แยกบรรทัดหลักกับบรรทัดในฟังก์ชันช่วยวาด เพื่อเลื่อนตามเฉพาะบรรทัดหลัก
@@ -314,14 +335,14 @@ $('draw').onclick = async () => {
   const clear = () => row.forEach(e => e.classList.remove('on', 'in'));
   try {
     clear(); const ok = await turtle($('stage'), w, a.code, () => cur !== w || !$('view').open, {count, line: l => { if (main[l - 1]) { top = l; inner = 0; } else inner = l; }, tick: x => { bar.style.width = x * 100 + '%'; $('say').textContent = `เต่ากำลังวาด ${Math.round(x * 100)}%`; mark(); }});
-    if (!ok) return; bar.style.width = '100%'; clear(); nb($('say'), `วาดเสร็จแล้ว ปรบมือให้ ${w.name}`); Music.finish(); party($('stage')); $('note').prepend(el('div', {id: 'cheer'}, el('img', {src: calm ? 'aneesa-clap-still.webp' : 'aneesa-clap.webp', alt: 'ครูอานีซาปรบมือ'})));
+    if (!ok) return; bar.style.width = '100%'; clear(); nb($('say'), `วาดเสร็จแล้ว ปรบมือให้ ${w.name}`); Music.finish(); party($('stage')); $('note').append(el('div', {id: 'cheer'}, el('img', {src: calm ? 'aneesa-clap-still.webp' : 'aneesa-clap.webp', alt: 'ครูอานีซาปรบมือ'})));
   } catch (e) { if (cur !== w) return; Music.calm(); clear(); $('bar').hidden = true; $('say').textContent = 'โค้ดนี้วาดสดไม่ได้'; $('stage').replaceChildren(el('img', {src: 'data:image/jpeg;base64,' + a.image, alt: w.title})); }
 };
 const step = d => list.length && open_(list[(at + d + list.length) % list.length]); $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('shut').onclick = () => $('view').close();
 $('view').onclose = () => { if (box3) { box3.close(); box3 = null; } document.body.append($('musicBtn')); turn++; cur = null; Music.calm(); history.replaceState(null, '', location.pathname); };
 $('view').onkeydown = e => { if (e.target.id === 'code') return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); };
-const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); $('say').textContent = m; } catch (e) { $('say').textContent = 'คัดลอกไม่ได้ ลองเลือกข้อความแล้วคัดลอกเอง'; } };
-$('why').onclick = () => window.PY_EXPLAIN && PY_EXPLAIN.show(src, cur ? cur.title : ''); $('copy').onclick = () => copy(src, 'คัดลอกโค้ดแล้ว'); $('link').onclick = () => copy(location.href, 'คัดลอกลิงก์แล้ว');
+const copy = async (t, m, b) => { try { await navigator.clipboard.writeText(t); $('say').textContent = m; const o = b.dataset.t ||= b.textContent; b.textContent = m; clearTimeout(b.tm); b.tm = setTimeout(() => b.textContent = o, 1600); } catch (e) { $('say').textContent = 'คัดลอกไม่ได้ ลองเลือกข้อความแล้วคัดลอกเอง'; } };
+$('why').onclick = () => window.PY_EXPLAIN && PY_EXPLAIN.show(src, cur ? cur.title : ''); $('copy').onclick = () => copy(src, 'คัดลอกโค้ดแล้ว', $('copy')); $('link').onclick = () => copy(location.href, 'คัดลอกลิงก์แล้ว', $('link'));
 $('lab').onclick = () => { try { localStorage.setItem('python-lab-send', src); } catch (e) {} window.open('lab.html#send', '_blank'); };
 
 // ---------- ฉายขึ้นจอ เปลี่ยนภาพทุก 8 วินาที ----------
