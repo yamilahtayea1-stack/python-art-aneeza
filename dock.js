@@ -29,3 +29,5 @@
   new IntersectionObserver(e => { off = e.at(-1).intersectionRatio < .3; show(); }, {threshold: [0, .3, 1]}).observe(frame);
   setTimeout(() => { const f = document.querySelector('.pyfoot'); if (f) new IntersectionObserver(e => { foot = e.at(-1).isIntersecting; show(); }).observe(f); }, 0);
 })();
+// โหลดภาพสามมิติข้างช่องโค้ดหลังหน้าพร้อมแล้ว
+addEventListener('load', () => { const add = (s, f) => { const e = document.createElement('script'); e.src = s; e.onload = f; document.body.append(e); }; if (document.querySelector('.codepane')) add('real.js', () => add('solid.js')); });
