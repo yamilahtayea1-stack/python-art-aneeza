@@ -10,13 +10,14 @@
   const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
   document.head.append(el('style', {textContent: `#sendBox{border:0;border-radius:16px;padding:18px;width:min(520px,94vw);max-height:94vh;overflow:auto;background:var(--panel,#fff);color:var(--ink,#111)}#sendBox::backdrop{background:#000a}
 #sendBox h2{margin:0 0 6px}#sendBox label{display:block;font-weight:600;margin-top:10px}#sendBox input{display:block;box-sizing:border-box;width:100%;min-height:44px;font:16px "IBM Plex Sans Thai",Sarabun,sans-serif;padding:8px 12px;border:2px solid var(--line,#333);border-radius:10px;background:var(--panel,#fff);color:var(--ink,#111)}
-#sendBox .own{display:flex;align-items:center;gap:10px;min-height:44px}#sendBox .own[hidden]{display:none}#sendBox .own input{width:24px;height:24px;min-height:0;flex:none;margin:0;padding:0}#sendBox .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sendBox img{display:block;margin:10px auto;width:auto;height:auto;max-width:100%;max-height:34vh;object-fit:contain;border:1px solid #9aa;background:#fff}#sendBox p{margin:10px 0;min-height:1.5em;font-weight:600}#sendBox .btns{display:flex;flex-wrap:wrap;gap:8px}`}));
+#sendBox .own{display:flex;align-items:center;gap:10px;min-height:44px}#sendBox .own[hidden]{display:none}#sendBox .own input{width:24px;height:24px;min-height:0;flex:none;margin:0;padding:0}#sendBox .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sendBox img{display:block;margin:10px auto;width:auto;height:auto;max-width:100%;max-height:34vh;object-fit:contain;border:1px solid #9aa;background:#fff}#sendBox p{margin:10px 0;min-height:1.5em;font-weight:600}#sendBox .btns{display:flex;flex-wrap:wrap;gap:8px}#sPick{display:grid;gap:8px;margin:0 0 10px}#sPick button{white-space:normal;text-align:center}#sendBox [hidden]{display:none!important}`}));
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const f = (id, o) => el('input', {id, required: true, autocomplete: 'off', ...o}), lab = (t, i) => el('label', {}, t, i);
   const room = f('sRoom', {placeholder: '4/1 หรือ ป.6'}), no = f('sNo', {placeholder: '9', inputMode: 'numeric'}), name = f('sName'), work = f('sWork', {maxLength: 80}), pic = el('img', {alt: 'ภาพผลงานที่จะส่ง'}), msg = el('p'), own = el('input', {id: 'sOwn', type: 'checkbox', checked: true}), ownRow = el('label', {className: 'own'}, own, el('span', {textContent: 'ส่งรูปที่ใส่เองไปด้วย ครูจะเห็นรูปนี้'}));
   msg.setAttribute('role', 'status');
+  const asNew = el('button', {type: 'button', className: 'main'}), asOld = el('button', {type: 'button', textContent: 'แทนอันเดิม'}), pick = el('div', {id: 'sPick', hidden: true}, asNew, asOld);
   const go = el('button', {className: 'main', textContent: 'ส่งให้ครู'}), shut = el('button', {type: 'button', textContent: 'ปิด'});
-  const form = el('form', {}, el('h2', {textContent: 'ส่งผลงานให้ครู'}), pic, ownRow, lab('ชื่อผลงาน', work), el('div', {className: 'two'}, lab('ชั้น', room), lab('เลขที่', no)), lab('ชื่อและนามสกุล', name), msg, el('div', {className: 'btns'}, go, shut));
+  const form = el('form', {}, el('h2', {textContent: 'ส่งผลงานให้ครู'}), pic, ownRow, lab('ชื่อผลงาน', work), el('div', {className: 'two'}, lab('ชั้น', room), lab('เลขที่', no)), lab('ชื่อและนามสกุล', name), msg, pick, el('div', {className: 'btns'}, go, shut));
   const box = el('dialog', {id: 'sendBox'}, form); box.setAttribute('aria-label', 'ส่งผลงานให้ครู'); document.body.append(box);
   const set = document.querySelector('h1').textContent.replace(/ ?Python.*$/, '').trim() || 'ห้องทดลอง';
   // ขนาดจริง มิลลิเมตรต่อหนึ่งพิกเซลของภาพที่วาด ใช้ตอนครูพิมพ์ไปตัด
@@ -53,12 +54,23 @@
   own.onchange = () => { data = shot(); if (data) pic.src = data; };
   shut.onclick = () => { box.close(); if (shut.dataset.next) { delete shut.dataset.next; if (document.getElementById('all')) location.hash = '#all'; } };
   box.addEventListener('close', () => { shut.textContent = 'ปิด'; delete shut.dataset.next; });
-  form.onsubmit = async e => {
-    e.preventDefault(); if (!data) return; go.disabled = true; msg.textContent = 'กำลังส่ง รอสักครู่';
+  // จำชื่อผลงานที่เครื่องนี้เคยส่ง ถ้าชื่อซ้ำจะถามก่อน งานจะได้ไม่ทับกัน
+  const SENT = 'python-sent', tidy = s => s.replace(/\s+/g, ' ').trim(), who = () => [tidy(room.value).replace(/^ม\.?\s*/, ''), +no.value, set].join('|');
+  const mine = () => (read(SENT) || {})[who()] || [], keep = t => { const a = read(SENT) || {}, k = who(); a[k] = [...new Set([...(a[k] || []), t])].slice(-80); try { localStorage.setItem(SENT, JSON.stringify(a)); } catch (x) {} };
+  const nextName = t => { const b = t.replace(/ \d{1,2}$/, '').slice(0, 76), u = mine(); for (let k = 2; ; k++) if (!u.includes(b + ' ' + k)) return b + ' ' + k; };
+  const unask = () => { pick.hidden = true; go.hidden = false; };
+  function askDup(next) { msg.textContent = `เคยส่งชื่อ "${tidy(work.value)}" แล้ว อันนี้เป็นชิ้นใหม่ หรือแก้ชิ้นเดิม`; asNew.textContent = `ส่งเป็นชิ้นใหม่ ชื่อ "${next}"`; asNew.dataset.t = next; go.hidden = true; pick.hidden = false; pick.scrollIntoView({block: 'nearest'}); }
+  for (const i of [work, room, no]) i.addEventListener('input', () => { if (!pick.hidden) { unask(); msg.textContent = ''; } });
+  box.addEventListener('close', unask);
+  asNew.onclick = () => { work.value = asNew.dataset.t; send('new'); }; asOld.onclick = () => send('replace');
+  form.onsubmit = e => { e.preventDefault(); if (!data || !pick.hidden) return; const t = tidy(work.value); if (mine().includes(t)) return askDup(nextName(t)); send('ask'); };
+  const send = async as => {
+    unask(); go.disabled = true; msg.textContent = 'กำลังส่ง รอสักครู่';
     try {
       const code = document.getElementById('code')?.value || '', c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
-      const a = await fetch(URL_, {method: 'POST', signal: c.signal, body: JSON.stringify({act: 'work', room: room.value, no: no.value, name: name.value, set, work: work.value, code, mm, image: data.split(',')[1]})}).then(r => r.json()); clearTimeout(t);
-      if (a.ok) { try { localStorage.setItem('python-student', JSON.stringify({room: a.room, no: a.no, name: a.name})); } catch (x) {} msg.textContent = a.again ? `ส่งใหม่แทนอันเดิมแล้ว (ครั้งที่ ${a.again})` : 'ส่งให้ครูแล้ว เก่งมาก'; go.textContent = 'ส่งอีกครั้ง'; if (document.getElementById('all')) { shut.textContent = 'ทำลายอื่นต่อ'; shut.dataset.next = 1; } }
+      const a = await fetch(URL_, {method: 'POST', signal: c.signal, body: JSON.stringify({act: 'work', room: room.value, no: no.value, name: name.value, set, work: work.value, as, code, mm, image: data.split(',')[1]})}).then(r => r.json()); clearTimeout(t);
+      if (a.ok) { try { localStorage.setItem('python-student', JSON.stringify({room: a.room, no: a.no, name: a.name})); } catch (x) {} keep(a.title || tidy(work.value)); if (a.title) work.value = a.title; msg.textContent = a.again ? `ส่งใหม่แทนอันเดิมแล้ว (ครั้งที่ ${a.again})` : 'ส่งให้ครูแล้ว เก่งมาก'; go.textContent = 'ส่งอีกครั้ง'; if (document.getElementById('all')) { shut.textContent = 'ทำลายอื่นต่อ'; shut.dataset.next = 1; } }
+      else if (a.dup) askDup(a.next);
       else msg.textContent = a.msg || 'ส่งไม่ได้ ลองใหม่อีกครั้ง';
     } catch (x) { msg.textContent = 'ส่งไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่'; }
     go.disabled = false;
