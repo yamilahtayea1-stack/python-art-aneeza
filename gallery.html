@@ -413,7 +413,7 @@ function rooms() {
       const b = el('button', {className: 'art', type: 'button'}, el('span', {className: `frame box fr${q % 5}${real(w) ? '' : ' old'}`}, el('img', {src: w.thumb, alt: '', loading: 'lazy'})), el('span', {className: 'plate'}, el('b', {}, el('span', {textContent: w.title})), el('em', {textContent: w.name}), el('i', {textContent: w.set}), el('i', {textContent: `โค้ด ${w.lines} บรรทัด`})));
       const it = el('div', {className: 'item'}, b, votes(w)); const [c, t, d] = PLATES[n % PLATES.length]; it.style.setProperty('--c', c); it.style.setProperty('--t', t); it.style.setProperty('--d', d); b.onclick = () => open_(w); h.append(it);
     });
-    s.append(el('div', {className: 'in'}, el('div', {className: 'hd'}, el('h2', {textContent: r}), el('p', {className: 'n', textContent: `${l.length} ชิ้น จากนักเรียน ${new Set(l.map(w => w.name)).size} คน`})), h), el('div', {className: 'skirt'}), el('div', {className: 'floor'})); return s;
+    s.append(el('div', {className: 'in'}, el('div', {className: 'hd'}, el('h2', {textContent: r}), el('p', {className: 'n', textContent: r === 'ผลงานครู' ? `${l.length} ชิ้น ออกแบบโดยครู` : `${l.length} ชิ้น จากนักเรียน ${new Set(l.map(w => w.name)).size} คน`})), h), el('div', {className: 'skirt'}), el('div', {className: 'floor'})); return s;
   }));
   $('none').hidden = !!list.length; if (!list.length) $('none').textContent = 'ไม่มีผลงานในชุดที่เลือก';
 }
@@ -453,7 +453,7 @@ async function open_(w) {
 // ---------- สามมิติ ภาพแบบ และเต่าวาด สลับกันในช่องเดียว ----------
 let box3 = null;
 function tab(id) { $('cheer')?.remove(); for (const k of ['t3', 'draw', 't2']) $(k).setAttribute('aria-pressed', k === id); $('stage').classList.toggle('r3', id === 't3'); $('view').classList.toggle('dr', id === 'draw'); $('refold').hidden = true; if (box3) { box3.close(); box3 = null; } if (id !== 'draw') { turn++; $('bar').hidden = true; $('say').textContent = ''; Music.calm(); row.forEach(e => e.classList.remove('on', 'in')); } }
-async function picture() { const w = cur; tab('t2'); $('say').textContent = 'ภาพที่นักเรียนส่งมา'; const a = await full(w); if (cur !== w) return; $('stage').replaceChildren(el('img', {src: a.image ? 'data:image/jpeg;base64,' + a.image : w.thumb, alt: `${w.title} ของ ${w.name}`})); }
+async function picture() { const w = cur; tab('t2'); $('say').textContent = w.room === 'ผลงานครู' ? 'ภาพแบบของครู' : 'ภาพที่นักเรียนส่งมา'; const a = await full(w); if (cur !== w) return; $('stage').replaceChildren(el('img', {src: a.image ? 'data:image/jpeg;base64,' + a.image : w.thumb, alt: `${w.title} ของ ${w.name}`})); }
 async function solid() {
   const w = cur; if (w.set === 'นามบัตร' && ownPhoto((await full(w)).code)) { if (cur === w) { $('t3').disabled = true; picture(); } return; } if (cur !== w) return; tab('t3'); const me = turn, ok = () => cur === w && turn === me && $('view').open; $('stage').replaceChildren(el('img', {src: w.thumb, alt: `${w.title} ของ ${w.name}`, style: real(w) ? 'padding:12%' : ''})); $('say').textContent = 'กำลังประกอบชิ้นงาน'; const a = await full(w);
   try { const v = await Real.view($('stage'), w, a.code, ok, ownPhoto(a.code) && ['เข็มกลัด', 'พวงกุญแจอะคริลิก'].includes(w.set) ? {canvas: await sentPic(w.set, a.code, a.image)} : {}); if (!v) return; if (!ok()) { v.close(); return; } box3 = v; $('refold').hidden = !v.folds; $('say').textContent = v.folds ? 'พับจากรูปคลี่ของนักเรียน ลากเพื่อหมุนดู' : 'ลากเพื่อหมุนดูรอบชิ้นงาน'; }
