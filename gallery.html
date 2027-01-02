@@ -210,7 +210,7 @@ async function ask(q) {
     if (i === 2) return {ok: false, msg: 'เปิดไม่ได้ เช็กอินเทอร์เน็ตแล้วโหลดหน้าใหม่'}; await wait(1200 * (i + 1) + Math.random() * 1500);
   }
 }
-const full = w => { if (w.sample) return Promise.resolve({ok: true, code: w.code}); if (!more.has(w.id)) more.set(w.id, ask({id: w.id}).then(a => { if (!a.ok) more.delete(w.id); return a; })); return more.get(w.id); };
+const full = w => { if (w.sample) return Promise.resolve({ok: true, code: w.code}); if (!more.has(w.id)) more.set(w.id, ask({id: w.id}).then(a => { if (!a.ok) more.delete(w.id); if (w.set === 'นามบัตร' && a.ok) { a.code = cardMask(a.code || ''); a.image = ''; } return a; })); return more.get(w.id); };
 const by = w => `${w.name} ${w.room}`, nb = (e, s) => e.replaceChildren(...s.split(' ').flatMap((x, i) => i ? [' ', el('span', {className: 'nb', textContent: x})] : [el('span', {className: 'nb', textContent: x})])), credit = w => w.sample ? `${w.title} ลายตัวอย่าง` : `${w.title} โดย ${by(w)}`;
 
 // ---------- ให้เต่าวาดจากโค้ด ----------
@@ -295,11 +295,12 @@ async function hero() {
   const order = items.length ? items.map(w => [Math.random(), w]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : SAMPLES;
   for (let i = 0; ; i = (i + 1) % order.length) {
     while (away() || scrollY > innerHeight) await wait(600);
-    const w = heroNow = order[i], still = () => { $('hero').replaceChildren(el('img', {src: w.thumb, alt: w.title})); nb($('now'), credit(w)); };
+    const w = order[i], still = () => { heroNow = w; $('hero').replaceChildren(el('img', {src: w.thumb, alt: w.title})); nb($('now'), credit(w)); };
     if (calm) { still(); return; }
     if (!$('hero').children.length) still();
-    const a = await full(w); if (away()) continue; let ok = false;
-    if (a.ok && a.code && a.code.length < 20000) { nb($('now'), `เต่ากำลังวาด ${credit(w)}`); $('hero').classList.add('live'); try { ok = await turtle($('hero'), w, a.code, away); } catch (e) {} $('hero').classList.remove('live'); if (ok) { Music.finish(true); party($('hero')); } else if (!away()) Music.calm(); }
+    // เปลี่ยนภาพ ชื่อ และชิ้นที่เปิดเมื่อกด พร้อมกันเสมอ ระหว่างโหลดชิ้นถัดไป กดแล้วยังเป็นชิ้นที่เห็นอยู่
+    const a = await full(w); if (away()) continue; still(); let ok = false;
+    if (a.ok && a.code && a.code.length < 20000) { nb($('now'), `เต่ากำลังวาด ${credit(w)}`); $('hero').classList.add('live'); try { ok = await turtle($('hero'), w, a.code, away); } catch (e) {} $('hero').classList.remove('live'); if (ok && ownPhoto(a.code)) still(); if (ok) { Music.finish(true); party($('hero')); } else if (!away()) Music.calm(); }
     if (away() && !ok) { still(); continue; }
     if (!ok) still(); nb($('now'), credit(w)); await wait(7000);
   }
@@ -322,8 +323,8 @@ let box3 = null;
 function tab(id) { $('cheer')?.remove(); for (const k of ['t3', 'draw', 't2']) $(k).setAttribute('aria-pressed', k === id); $('stage').classList.toggle('r3', id === 't3'); $('view').classList.toggle('dr', id === 'draw'); $('refold').hidden = true; if (box3) { box3.close(); box3 = null; } if (id !== 'draw') { turn++; $('bar').hidden = true; $('say').textContent = ''; Music.calm(); row.forEach(e => e.classList.remove('on', 'in')); } }
 async function picture() { const w = cur; tab('t2'); $('say').textContent = 'ภาพที่นักเรียนส่งมา'; const a = await full(w); if (cur !== w) return; $('stage').replaceChildren(el('img', {src: a.image ? 'data:image/jpeg;base64,' + a.image : w.thumb, alt: `${w.title} ของ ${w.name}`})); }
 async function solid() {
-  const w = cur; tab('t3'); const me = turn, ok = () => cur === w && turn === me && $('view').open; $('stage').replaceChildren(el('img', {src: w.thumb, alt: `${w.title} ของ ${w.name}`, style: real(w) ? 'padding:12%' : ''})); $('say').textContent = 'กำลังประกอบชิ้นงาน'; const a = await full(w);
-  try { const v = await Real.view($('stage'), w, a.code, ok); if (!v) return; if (!ok()) { v.close(); return; } box3 = v; $('refold').hidden = !v.folds; $('say').textContent = v.folds ? 'พับจากรูปคลี่ของนักเรียน ลากเพื่อหมุนดู' : 'ลากเพื่อหมุนดูรอบชิ้นงาน'; }
+  const w = cur; if (w.set === 'นามบัตร' && ownPhoto((await full(w)).code)) { if (cur === w) { $('t3').disabled = true; picture(); } return; } if (cur !== w) return; tab('t3'); const me = turn, ok = () => cur === w && turn === me && $('view').open; $('stage').replaceChildren(el('img', {src: w.thumb, alt: `${w.title} ของ ${w.name}`, style: real(w) ? 'padding:12%' : ''})); $('say').textContent = 'กำลังประกอบชิ้นงาน'; const a = await full(w);
+  try { const v = await Real.view($('stage'), w, a.code, ok, w.set === 'เข็มกลัด' && ownPhoto(a.code) ? {canvas: await pinPic(a.image)} : {}); if (!v) return; if (!ok()) { v.close(); return; } box3 = v; $('refold').hidden = !v.folds; $('say').textContent = v.folds ? 'พับจากรูปคลี่ของนักเรียน ลากเพื่อหมุนดู' : 'ลากเพื่อหมุนดูรอบชิ้นงาน'; }
   catch (e) { if (ok()) { picture(); $('t3').disabled = true; } }
 }
 $('t3').onclick = solid; $('t2').onclick = picture; $('refold').onclick = () => box3 && box3.fold();
@@ -350,7 +351,7 @@ $('draw').onclick = async () => {
   try {
     clear(); const ok = await turtle($('stage'), w, a.code, () => cur !== w || !$('view').open, {count, line: l => { if (main[l - 1]) { top = l; inner = 0; } else inner = l; }, tick: x => { bar.style.width = x * 100 + '%'; $('say').textContent = `เต่ากำลังวาด ${Math.round(x * 100)}%`; mark(); }});
     if (!ok) return; bar.style.width = '100%'; clear(); nb($('say'), `วาดเสร็จแล้ว ปรบมือให้ ${w.name}`); Music.finish(); party($('stage')); $('note').append(el('div', {id: 'cheer'}, el('img', {src: calm ? 'aneesa-clap-still.webp' : 'aneesa-clap.webp', alt: 'ครูอานีซาปรบมือ'})));
-  } catch (e) { if (cur !== w) return; Music.calm(); clear(); $('bar').hidden = true; $('say').textContent = 'โค้ดนี้วาดสดไม่ได้'; $('stage').replaceChildren(el('img', {src: 'data:image/jpeg;base64,' + a.image, alt: w.title})); }
+  } catch (e) { if (cur !== w) return; Music.calm(); clear(); $('bar').hidden = true; $('say').textContent = 'โค้ดนี้วาดสดไม่ได้'; $('stage').replaceChildren(el('img', {src: a.image ? 'data:image/jpeg;base64,' + a.image : w.thumb, alt: w.title})); }
 };
 const step = d => list.length && open_(list[(at + d + list.length) % list.length]); $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('shut').onclick = () => $('view').close();
 $('view').onclose = () => { if (box3) { box3.close(); box3 = null; } document.body.append($('musicBtn')); turn++; cur = null; Music.calm(); history.replaceState(null, '', location.pathname); };

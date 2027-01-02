@@ -9,6 +9,7 @@
     const lab = set === 'ห้องทดลอง', S = lab ? 600 : SMALL.includes(set) ? 1200 : 1800, box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden'; document.body.append(box); let out = '';
     let src = code.replace(/^ZOOM = [\d.]+/m, 'ZOOM = ' + (S === 1800 ? 3 : 2)).replace(/^([ \t]*)turtle\.tracer\([^)]*\)/gm, '$1turtle.tracer(0, 0)').replace(/^GUIDE = 1/m, 'GUIDE = 0').replace(/^( {4})seen = \{\}\n/m, "$1print('@@N' + repr([put(p) for p in faces]) + '@@')\n$1seen = {}\n");
     if (lab && !/tracer\(/.test(src)) src = src.replace(/^(import turtle.*|from turtle import \*.*)$/m, '$1\n') ;
+    src = src.replace(/^slot\(photo_edge\).*$/m, l => l + "\nprint('@@S' + repr([[[round(x, 1), round(y + FRONT, 1)] for x, y in p] for p in [photo_edge, outline(False)]]) + '@@')");
     if (/^parts = \[\]/m.test(src)) src += "\nprint('@@P' + repr(parts) + '@@')\n"; const from = performance.now();
     try {
       Sk.TurtleGraphics = {target: box, width: S, height: S}; if (Sk.builtins) delete Sk.builtins.jseval;
@@ -16,7 +17,7 @@
       await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, src, true), {'*': () => { if (performance.now() - from > 15000) throw 'STOP'; }});
       const c = document.createElement('canvas'), g = c.getContext('2d', {willReadFrequently: true}); c.width = c.height = S; const L = [...box.querySelectorAll('canvas')].filter(x => x.style.zIndex === '2'); for (const x of L.length ? L : box.querySelectorAll('canvas')) g.drawImage(x, 0, 0, S, S);
       peel(c, g, S); const get = k => { const m = out.match(new RegExp('@@' + k + '(.*?)@@', 's')); try { return m && JSON.parse(m[1].replace(/\(/g, '[').replace(/\)/g, ']').replace(/None/g, 'null').replace(/,\s*\]/g, ']')); } catch (e) { return null; } };
-      return {c, S, u: S / 600, net: get('N'), parts: get('P'), code};
+      return {c, S, u: S / 600, net: get('N'), parts: get('P'), edge: get('S'), code};
     } finally { box.remove(); }
   }
 
@@ -157,14 +158,27 @@
     await lib(); const o = pre ? ready(pre, code) : await SkQueue(() => draw(w.set, code)), name = w.kind ? w.kind : window.pyOriginal ? (await pyOriginal(w.set, w.title, code))?.name || w.title : w.title, G = (MAKE[w.set] || (x => pieces(x)))(o, name), I = new T.Group(), b = new T.Box3().setFromObject(G), c = b.getCenter(new T.Vector3()), far = () => { let m = 0; const v = new T.Vector3(); G.updateMatrixWorld(true); G.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += p.count > 4000 ? 7 : 1) m = Math.max(m, v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).distanceTo(c)); }); return m; }, r = far(); let flat = 1; if (G.pose) { G.pose(0); flat = far() / r; G.pose(1); }
     if (!isFinite(r) || r <= 0) throw new Error('ไม่มีภาพ'); G.position.sub(c); I.add(G); I.scale.setScalar(1 / r); const S = new T.Scene(); S.environment = env; const l = new T.DirectionalLight(0xffffff, 1.25); l.position.set(-2, 3, 4); S.add(l, I); return {S, I, G, box: b.getSize(new T.Vector3()).divideScalar(r), solid: G.solid, flat};
   }
+  // ข้อมูลติดต่อบนนามบัตรไม่ขึ้นนิทรรศการ ช่องที่ว่างจะไม่ถูกวาด
+  window.cardMask = (code, full) => code.replace(/^(TEL|MAIL|CHAT|ADDRESS1|ADDRESS2) = ".*?"(?=\s|$)/gm, '$1 = ""').replace(/^FULL = ".*?"(?=\s|$)/m, l => full ? l : 'FULL = ""');
+  window.ownPhoto = code => /^(SLOT|PHOTO) = /m.test(code || '');
+  // ภาพเข็มกลัดที่ส่งมาเป็นรูปจริงของนักเรียน วางกลับในกรอบเดิมเพื่อทำสามมิติ
+  window.pinPic = async b => { const im = new Image(); im.src = b.startsWith('data:') ? b : 'data:image/jpeg;base64,' + b; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 1200; const g = c.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, 1200, 1200); g.drawImage(im, 20, 20, 1160, 1160); return c; };
   const pose = q => q.solid === 'open' ? [.42, -.5] : q.solid ? [.5, -.62] : [.1, -.4], dispose = q => q.S.traverse(m => { if (m.isMesh) { m.geometry.dispose(); [].concat(m.material).forEach(a => { a.map?.dispose(); a.dispose(); }); } });
   window.Real = {
     // ภาพแบนของโค้ด พื้นขาวรอบนอกโปร่งใส
     async pic(set, code) { return (await draw(set, code)).c; },
+    // นามบัตรใส่รูปสำหรับนิทรรศการ: วาดใหม่จากโค้ดที่ซ่อนข้อมูลติดต่อแล้ว และหยิบมาเฉพาะส่วนในช่องรูปจากภาพที่ส่ง
+    async card(code, src) {
+      const o = await SkQueue(() => draw('นามบัตร', code)), S = o.S, k = S / 600, e = o.edge; if (!e || !src) return o.c; const im = new Image(); im.src = src; await im.decode();
+      const f = document.createElement('canvas'); f.width = f.height = S; const g = f.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, S, S); g.drawImage(o.c, 0, 0); const d = g.getImageData(0, 0, S, S).data; let x0 = S, y0 = S, x1 = -1, y1 = -1;
+      for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) { const i = (y * S + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 740) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } const p = S * .02; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(S, x1 + p); y1 = Math.min(S, y1 + p);
+      if (Math.abs(im.naturalWidth / im.naturalHeight - (x1 - x0) / (y1 - y0)) > .012) return o.c;
+      const h = o.c.getContext('2d'); h.save(); for (const s of [e[1], e[0]]) { h.beginPath(); s.forEach(q => h.lineTo((300 + q[0]) * k, (300 - q[1]) * k)); h.closePath(); h.clip(); } h.imageSmoothingQuality = 'high'; h.drawImage(im, x0, y0, x1 - x0, y1 - y0); h.restore(); return o.c;
+    },
     ok: (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })(),
     // ภาพนิ่งพื้นใส สำหรับแขวนผนัง
-    async still(w, code, size = 560) {
-      if (!R) { await lib(); stage3(8, 8, 1); } const q = await make(w, code); stage3(size * 2, size * 2, 1); const cam = new T.PerspectiveCamera(24, 1, .1, 50); cam.position.z = 5.1; [q.I.rotation.x, q.I.rotation.y] = pose(q); R.setClearColor(0, 0); R.render(q.S, cam); const c = document.createElement('canvas'); c.width = c.height = size * 2; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(R.domElement, 0, 0); dispose(q);
+    async still(w, code, size = 560, canvas) {
+      if (!R) { await lib(); stage3(8, 8, 1); } const q = await make(w, code, canvas); stage3(size * 2, size * 2, 1); const cam = new T.PerspectiveCamera(24, 1, .1, 50); cam.position.z = 5.1; [q.I.rotation.x, q.I.rotation.y] = pose(q); R.setClearColor(0, 0); R.render(q.S, cam); const c = document.createElement('canvas'); c.width = c.height = size * 2; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(R.domElement, 0, 0); dispose(q);
       const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 <= x0) throw new Error('ว่าง');
       const o = document.createElement('canvas'), k = Math.min(1, size / Math.max(x1 - x0, y1 - y0)); o.width = Math.round((x1 - x0 + 4) * k); o.height = Math.round((y1 - y0 + 4) * k); const z = o.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(c, x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4, 0, 0, o.width, o.height); return o;
     },

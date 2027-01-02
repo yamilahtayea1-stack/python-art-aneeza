@@ -385,10 +385,13 @@ const ownPic = p => !!p && /^(SLOT|PHOTO) = /m.test(p.code || '');
 async function thumb(id) {
   const p = pics.get(id); if (!p || !p.src) return null;
   // ทำภาพสามมิติจากโค้ดก่อน ถ้าทำไม่ได้ค่อยใช้ภาพแบบแบน ความกว้างลงท้ายด้วยครึ่ง = ภาพสามมิติ
-  const w = works.find(x => x.id === id); if (w && Real.ok && !ownPic(p) && p.code && p.code.length < 20000) try { const o = await Real.still(w, p.code, 560); for (const m of [560, 460, 380]) { const k = Math.min(1, m / Math.max(o.width, o.height)), c = el('canvas', {width: Math.round(o.width * k), height: Math.round(o.height * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o, 0, 0, c.width, c.height); for (const q of [.86, .7, .5]) { const s = c.toDataURL('image/webp', q); if (s.startsWith('data:image/webp') && s.length < 48000) return {id, w: o.width + .5, h: o.height, thumb: s}; } } } catch (e) {} const im = new Image(); im.src = p.src; await im.decode();
+  const w = works.find(x => x.id === id), isCard = w && w.set === 'นามบัตร', own = ownPic(p); let code = p.code, pic = null, flat = p.src;
+  if (isCard) try { code = cardMask(code || '', !!$('exFull').value); const c = await Real.card(code, own ? p.src : null), f = el('canvas', {width: c.width, height: c.height}), g = f.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(c, 0, 0); flat = f.toDataURL('image/jpeg', .9); pic = own ? c : null; } catch (e) { return null; }
+  else if (own && w && w.set === 'เข็มกลัด') try { pic = await pinPic(p.src); } catch (e) {}
+  if (w && Real.ok && (!own || pic) && code && code.length < 20000) try { const o = await Real.still(w, code, 560, pic); for (const m of [560, 460, 380]) { const k = Math.min(1, m / Math.max(o.width, o.height)), c = el('canvas', {width: Math.round(o.width * k), height: Math.round(o.height * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o, 0, 0, c.width, c.height); for (const q of [.86, .7, .5]) { const s = c.toDataURL('image/webp', q); if (s.startsWith('data:image/webp') && s.length < 48000) return {id, w: o.width + .5, h: o.height, thumb: s}; } } } catch (e) {} const im = new Image(); im.src = flat; await im.decode(); const W0 = im.naturalWidth, H0 = im.naturalHeight;
   for (const [m, q] of [[560, .8], [480, .7], [380, .65], [300, .55]]) for (const type of ['image/webp', 'image/jpeg']) {
-    const k = Math.min(1, m / Math.max(p.w, p.h)), c = el('canvas', {width: Math.round(p.w * k), height: Math.round(p.h * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-    const s = c.toDataURL(type, q); if (s.startsWith('data:' + type) && s.length < 48000) return {id, w: p.w, h: p.h, thumb: s};
+    const k = Math.min(1, m / Math.max(W0, H0)), c = el('canvas', {width: Math.round(W0 * k), height: Math.round(H0 * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    const s = c.toDataURL(type, q); if (s.startsWith('data:' + type) && s.length < 48000) return {id, w: W0, h: H0, thumb: s};
   }
   return null;
 }

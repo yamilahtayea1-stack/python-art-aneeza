@@ -30,7 +30,7 @@
   function shot() {
     const L = [...stage.querySelectorAll('canvas')].filter(c => c.width && getComputedStyle(c).visibility !== 'hidden' && getComputedStyle(c).display !== 'none').sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0));
     if (!L.length) return null;
-    const W = L[0].width, H = L[0].height, a = el('canvas', {width: W, height: H}), g = a.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); for (const c of L) if (c.dataset.mine && !own.checked) blank(g, c, W / 600); else g.drawImage(c, 0, 0, W, H);
+    const W = L[0].width, H = L[0].height, a = el('canvas', {width: W, height: H}), g = a.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); for (const c of L) if (c.dataset.mine && !own.checked) { if (!c.dataset.over) blank(g, c, W / 600); } else g.drawImage(c, 0, 0, W, H);
     const d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
     for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 740) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
     if (x1 < 0) return null;

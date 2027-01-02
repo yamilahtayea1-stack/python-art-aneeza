@@ -3,7 +3,7 @@ window.ShowCard = (() => {
   const g = i => document.getElementById(i), mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const sel = new Set(), own = new Map(), info = new Map(), libs = new Map(), pic0 = new Map(); let sheet = false, seen = [];
-  const PIN = 'เข็มกลัด', SKIP = /^(DESIGNER|FONTNAME|FONTS|ZOOM|GUIDE|SIZES|FRONT|REAR|TALL|SEED|TAGX|KEY|PAGE)$/;
+  const PIN = 'เข็มกลัด', SKIP = /^(TEL|MAIL|CHAT|ADDRESS1|ADDRESS2|QRROWS|DESIGNER|FONTNAME|FONTS|ZOOM|GUIDE|SIZES|FRONT|REAR|TALL|SEED|TAGX|KEY|PAGE)$/;
 
   // ---------- อ่านค่าที่แก้ได้ในโค้ด ----------
   const consts = code => { const o = new Map(); for (const l of code.replace(/\r/g, '').split('\n')) { const m = l.match(/^([A-Z][A-Z0-9_]*) = (.*?)(?:\s+#\s(.*))?$/); if (m && !o.has(m[1])) o.set(m[1], {v: m[2].trim(), c: (m[3] || '').trim()}); } return o; };
