@@ -167,6 +167,32 @@ pre{margin:0;background:var(--ink);color:#f7f3e2;font:14px/1.65 "JetBrains Mono"
 @media(max-width:820px){#view{width:100vw;height:100vh;height:100dvh;border:0;border-radius:0}#vTop{flex-wrap:wrap;padding:10px 14px;gap:8px}#vTop .ti{flex:1 1 100%;padding:0}#view h2{font-size:23px;white-space:normal;overflow-wrap:anywhere}#who{font-size:15px}#vTop button,#view #musicBtn{flex:1 1 0;padding:6px 8px!important;font-size:15px!important}#pos{min-width:44px;font-size:15px}#view .body{display:block;overflow:auto;overscroll-behavior:contain;padding:14px}#view .r{margin-top:16px}#stBox{flex:none;height:min(46vh,92vw)}.tabs button{font-size:15px}#view.dr #note{min-height:92px}#note:has(#cheer){padding-right:96px}#note:has(#cheer) #say{font-size:19px}#cheer{right:14px;height:102px}#view pre{flex:none;height:min(46vh,380px)}}
 @media(max-width:480px){#view .meta{display:grid;grid-template-columns:minmax(0,1fr)}#view .votes{display:grid;grid-template-columns:1fr 1fr}#view .votes button{justify-content:center}#edits{justify-content:space-between}.acts button{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* จอคอม ไอแพด แท็บเล็ต: กรอบที่เต่าวาดใหญ่เกือบเต็มจอ โทรศัพท์คงเดิม */
+@media(min-width:761px) and (min-height:500px){
+body #hall{--floor:92px;--S:min(100vh - 104px,57vw);--S:min(100dvh - 104px,57vw);padding-top:14px}
+body #hall .in{max-width:none;grid-template-columns:minmax(0,1fr) auto;gap:0 2.5vw;min-height:0}
+body #hall h1{font-size:clamp(40px,5vw,100px)}
+body #heroBox{width:calc(var(--S)*1.17);padding:0 calc(var(--S)*.17) 14px 0;gap:14px}
+body #heroBox:before{top:-60px;bottom:80px}
+body #hero{max-width:none;border-width:38px;--fw:38px}
+body #girl{width:calc(var(--S)*.27);bottom:8px}
+body #now{font-size:20px;justify-self:center;border-radius:99px}
+body #view{width:100vw;height:100vh;height:100dvh;border:0;border-radius:0}
+body #stage img{padding:8px}
+}
+@media(min-width:761px) and (min-height:500px) and (orientation:portrait){
+body #hall{--S:min(82vw,62vh)}
+body #hall .in{grid-template-columns:minmax(0,1fr);justify-items:center}
+body #hall .say{justify-self:start;padding:8px 0 22px}body #hall h1{margin:14px 0 8px;font-size:58px}
+body #stBox{height:min(66vh,92vw)}
+}
+@media(min-width:1000px) and (min-height:500px) and (orientation:landscape){
+body #view .body{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);padding:14px 18px}
+body #view .l{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1.1fr) minmax(0,1fr);gap:12px}
+body #view .l #stBox{grid-column:1/-1}
+body #view .tabs{align-self:center}body #view.dr #note{min-height:78px}
+}
 </style>
 <link rel="stylesheet" href="tidy.css">
 </head>
