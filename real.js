@@ -163,6 +163,14 @@
   window.ownPhoto = code => /^(SLOT|PHOTO) = /m.test(code || '');
   // ภาพเข็มกลัดที่ส่งมาเป็นรูปจริงของนักเรียน วางกลับในกรอบเดิมเพื่อทำสามมิติ
   window.pinPic = async b => { const im = new Image(); im.src = b.startsWith('data:') ? b : 'data:image/jpeg;base64,' + b; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 1200; const g = c.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, 1200, 1200); g.drawImage(im, 20, 20, 1160, 1160); return c; };
+  // พวงกุญแจอะคริลิกใส่รูป: วาดโค้ดเพื่อหาขอบชิ้นงาน แล้ววางภาพที่ส่งกลับตำแหน่งเดิม
+  window.acrylicPic = async (code, b) => {
+    const o = await SkQueue(() => draw('พวงกุญแจอะคริลิก', code)), S = o.S, c = document.createElement('canvas'), im = new Image(); im.src = b.startsWith('data:') ? b : 'data:image/jpeg;base64,' + b; await im.decode(); c.width = c.height = S; const g = c.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, S, S); g.drawImage(o.c, 0, 0); const d = g.getImageData(0, 0, S, S).data; let x0 = S, y0 = S, x1 = -1, y1 = -1;
+    for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) { const i = (y * S + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 740) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } const p = S * .02; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(S, x1 + p); y1 = Math.min(S, y1 + p);
+    if (Math.abs(im.naturalWidth / im.naturalHeight - (x1 - x0) / (y1 - y0)) > .015) throw new Error('ขนาดภาพไม่ตรง'); g.fillStyle = '#fff'; g.fillRect(0, 0, S, S); g.imageSmoothingQuality = 'high'; g.drawImage(im, x0, y0, x1 - x0, y1 - y0); return c;
+  };
+  // ชุดที่ใส่รูปเองได้และทำสามมิติจากภาพที่ส่งมา
+  window.sentPic = (set, code, b) => set === 'เข็มกลัด' ? pinPic(b) : set === 'พวงกุญแจอะคริลิก' ? acrylicPic(code, b) : null;
   const pose = q => q.solid === 'open' ? [.42, -.5] : q.solid ? [.5, -.62] : [.1, -.4], dispose = q => q.S.traverse(m => { if (m.isMesh) { m.geometry.dispose(); [].concat(m.material).forEach(a => { a.map?.dispose(); a.dispose(); }); } });
   window.Real = {
     // ภาพแบนของโค้ด พื้นขาวรอบนอกโปร่งใส

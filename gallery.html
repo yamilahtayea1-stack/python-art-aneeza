@@ -456,7 +456,7 @@ function tab(id) { $('cheer')?.remove(); for (const k of ['t3', 'draw', 't2']) $
 async function picture() { const w = cur; tab('t2'); $('say').textContent = 'ภาพที่นักเรียนส่งมา'; const a = await full(w); if (cur !== w) return; $('stage').replaceChildren(el('img', {src: a.image ? 'data:image/jpeg;base64,' + a.image : w.thumb, alt: `${w.title} ของ ${w.name}`})); }
 async function solid() {
   const w = cur; if (w.set === 'นามบัตร' && ownPhoto((await full(w)).code)) { if (cur === w) { $('t3').disabled = true; picture(); } return; } if (cur !== w) return; tab('t3'); const me = turn, ok = () => cur === w && turn === me && $('view').open; $('stage').replaceChildren(el('img', {src: w.thumb, alt: `${w.title} ของ ${w.name}`, style: real(w) ? 'padding:12%' : ''})); $('say').textContent = 'กำลังประกอบชิ้นงาน'; const a = await full(w);
-  try { const v = await Real.view($('stage'), w, a.code, ok, w.set === 'เข็มกลัด' && ownPhoto(a.code) ? {canvas: await pinPic(a.image)} : {}); if (!v) return; if (!ok()) { v.close(); return; } box3 = v; $('refold').hidden = !v.folds; $('say').textContent = v.folds ? 'พับจากรูปคลี่ของนักเรียน ลากเพื่อหมุนดู' : 'ลากเพื่อหมุนดูรอบชิ้นงาน'; }
+  try { const v = await Real.view($('stage'), w, a.code, ok, ownPhoto(a.code) && ['เข็มกลัด', 'พวงกุญแจอะคริลิก'].includes(w.set) ? {canvas: await sentPic(w.set, a.code, a.image)} : {}); if (!v) return; if (!ok()) { v.close(); return; } box3 = v; $('refold').hidden = !v.folds; $('say').textContent = v.folds ? 'พับจากรูปคลี่ของนักเรียน ลากเพื่อหมุนดู' : 'ลากเพื่อหมุนดูรอบชิ้นงาน'; }
   catch (e) { if (ok()) { picture(); $('t3').disabled = true; } }
 }
 $('t3').onclick = solid; $('t2').onclick = picture; $('refold').onclick = () => box3 && box3.fold();
