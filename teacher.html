@@ -103,7 +103,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 #pick .by.no{color:#a5123c;font-weight:600}#fixtools [aria-pressed=true]{background:var(--ink);color:#fff}
 #fx{width:min(1240px,98vw);max-width:none;height:96vh;height:96dvh;max-height:none;padding:16px;overflow:hidden}#fx[open]{display:flex;flex-direction:column;gap:10px}#fx label{flex:1 1 210px}#fx input{width:100%}#fx .g{flex:0 0 auto}#fxBox{flex:1;min-height:0;position:relative;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}#fxBox iframe{width:100%;height:100%;border:0;display:block}#fxWait{position:absolute;inset:0;display:grid;place-items:center;background:#fffdf4;font-weight:600;margin:0;padding:20px;text-align:center}#fxMsg{margin:0;font-weight:600;flex:1 1 200px}#fxMsg.bad{color:#a5123c}
 #fx .fxp label{flex:1 1 90px}#fx .fxp .w2{flex:3 1 200px}#fx .ck{display:flex;align-items:center;gap:8px;flex:0 1 auto}#fx .ck input{width:22px;height:22px;min-height:0}#fx .ck[hidden]{display:none}
-#pu{width:min(1100px,98vw);max-width:none;height:94vh;height:94dvh;max-height:none;padding:16px;overflow:hidden}#pu[open]{display:flex;flex-direction:column;gap:10px}#puTabs [aria-pressed=true]{background:var(--ink);color:#fff}#puList{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content}#puList[hidden],#puOwn[hidden]{display:none}#puList button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-width:3px;height:auto;font-size:15px;line-height:1.3}#puList button[aria-pressed=true]{border-color:var(--go);background:#e6f5ee}#puList i{display:block;flex:none;height:130px;background-repeat:no-repeat}#puOwn{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}#puCode{flex:1;min-height:160px;width:100%;font:14px/1.5 monospace;white-space:pre;overflow:auto}#puMsg{flex:1}
+#pu{width:min(1100px,98vw);max-width:none;height:94vh;height:94dvh;max-height:none;padding:16px;overflow:hidden}#pu[open]{display:flex;flex-direction:column;gap:10px}#puFr[hidden],#puSetL[hidden]{display:none}#puList img{flex:none;height:130px;max-width:100%;object-fit:contain}#puList small{font-size:13px;color:var(--soft)}#puFr [aria-pressed=true]{background:#ffd43b;border-color:#1c1910;color:#1c1910}#puTabs [aria-pressed=true]{background:var(--ink);color:#fff}#puList{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content}#puList[hidden],#puOwn[hidden]{display:none}#puList button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-width:3px;height:auto;font-size:15px;line-height:1.3}#puList button[aria-pressed=true]{border-color:var(--go);background:#e6f5ee}#puList i{display:block;flex:none;height:130px;background-repeat:no-repeat}#puOwn{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}#puCode{flex:1;min-height:160px;width:100%;font:14px/1.5 monospace;white-space:pre;overflow:auto}#puMsg{flex:1}
 @media(max-width:700px){#fx{padding:10px;width:100vw;max-width:100vw;height:100dvh;border-radius:0}#fx h2{font-size:19px}#fx label{flex:1 1 150px}#fx .row{gap:8px}}
 /* การ์ดโชว์ */
 #cdOwn{display:flex;flex-wrap:wrap;gap:6px;max-height:88px;overflow:auto;flex:1 1 300px}#cdOwn button{min-height:38px;padding:3px 11px;font-size:14px}#cdOwn [aria-pressed=true]{background:#ffd43b;border-color:#b87a08}#cdExpo{justify-self:start;background:#fff3cd;border-color:#e0ab45}
@@ -185,8 +185,8 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
   <div id="fxBox"><p id="fxWait" role="status"></p></div>
   <div class="row" style="align-items:center"><p id="fxMsg" role="status"></p><button class="go" id="fxSave">บันทึกแทนงานเดิม</button></div></dialog>
 <dialog id="pu" aria-labelledby="puh"><div class="row" style="align-items:center"><div><h2 id="puh">ใส่งานให้นักเรียน</h2><span>เลือกลาย แล้วไปใส่ชื่อ ห้อง เลขที่ ทีหลังได้</span></div><span class="sp"></span><button id="puX">ปิด</button></div>
-  <div class="row" id="puTabs"></div><div id="puList"></div>
-  <div id="puOwn" hidden><div class="row"><label>ชิ้นงาน<select id="puSet"></select></label><label>ชื่อผลงาน<input id="puName" maxlength="80" autocomplete="off"></label></div><label for="puCode">โค้ด Python</label><textarea id="puCode" spellcheck="false" autocapitalize="off" wrap="off" placeholder="วางโค้ดของนักเรียนตรงนี้"></textarea></div>
+  <div class="row" id="puTabs"></div><div class="row" id="puFr" role="group" aria-label="ทรงกรอบ" hidden></div><label id="puSetL" hidden>ชิ้นงาน<select id="puSetF"><option value="">ทุกชิ้นงาน</option></select></label><div id="puList"></div>
+  <div id="puOwn" hidden><div class="row"><label>ชิ้นงาน<select id="puSet"></select></label><label>ลายในเว็บ<select id="puFrom"></select></label><label>ชื่อผลงาน<input id="puName" maxlength="80" autocomplete="off"></label></div><label for="puCode">โค้ด Python</label><textarea id="puCode" spellcheck="false" autocapitalize="off" wrap="off" placeholder="วางโค้ดของนักเรียนตรงนี้"></textarea></div>
   <div class="row" style="align-items:center"><p id="puMsg" role="status"></p><button id="puAll">เลือกทุกลายที่เห็น</button><button class="go" id="puGo" disabled>ใส่ผลงาน</button></div></dialog>
 <dialog id="ed" aria-labelledby="edh"><form id="edf" autocomplete="off">
   <div class="row" style="align-items:center"><h2 id="edh">เพิ่มลายใหม่</h2><span class="sp"></span><button type="button" id="edX">ปิด</button></div>
@@ -405,15 +405,33 @@ async function fixPick(all, none, me) {
   const t = setInterval(() => me === run ? fixMarks() : clearInterval(t), 700); fixMarks(); await fetchPics(all, me); clearInterval(t); if (me === run) fixMarks();
 }
 // ---------- ใส่งานให้นักเรียน เลือกจากคลังโค้ดหรือวางโค้ดเอง ----------
-let puD = null, puK = 0; const puOn = new Set(), PUK = [['magnets', 'แม่เหล็ก', 'm', 1], ['keychains', 'พวงกุญแจ', 'k', 330 / 460], ['bookmarks', 'ที่คั่นหนังสือ', 'b', 190 / 565]];
-function puPic(i) { const x = PUK[puK], r = x[3], nw = i > 62, j = nw ? i - (x[2] === 'k' ? 63 : 78) : i % 21, c = nw ? 5 : 7; return `aspect-ratio:${r};background-image:url(codes/p${nw ? 'n' : ''}${x[2]}.webp);background-size:${c * 100}% 300%;background-position:${j % c / (c - 1) * 100}% ${(j / c | 0) * 50}%`; }
-function puDraw() {
-  $('puTabs').replaceChildren(...[...PUK.map(x => x[1]), 'วางโค้ดเอง'].map((t, i) => { const b = el('button', {type: 'button', textContent: t}); b.setAttribute('aria-pressed', i === puK); b.onclick = () => { puK = i; puDraw(); }; return b; }));
-  const own = puK === PUK.length; $('puList').hidden = own; $('puOwn').hidden = !own; $('puAll').hidden = own; if (!own && puD) $('puList').replaceChildren(...puD.map((d, i) => [d, i]).filter(([d]) => d.k === PUK[puK][0]).map(([d, i]) => { const p = el('i'), b = el('button', {type: 'button'}, p, el('span', {textContent: d.name})); p.style.cssText = puPic(i); b.setAttribute('aria-pressed', puOn.has(i)); b.onclick = () => { puOn.has(i) ? puOn.delete(i) : puOn.add(i); b.setAttribute('aria-pressed', puOn.has(i)); puCount(); }; return b; })); puCount();
+let puD = null, puK = 'lib', puF = 0; const puOn = new Map(), PUK = [['lib', 'คลังลายของครู'], ['keychains', 'พวงกุญแจ', 'k', 330 / 460], ['acrylic', 'อะคริลิก'], ['magnets', 'แม่เหล็ก', 'm', 1], ['bookmarks', 'ที่คั่นหนังสือ', 'b', 190 / 565], ['own', 'ลายในเว็บ หรือวางโค้ด']];
+const PUF = [['แปดเหลี่ยมเดิม', 1, 100], ['แปดเหลี่ยมเล็ก', 1, 97], ['สี่เหลี่ยม', 2, 100], ['ขอบโค้ง', 3, 100], ['เสื้อ', 4, 100], ['หัวใจ', 5, 100]];
+function puPic(d, i) {
+  if (d.k === 'acrylic') { const j = i - 93; return `aspect-ratio:330/215;height:96px;background-image:url(codes/pa${PUF[puF][1]}.webp);background-size:600% 600%;background-position:${j % 6 * 20}% ${(j / 6 | 0) * 20}%`; }
+  const x = PUK.find(y => y[0] === d.k), nw = i > 62, j = nw ? i - (x[2] === 'k' ? 63 : 78) : i % 21, c = nw ? 5 : 7; return `aspect-ratio:${x[3]};background-image:url(codes/p${nw ? 'n' : ''}${x[2]}.webp);background-size:${c * 100}% 300%;background-position:${j % c / (c - 1) * 100}% ${(j / c | 0) * 50}%`;
 }
-function puCount(t) { const own = puK === PUK.length, n = own ? +!!$('puCode').value.trim() : puOn.size; $('puGo').disabled = !n; $('puGo').textContent = own ? 'ใส่ผลงานนี้' : n ? `ใส่ ${n} ชิ้น` : 'ใส่ผลงาน'; $('puMsg').textContent = t || ''; }
-$('putNew').onclick = async () => { puOn.clear(); $('puCode').value = $('puName').value = ''; $('puSet').replaceChildren(...Object.keys(PAGE).map(x => new Option(x, x))); $('puSet').value = 'พวงกุญแจ'; puK = puD ? 1 : puK || 1; puDraw(); $('pu').showModal(); if (!puD) try { $('puMsg').textContent = 'กำลังโหลดลาย'; puD = await fetch('codes/data.json').then(r => r.json()); puDraw(); } catch (e) { puCount('โหลดลายไม่สำเร็จ ปิดแล้วเปิดใหม่'); } };
-$('puX').onclick = () => $('pu').close(); $('puCode').oninput = () => puCount(); $('puAll').onclick = () => { const l = puD.map((d, i) => [d, i]).filter(([d]) => d.k === PUK[puK][0]), all = l.every(([, i]) => puOn.has(i)); for (const [, i] of l) all ? puOn.delete(i) : puOn.add(i); puDraw(); };
+// รายการที่เห็นอยู่: [รหัส, ชื่อ, คำรอง, ภาพ, ตัวงาน]
+function puSeen() {
+  const set = $('puSetF').value; if (puK === 'own') return []; if (puK === 'lib') return (lib || []).filter(x => !set || x.set === set).map(x => ['L' + x.id, x.name, x.set, () => el('img', {src: x.thumb, alt: ''}), {set: x.set, name: x.name, code: x.code}]);
+  const f = PUF[puF], ac = puK === 'acrylic'; return (puD || []).map((d, i) => [d, i]).filter(([d]) => d.k === puK).map(([d, i]) => ['C' + i + (ac ? '/' + puF : ''), d.name, ac ? f[0] : '', () => { const p = el('i'); p.style.cssText = puPic(d, i); return p; }, {set: d.set, name: d.name, code: ac ? d.code.replace(/^FRAME = \d/m, 'FRAME = ' + f[1]).replace(/^SIZE = \d+/m, 'SIZE = ' + f[2]) : d.code}]);
+}
+function puDraw(say) {
+  const tab = (t, on, f) => { const b = el('button', {type: 'button', textContent: t}); b.setAttribute('aria-pressed', on); b.onclick = f; return b; }, own = puK === 'own';
+  $('puTabs').replaceChildren(...PUK.map(x => tab(x[1], x[0] === puK, () => { puK = x[0]; puDraw(); }))); $('puFr').hidden = puK !== 'acrylic'; $('puFr').replaceChildren(...PUF.map((x, i) => tab(x[0], i === puF, () => { puF = i; puDraw(); })));
+  $('puSetL').hidden = puK !== 'lib'; if (puK === 'lib') { const l = [...new Set((lib || []).map(x => x.set))].sort((a, b) => a.localeCompare(b, 'th')); options($('puSetF'), l, 'ทุกชิ้นงาน', $('puSetF').value); }
+  $('puList').hidden = own; $('puOwn').hidden = !own; $('puAll').hidden = own; const seen = puSeen();
+  $('puList').replaceChildren(...seen.map(([k, name, sub, pic, x]) => { const b = el('button', {type: 'button'}, pic(), el('span', {textContent: name}), sub ? el('small', {textContent: sub}) : ''); b.setAttribute('aria-pressed', puOn.has(k)); b.onclick = () => { puOn.has(k) ? puOn.delete(k) : puOn.set(k, x); b.setAttribute('aria-pressed', puOn.has(k)); puCount(); }; return b; }));
+  puCount(say || (!own && !seen.length ? puK === 'lib' ? lib ? 'ยังไม่มีลายในคลัง' : 'กำลังโหลดคลัง' : puD ? '' : 'กำลังโหลดลาย' : ''));
+}
+function puCount(t) { const own = puK === 'own', n = own ? +!!$('puCode').value.trim() : puOn.size; $('puGo').disabled = !n; $('puGo').textContent = own ? 'ใส่ผลงานนี้' : n ? `ใส่ ${n} ชิ้น` : 'ใส่ผลงาน'; $('puMsg').textContent = t || ''; }
+async function puFrom() { const s = $('puSet').value; if (!O) O = await pyOrigs(); if (!O || s !== $('puSet').value) return; $('puFrom').replaceChildren(new Option('เลือกลาย หรือวางโค้ดด้านล่าง', ''), ...(O.sets[s] || []).map((x, i) => new Option(x[0], i))); }
+$('putNew').onclick = async () => {
+  puOn.clear(); $('puCode').value = $('puName').value = ''; $('puSet').replaceChildren(...Object.keys(PAGE).map(x => new Option(x, x))); $('puSet').value = 'พวงกุญแจ'; puFrom(); puDraw(); $('pu').showModal();
+  if (!lib) { const m = await libAsk({}); if (puK === 'lib') puDraw(m); } if (!puD) try { puD = await fetch('codes/data.json').then(r => r.json()); if (puK !== 'lib' && puK !== 'own') puDraw(); } catch (e) { puCount('โหลดลายไม่สำเร็จ ปิดแล้วเปิดใหม่'); }
+};
+$('puSet').onchange = puFrom; $('puSetF').onchange = () => puDraw(); $('puFrom').onchange = () => { const x = O && $('puFrom').value !== '' && O.sets[$('puSet').value][+$('puFrom').value]; if (!x) return; $('puCode').value = x[1].map(i => O.lines[i]).join('\n') + '\n'; $('puName').value = x[0]; puCount(); };
+$('puX').onclick = () => $('pu').close(); $('puCode').oninput = () => puCount(); $('puAll').onclick = () => { const l = puSeen(), all = l.every(x => puOn.has(x[0])); for (const x of l) all ? puOn.delete(x[0]) : puOn.set(x[0], x[4]); puDraw(); };
 async function giveWorks(l, say) {
   const n = {}; for (const w of works) if (w.room === WAIT) n[w.no] = (n[w.no] || 0) + 1; let no = 1, ok = 0, bad = '';
   for (const x of l) {
@@ -423,7 +441,7 @@ async function giveWorks(l, say) {
   if (ok) { say('กำลังโหลดผลงาน'); const m = await load(); bad = bad || m; $('room').value = WAIT; $('set').value = ''; $('find').value = ''; } return [ok, bad];
 }
 $('puGo').onclick = async () => {
-  const own = puK === PUK.length, l = own ? [{set: $('puSet').value, name: $('puName').value.trim() || 'ผลงานนักเรียน', code: $('puCode').value}] : [...puOn].sort((a, b) => a - b).map(i => puD[i]); $('pu').inert = true; $('puGo').disabled = true; const [ok, bad] = await giveWorks(l, puCount); $('pu').inert = false;
+  const own = puK === 'own', l = own ? [{set: $('puSet').value, name: $('puName').value.trim() || 'ผลงานนักเรียน', code: $('puCode').value}] : [...puOn.values()]; $('pu').inert = true; $('puGo').disabled = true; const [ok, bad] = await giveWorks(l, puCount); $('pu').inert = false;
   if (!ok) return puCount(bad || 'ใส่ไม่สำเร็จ ลองใหม่อีกครั้ง'); $('pu').close(); mode = 'fix'; fixOnly = false; await draw(); $('state').textContent = `ใส่แล้ว ${ok} ชิ้น กดแก้ไขใต้ชิ้นงาน แล้วใส่ห้อง เลขที่ และชื่อ${bad ? ' ' + bad : ''}`;
 };
 $('fixOnly').onclick = () => { fixOnly = !fixOnly; fixMarks(); };
