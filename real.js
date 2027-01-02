@@ -159,6 +159,8 @@
     if (!isFinite(r) || r <= 0) throw new Error('ไม่มีภาพ'); G.position.sub(c); I.add(G); I.scale.setScalar(1 / r); const S = new T.Scene(); S.environment = env; const l = new T.DirectionalLight(0xffffff, 1.25); l.position.set(-2, 3, 4); S.add(l, I); return {S, I, G, box: b.getSize(new T.Vector3()).divideScalar(r), solid: G.solid, flat};
   }
   // ข้อมูลติดต่อบนนามบัตรไม่ขึ้นนิทรรศการ ช่องที่ว่างจะไม่ถูกวาด
+  // ซ่อนชื่อผู้ออกแบบ ค่าว่างแล้วโค้ดจะไม่เขียนคำว่า ออกแบบโดย
+  window.noName = s => (s || '').replace(/^DESIGNER = "(?:[^"\\]|\\.)*"/m, 'DESIGNER = ""');
   window.cardMask = (code, full) => code.replace(/^(TEL|MAIL|CHAT|ADDRESS1|ADDRESS2) = ".*?"(?=\s|$)/gm, '$1 = ""').replace(/^FULL = ".*?"(?=\s|$)/m, l => full ? l : 'FULL = ""');
   window.ownPhoto = code => /^(SLOT|PHOTO) = /m.test(code || '');
   // ภาพเข็มกลัดที่ส่งมาเป็นรูปจริงของนักเรียน วางกลับในกรอบเดิมเพื่อทำสามมิติ

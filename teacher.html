@@ -75,7 +75,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
 #pick .pic{height:150px;flex:none}
 #pick b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 #pick span{font-size:14px;color:var(--soft)}
-#pick .tg{margin-top:auto}
+#pick .tg{margin-top:auto}#pick .nmb[aria-pressed=true]{background:#5a4a78;border-color:#5a4a78;color:#fff}
 .bad:not(:disabled){background:#b3200e;border-color:#b3200e;color:#fff}#pick .it.rm{border-color:#b3200e}#pick .it.rm .tg{background:#b3200e;border-color:#b3200e;color:#fff}
 #ed{width:min(1180px,97vw);max-width:none;max-height:96vh}
 #ed .ed{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin:14px 0}
@@ -165,7 +165,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
   </div>
   <div class="row h"><label style="flex:2 1 220px">หัวกระดาษ<input id="title" maxlength="70"></label><label style="flex:2 1 220px">บรรทัดรอง<input id="sub" maxlength="90" placeholder="เช่น ชื่อโรงเรียน หรือชื่อครู"></label></div>
   <form class="row" id="exform" hidden><label style="flex:1 1 200px">ชื่องาน<input id="exTitle" maxlength="80"></label><label style="flex:2 1 260px">คำแนะนำงาน<input id="exIntro" maxlength="300"></label><label>ชื่อนักเรียนที่คนทั่วไปเห็น<select id="exFull"><option value="">ชื่อต้นอย่างเดียว</option><option value="1">ชื่อและนามสกุล</option></select></label><button>บันทึก</button></form>
-  <div class="row" id="extools" hidden><button id="exAll">แสดงทุกชิ้นที่เห็น</button><button id="exNone">เอาออกทุกชิ้นที่เห็น</button><button id="ex3d">ทำภาพสามมิติใหม่</button><button id="exLabel" aria-pressed="false">ป้ายติดชิ้นงาน มี QR</button><a href="gallery.html" target="_blank" rel="noopener">เปิดหน้านิทรรศการ</a></div>
+  <div class="row" id="extools" hidden><button id="exAll">แสดงทุกชิ้นที่เห็น</button><button id="exNone">เอาออกทุกชิ้นที่เห็น</button><button id="exHide">ซ่อนชื่อทุกชิ้นที่เห็น</button><button id="exName">แสดงชื่อทุกชิ้นที่เห็น</button><button id="ex3d">ทำภาพสามมิติใหม่</button><button id="exLabel" aria-pressed="false">ป้ายติดชิ้นงาน มี QR</button><a href="gallery.html" target="_blank" rel="noopener">เปิดหน้านิทรรศการ</a></div>
   <div class="row" id="cardtools" hidden><button class="go" id="cdGo">จัดลง A4</button><button id="cdBack" hidden>เลือกผลงานต่อ</button><button id="cdAll">เลือกทุกชิ้นที่เห็น</button><button id="cdNone">ล้างที่เลือก</button><label>แบบการ์ด<select id="cdKind"><option value="auto">เลือกให้ตามชนิดงาน</option><option value="tent">ป้ายตั้งทุกชิ้น</option><option value="bag">ใส่ถุง มีรูปชิ้นงานบนการ์ด</option><option value="hold">ใส่ถุง เว้นที่วางพวงกุญแจ</option><option value="two">เอา 2 แบบ ป้ายตั้งและใส่ถุงเว้นที่</option></select></label><label>เข็มกลัด<select id="cdPin"><option value="34">34 มม.</option><option value="44">44 มม.</option><option value="54">54 มม.</option><option value="55">55 มม.</option><option value="58" selected>58 มม.</option></select></label><label>ชิ้นละ<select id="cdCopy"><option value="1">1 ใบ</option><option value="2">2 ใบ</option><option value="3">3 ใบ</option></select></label><label>พิมพ์<select id="cdSide"><option value="both">หน้าและหลัง</option><option value="front">เฉพาะด้านหน้า</option><option value="back">เฉพาะด้านหลัง</option></select></label><label class="ck"><input type="checkbox" id="cdFill" checked> เติมช่องว่างด้วยการ์ดชวนลองทำ</label></div>
   <div class="row" hidden><b>ชิ้นไหนเด็กเขียนเอง</b><span id="cdOwn"></span></div><button id="cdExpo" hidden></button>
   <div class="row" id="fixtools" hidden><button id="fixOnly" aria-pressed="false">ดูเฉพาะที่ยังเป็นชื่อครู</button></div>
@@ -239,7 +239,7 @@ $('login').onsubmit = async e => {
 };
 function enter() { $('key').type = 'password'; $('login').hidden = true; $('app').hidden = false; $('key').value = ''; draw(); }
 $('out').onclick = () => { mem.set(sessionStorage, 'python-teacher', null); const bye = () => location.reload(); try { caches.delete(PIC).then(bye, bye); } catch (e) { bye(); } };
-$('reload').onclick = async () => { $('reload').disabled = true; lib = null; ShowCard.reset(); $('state').textContent = 'กำลังโหลดใหม่'; const m = await load(); $('reload').disabled = false; draw(); if (m) $('state').textContent = m; };
+$('reload').onclick = async () => { $('reload').disabled = true; lib = null; maskOk = false; mask.clear(); ShowCard.reset(); $('state').textContent = 'กำลังโหลดใหม่'; const m = await load(); $('reload').disabled = false; draw(); if (m) $('state').textContent = m; };
 
 // ---------- ตัวเลือก ----------
 function options(s, list, all, want) { s.replaceChildren(new Option(all, ''), ...list.map(x => new Option(x, x))); s.value = list.includes(want) ? want : ''; }
@@ -414,7 +414,7 @@ $('fxSave').onclick = () => { if (!$('fxT').value.trim()) return fsay('ใส่
 async function fixSave(m) {
   const w = fw, title = $('fxT').value.trim(); if (m.same && title === w.title) { $('fxSave').disabled = false; return fsay('ยังไม่ได้แก้อะไร'); }
   const a = await ask({fix: m.same ? {id: w.id, title} : {id: w.id, title, code: m.code, image: m.image.split(',')[1], mm: m.mm}}); $('fxSave').disabled = false; if (!a.ok || !a.fixed) return fsay(a.ok ? 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่' : a.msg, 1);
-  const old = w.id, was = expo.has(old); w.title = a.title; if (!m.same) { w.id = a.fixed; w.mm = a.mm; await unpack(w.id, {code: m.code, image: m.image.split(',')[1]}); if (old !== w.id) { pics.delete(old); expo.delete(old); if (was) { expo.add(w.id); likes[w.id] = likes[old]; } } }
+  const old = w.id, was = expo.has(old); w.title = a.title; if (!m.same) { w.id = a.fixed; w.mm = a.mm; await unpack(w.id, {code: m.code, image: m.image.split(',')[1]}); if (old !== w.id) { pics.delete(old); expo.delete(old); if (mask.delete(old)) mask.add(w.id); if (was) { expo.add(w.id); likes[w.id] = likes[old]; } } }
   fdirty = false; fixShut(); ShowCard.reset(); await draw(); if (was && !m.same) { $('state').textContent = 'กำลังทำภาพในนิทรรศการใหม่'; await expoSet([w], true, true); }
   const t = `บันทึกงาน ${w.title} ของ ${w.name} แล้ว`; mode === 'fix' ? fixMarks(t) : $('state').textContent = t;
 }
@@ -454,22 +454,37 @@ $('delGo').onclick = async () => {
   for (const i of a.done) { rm.delete(i); off.delete(i); expo.delete(i); } works = works.filter(w => !a.done.includes(w.id)); fill(); draw(); delMarks(`ลบแล้ว ${a.done.length} ชิ้น`);
 };
 let shown = [];
+// ซ่อนหรือแสดงชื่อนักเรียนทีละชิ้น จำไว้กับภาพในแผ่นจัดแสดง ความสูงลงท้ายด้วย .25 = ไม่แสดงชื่อ
+var mask = new Set(), maskOk = false, exBusy = false;
+async function maskLoad() {
+  if (maskOk) return true; try { const c = new AbortController(), t = setTimeout(() => c.abort(), 60000), a = await fetch(API, {method: 'POST', signal: c.signal, body: JSON.stringify({act: 'gallery'})}).then(r => r.json()); clearTimeout(t); if (!a.ok) return false; for (const x of a.items) if (Math.abs(x.h % 1 - .25) < .01) mask.add(x.id); return maskOk = true; } catch (e) { return false; }
+}
+async function nameSet(l, off) {
+  l = l.filter(w => w.room !== MINE && mask.has(w.id) !== off); if (!l.length) return marks(off ? 'ชิ้นที่เห็นซ่อนชื่อครบแล้ว' : 'ชิ้นที่เห็นแสดงชื่อครบแล้ว');
+  const on = l.filter(w => expo.has(w.id)), me = run; if (on.length > 5 && !confirm(`ต้องทำรูปชิ้นงานใหม่ ${on.length} ชิ้น เพราะชื่ออยู่ในรูปด้วย ระหว่างทำให้เปิดหน้านี้ไว้ เริ่มเลยไหม`)) return;
+  if (on.length) { marks('กำลังโหลดภาพ'); await fetchPics(on, me); if (me !== run) return; }
+  for (const w of l) off ? mask.add(w.id) : mask.delete(w.id); const sent = new Set(), m = on.length ? await expoSet(on, true, true, sent) : '', bad = on.filter(w => !sent.has(w.id)); for (const w of bad) off ? mask.delete(w.id) : mask.add(w.id);
+  const own = off ? on.filter(w => { const p = pics.get(w.id); return sent.has(w.id) && ownPic(p) && byOf(p.code); }).length : 0; if (me !== run || mode !== 'expo') return;
+  marks(m || (bad.length ? `ทำไม่สำเร็จ ${bad.length} ชิ้น กดใหม่อีกครั้ง` : `${off ? 'ซ่อนชื่อ' : 'แสดงชื่อ'} ${l.length} ชิ้นแล้ว${own ? ` แต่มี ${own} ชิ้นที่นักเรียนใส่รูปเอง ชื่อบนภาพที่ส่งมายังเห็นอยู่` : ''}`));
+}
+$('exHide').onclick = () => nameSet(shown, true); $('exName').onclick = () => nameSet(shown, false);
 async function pick(all, none, me) {
   shown = all; if (!all.length) return none('ยังไม่มีผลงานตรงกับที่เลือก');
   for (const w of all) {
     const p = el('button', {className: 'pic', type: 'button', title: 'ดูภาพใหญ่และโค้ด'}, el('i', {textContent: 'กำลังโหลด'})); p.dataset.id = w.id; p.dataset.alt = `${w.title} ของ ${w.name}`; p.onclick = () => open_(w); paint(p, w.id);
-    const b = el('button', {className: 'tg', type: 'button'}), c = el('div', {className: 'it'}, p, el('b', {textContent: w.title}), el('span', {textContent: `${w.name} ${who(w)}`}), el('span', {className: 'lk'}), b); c.dataset.it = w.id; b.onclick = () => expoSet([w], !expo.has(w.id)); $('pick').append(c);
+    const b = el('button', {className: 'tg', type: 'button'}), c = el('div', {className: 'it'}, p, el('b', {textContent: w.title}), el('span', {textContent: `${w.name} ${who(w)}`}), el('span', {className: 'lk'}), b); c.dataset.it = w.id; b.onclick = () => expoSet([w], !expo.has(w.id));
+    if (w.room !== MINE) { const k = el('button', {className: 'nmb', type: 'button'}); k.onclick = () => nameSet([w], !mask.has(w.id)); c.append(k); } $('pick').append(c);
   }
-  marks(); if (await fetchPics(all, me) && me === run) marks();
+  marks(); maskLoad().then(() => { if (me === run && mode === 'expo') marks($('state').textContent); }); if (await fetchPics(all, me) && me === run) marks();
 }
-function marks(say) { document.querySelectorAll('[data-it]').forEach(c => { const y = expo.has(c.dataset.it), b = c.querySelector('.tg'); c.classList.toggle('on', y); const v = likes[c.dataset.it] || [0, 0]; c.querySelector('.lk').textContent = y ? `ไลก์ ${v[0]} หัวใจ ${v[1]}` : ''; b.textContent = y ? 'แสดงอยู่' : 'ยังไม่แสดง'; b.setAttribute('aria-pressed', y); }); const n = shown.filter(w => pics.has(w.id)).length; $('state').textContent = say || (n < shown.length ? `กำลังโหลดภาพ ${n} จาก ${shown.length}` : `แสดงอยู่ ${works.filter(w => expo.has(w.id)).length} ชิ้น`); }
+function marks(say) { document.querySelectorAll('[data-it]').forEach(c => { const y = expo.has(c.dataset.it), b = c.querySelector('.tg'); c.classList.toggle('on', y); const v = likes[c.dataset.it] || [0, 0]; c.querySelector('.lk').textContent = y ? `ไลก์ ${v[0]} หัวใจ ${v[1]}` : ''; b.textContent = y ? 'แสดงอยู่' : 'ยังไม่แสดง'; b.setAttribute('aria-pressed', y); const k = c.querySelector('.nmb'), h = mask.has(c.dataset.it); if (k) { k.disabled = !maskOk || exBusy; k.textContent = !maskOk ? 'กำลังเช็กชื่อ' : h ? 'ไม่โชว์ชื่อ' : 'โชว์ชื่อ'; k.setAttribute('aria-pressed', h); k.title = h ? 'กดเพื่อโชว์ชื่อ' : 'กดเพื่อซ่อนชื่อ'; } }); $('exHide').disabled = $('exName').disabled = !maskOk || exBusy; const n = shown.filter(w => pics.has(w.id)).length; $('state').textContent = say || (n < shown.length ? `กำลังโหลดภาพ ${n} จาก ${shown.length}` : `แสดงอยู่ ${works.filter(w => expo.has(w.id)).length} ชิ้น`); }
 $('ex3d').onclick = () => { const l = shown.filter(w => expo.has(w.id)); l.length ? expoSet(l, true, true) : marks('ยังไม่มีชิ้นที่แสดงอยู่'); }; $('exAll').onclick = () => expoSet(shown, true); $('exNone').onclick = () => expoSet(shown, false);
 // ลายที่นักเรียนใส่รูปเองได้ ใช้ภาพที่ส่งมา ไม่วาดใหม่จากโค้ด
 const ownPic = p => !!p && /^(SLOT|PHOTO) = /m.test(p.code || '');
 async function thumb(id) {
   const p = pics.get(id); if (!p || !p.src) return null;
   // ทำภาพสามมิติจากโค้ดก่อน ถ้าทำไม่ได้ค่อยใช้ภาพแบบแบน ความกว้างลงท้ายด้วยครึ่ง = ภาพสามมิติ
-  const w = works.find(x => x.id === id), isCard = w && w.set === 'นามบัตร', own = ownPic(p); let code = p.code, pic = null, flat = p.src;
+  const w = works.find(x => x.id === id), isCard = w && w.set === 'นามบัตร', own = ownPic(p); let code = mask.has(id) ? noName(p.code) : p.code, pic = null, flat = p.src;
   if (isCard) try { code = cardMask(code || '', !!$('exFull').value); const c = await Real.card(code, own ? p.src : null), f = el('canvas', {width: c.width, height: c.height}), g = f.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(c, 0, 0); flat = f.toDataURL('image/jpeg', .9); pic = own ? c : null; } catch (e) { return null; }
   else if (own && w) try { pic = await sentPic(w.set, p.code, p.src); } catch (e) {}
   if (w && Real.ok && (!own || pic) && code && code.length < 20000) try { const o = await Real.still(w, code, 560, pic); for (const m of [560, 460, 380]) { const k = Math.min(1, m / Math.max(o.width, o.height)), c = el('canvas', {width: Math.round(o.width * k), height: Math.round(o.height * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o, 0, 0, c.width, c.height); for (const q of [.86, .7, .5]) { const s = c.toDataURL('image/webp', q); if (s.startsWith('data:image/webp') && s.length < 48000) return {id, w: o.width + .5, h: o.height, thumb: s}; } } } catch (e) {} const im = new Image(); im.src = flat; await im.decode(); const W0 = im.naturalWidth, H0 = im.naturalHeight;
@@ -479,20 +494,20 @@ async function thumb(id) {
   }
   return null;
 }
-async function expoSet(list, on, again) {
+async function expoSet(list, on, again, sent) {
   if (!again) list = list.filter(w => expo.has(w.id) !== on); if (!list.length) return marks();
   const own = on && !again ? list.filter(w => w.room !== MINE && ownPic(pics.get(w.id))) : []; if (own.length && !confirm(`มี ${own.length} ชิ้นที่นักเรียนอาจใส่รูปของตัวเอง เช่น ${own[0].title} ของ ${own[0].name}\nถ้าแสดง ใครเปิดนิทรรศการก็เห็นรูปนี้ ได้รับอนุญาตแล้วใช่ไหม`)) return marks('ยังไม่ได้เพิ่ม');
-  const lock = v => document.querySelectorAll('.tg,#exAll,#exNone,#ex3d').forEach(b => b.disabled = v); lock(true); let m = '';
-  if (on) for (let i = 0; i < list.length && !m; i += 5) { const add = []; for (const w of list.slice(i, i + 5)) { marks(`กำลังทำชิ้นงานสามมิติ ${i + add.length + 1} จาก ${list.length}`); const x = await thumb(w.id); if (x) add.push(x); } if (!add.length) { m = 'ภาพยังโหลดไม่เสร็จ รอสักครู่แล้วกดใหม่'; break; } const a = await ask({expo: {add}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }
+  const lock = v => { exBusy = v; document.querySelectorAll('.tg,.nmb,#exHide,#exName,#exAll,#exNone,#ex3d').forEach(b => b.disabled = v); }; lock(true); let m = ''; if (on && !await maskLoad()) { lock(false); marks('ต่อระบบไม่ได้ ลองใหม่อีกครั้ง'); return 'ต่อระบบไม่ได้ ลองใหม่อีกครั้ง'; }
+  if (on) for (let i = 0; i < list.length && !m; i += 5) { const add = []; for (const w of list.slice(i, i + 5)) { marks(`กำลังทำชิ้นงานสามมิติ ${i + add.length + 1} จาก ${list.length}`); const x = await thumb(w.id); if (x) { x.h = Math.round(x.h) + (mask.has(w.id) ? .25 : 0); add.push(x); } } if (!add.length) { m = 'ภาพยังโหลดไม่เสร็จ รอสักครู่แล้วกดใหม่'; break; } const a = await ask({expo: {add}}); if (a.ok) { expo = new Set(a.expo); if (sent) add.forEach(x => sent.add(x.id)); } else m = a.msg; }
   else { marks('กำลังเอาออก'); const a = await ask({expo: {remove: list.map(w => w.id)}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }
-  lock(false); if (mode === 'expo') marks(m);
+  lock(false); if (mode === 'expo') marks(m); return m;
 }
 // ป้ายติดข้างชิ้นงานจริง สแกนแล้วเปิดชิ้นนั้นในหน้านิทรรศการ
 function tags(list, box, none) {
   if (!list.length) return none('ยังไม่มีชิ้นที่จัดแสดงในห้องหรือชุดนี้');
   for (let i = 0; i < list.length; i += 10) {
     const s = el('section', {className: 'sheet labels'});
-    for (const w of list.slice(i, i + 10)) { const q = qrcode(0, 'M'); q.addData(new URL('gallery.html#w=' + w.id, location.href).href); q.make(); const d = el('div', {className: 'lb'}); d.innerHTML = q.createSvgTag({cellSize: 4, margin: 8, scalable: true}); d.append(el('div', {}, el('b', {textContent: w.title}), el('span', {textContent: $('exFull').value ? w.name : w.name.trim().replace(/^(เด็กชาย|เด็กหญิง|ด\.?ช\.?|ด\.?ญ\.?|นางสาว|น\.?ส\.|นาย|นาง)\s*/, '').split(/\s+/)[0]}), el('span', {textContent: w.room}), el('span', {textContent: 'สแกนดูโค้ดและดูเต่าวาด'}))); s.append(d); }
+    for (const w of list.slice(i, i + 10)) { const q = qrcode(0, 'M'); q.addData(new URL('gallery.html#w=' + w.id, location.href).href); q.make(); const d = el('div', {className: 'lb'}); d.innerHTML = q.createSvgTag({cellSize: 4, margin: 8, scalable: true}); d.append(el('div', {}, el('b', {textContent: w.title}), el('span', {textContent: mask.has(w.id) ? '' : $('exFull').value ? w.name : w.name.trim().replace(/^(เด็กชาย|เด็กหญิง|ด\.?ช\.?|ด\.?ญ\.?|นางสาว|น\.?ส\.|นาย|นาง)\s*/, '').split(/\s+/)[0]}), el('span', {textContent: w.room}), el('span', {textContent: 'สแกนดูโค้ดและดูเต่าวาด'}))); s.append(d); }
     box.append(s);
   }
   fit(); $('state').textContent = `${list.length} ป้าย ${box.children.length} หน้า`; $('print').disabled = false;
