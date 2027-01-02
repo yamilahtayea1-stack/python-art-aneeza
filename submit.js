@@ -55,7 +55,7 @@
   btn.onclick = () => {
     own.checked = true; ownRow.hidden = !stage.querySelector('canvas[data-mine]'); data = shot(); const u = read('python-student') || read('python-mission-user') || {}, t = document.getElementById('name'), d = document.getElementById('v-DESIGNER');
     pic.hidden = !data; if (data) pic.src = data; go.disabled = !data; msg.textContent = data ? '' : 'ยังไม่มีภาพ รันโค้ดให้เสร็จก่อน';
-    room.value = u.room || ''; no.value = u.no || ''; name.value = u.name || (d && d.value !== 'ครูซา' ? d.value : ''); work.value = t?.textContent.trim() || 'ลายของฉัน'; go.textContent = 'ส่งให้ครู'; box.showModal();
+    room.value = u.room || ''; no.value = u.no || ''; name.value = u.name || (d && d.value !== 'ครูซา' ? d.value : ''); work.value = location.hash === '#paste' ? '' : t?.textContent.trim() || 'ลายของฉัน'; go.textContent = 'ส่งให้ครู'; box.showModal();
   };
   own.onchange = () => { data = shot(); if (data) pic.src = data; };
   // ส่งเสร็จแล้วเหลือแค่ภาพ ข้อความ และปุ่มไปต่อหรือออก

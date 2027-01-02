@@ -3,7 +3,7 @@
   if (window.skFix) skFix();
   if (window.PY_EDIT) return;
   const API = (window.PYTHON_SHEET || '').trim(), P = window.PY_PAGE, all = document.getElementById('all'), grid = all && all.querySelector('.grid'); if (!P || !grid) return;
-  const set = document.querySelector('h1').textContent.replace(/ ?Python.*$/, '').trim(), KEY = 'python-lib-' + set, OLD = 'แบบเดิม', N = P.cards.length; let last = '';
+  const set = document.querySelector('h1').textContent.replace(/ ?Python.*$/, '').trim(), KEY = 'python-lib-' + set, OLD = 'แบบเดิม', N = P.cards.length, M = P.cards.filter(c => c.id !== 'paste').length; let last = '';
   const chip = (t, c) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.textContent = t; b.setAttribute('aria-pressed', c === ''); return b; };
   function bar() {
     let b = document.getElementById('cats');
@@ -22,7 +22,7 @@
     const b = bar(), on = (b.querySelector('[aria-pressed=true]') || {dataset: {c: ''}}).dataset.c; b.querySelectorAll('.new').forEach(e => e.remove());
     list.forEach((x, i) => {
       P.cards.push({id: x.id, name: x.name, code: x.code, cat: x.cat});
-      const a = document.createElement('a'), m = document.createElement('img'), s = document.createElement('span'); a.className = 'card mine'; a.dataset.c = x.cat; a.href = '#' + x.id; m.alt = ''; m.src = x.thumb; m.loading = 'lazy'; m.style.cssText = 'object-fit:contain;aspect-ratio:var(--r)'; s.textContent = `${N + i + 1}. ${x.name}`; a.append(m, s);
+      const a = document.createElement('a'), m = document.createElement('img'), s = document.createElement('span'); a.className = 'card mine'; a.dataset.c = x.cat; a.href = '#' + x.id; m.alt = ''; m.src = x.thumb; m.loading = 'lazy'; m.style.cssText = 'object-fit:contain;aspect-ratio:var(--r)'; s.textContent = `${M + i + 1}. ${x.name}`; a.append(m, s);
       const f = grid.querySelector('.card:not(.mine) img'); m.style.setProperty('--r', f && f.width ? `${f.getAttribute('width') || 1}/${f.getAttribute('height') || 1}` : '1'); grid.append(a);
       if (![...b.children].some(c => c.dataset.c === x.cat)) { const c = chip(x.cat, x.cat); c.classList.add('new'); b.children[0].after(c); }
     });
