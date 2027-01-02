@@ -750,7 +750,7 @@ async function run() {
 function fit() { const w = $('frame').clientWidth, k = w / 1200; $('stage').style.transform = `scale(${k})`; }
 const ro = new ResizeObserver(fit); ro.observe($('frame'));
 
-// ---------- รูปของเรา อยู่ในหน่วยความจำของหน้านี้เท่านั้น ไม่บันทึกและไม่ส่งออกไป ----------
+// ---------- รูปของเรา อยู่ในหน่วยความจำของหน้านี้ ส่งออกไปเฉพาะตอนนักเรียนกดส่งผลงานและติ๊กส่งรูป ----------
 const pics = []; let pn = 0;
 const val = (n, z) => { const m = $('code').value.match(new RegExp('^' + n + ' = "?([^" ]+)', 'm')); return m ? m[1] : z; };
 function paint(c, p, back) {
@@ -764,7 +764,7 @@ const redo = () => { if (pics[pn]) keepIn(pics[pn]); const c = $('stage').queryS
 function tools() {
   const p = pics[pn]; $('mine').hidden = !now || !now.slot; $('mdel').hidden = $('mfit').hidden = $('mtool').hidden = !p; $('frame').classList.toggle('move', !!(now && now.slot && p)); $('mpick').firstChild.textContent = p ? 'เพิ่มรูป' : 'ใส่รูปของเรา';
   if (p) { $('mzoom').value = p.zoom; $('mturn').value = p.turn; }
-  $('mtip').textContent = !p ? 'เลือกรูป JPG หรือ PNG จากเครื่อง เลือกพร้อมกันหลายรูปได้ รูปไม่ถูกส่งออกจากเครื่องนี้' : `ลากบนภาพเพื่อเลื่อนรูป${pics.length > 1 ? ` แผ่น A4 จะสลับครบ ${pics.length} รูป` : ''} ถ้าส่งผลงาน ครูจะเห็นเฉพาะกรอบ รูปไม่ถูกส่งไป ปิดหน้านี้แล้วต้องเลือกรูปใหม่`;
+  $('mtip').textContent = !p ? 'เลือกรูป JPG หรือ PNG จากเครื่อง เลือกพร้อมกันหลายรูปได้ รูปอยู่ในเครื่องนี้จนกว่าจะกดส่งให้ครู' : `ลากบนภาพเพื่อเลื่อนรูป${pics.length > 1 ? ` แผ่น A4 จะสลับครบ ${pics.length} รูป` : ''} ถ้าส่งผลงาน ครูจะเห็นรูปที่แสดงอยู่ เลือกไม่ส่งรูปได้ ปิดหน้านี้แล้วต้องเลือกรูปใหม่`;
   $('mlist').replaceChildren(...(pics.length > 1 ? pics.map((q, i) => { const b = document.createElement('button'), c = document.createElement('canvas'), z = Math.max(116 / q.im.width, 116 / q.im.height); c.width = c.height = 116; c.getContext('2d').drawImage(q.im, 58 - q.im.width * z / 2, (116 - q.im.height * z) * .3, q.im.width * z, q.im.height * z); b.append(c); b.type = 'button'; b.ariaLabel = `รูปที่ ${i + 1}`; b.ariaPressed = i === pn; b.onclick = () => { pn = i; tools(); redo(); }; return b; }) : []));
 }
 $('mfile').onchange = async e => {

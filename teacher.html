@@ -348,10 +348,12 @@ async function pick(all, none, me) {
 }
 function marks(say) { document.querySelectorAll('[data-it]').forEach(c => { const y = expo.has(c.dataset.it), b = c.querySelector('.tg'); c.classList.toggle('on', y); const v = likes[c.dataset.it] || [0, 0]; c.querySelector('.lk').textContent = y ? `ไลก์ ${v[0]} หัวใจ ${v[1]}` : ''; b.textContent = y ? 'แสดงอยู่' : 'ยังไม่แสดง'; b.setAttribute('aria-pressed', y); }); const n = shown.filter(w => pics.has(w.id)).length; $('state').textContent = say || (n < shown.length ? `กำลังโหลดภาพ ${n} จาก ${shown.length}` : `แสดงอยู่ ${works.filter(w => expo.has(w.id)).length} ชิ้น`); }
 $('ex3d').onclick = () => { const l = shown.filter(w => expo.has(w.id)); l.length ? expoSet(l, true, true) : marks('ยังไม่มีชิ้นที่แสดงอยู่'); }; $('exAll').onclick = () => expoSet(shown, true); $('exNone').onclick = () => expoSet(shown, false);
+// ลายที่นักเรียนใส่รูปเองได้ ใช้ภาพที่ส่งมา ไม่วาดใหม่จากโค้ด
+const ownPic = p => !!p && /^(SLOT|PHOTO) = /m.test(p.code || '');
 async function thumb(id) {
   const p = pics.get(id); if (!p || !p.src) return null;
   // ทำภาพสามมิติจากโค้ดก่อน ถ้าทำไม่ได้ค่อยใช้ภาพแบบแบน ความกว้างลงท้ายด้วยครึ่ง = ภาพสามมิติ
-  const w = works.find(x => x.id === id); if (w && Real.ok && p.code && p.code.length < 20000) try { const o = await Real.still(w, p.code, 560); for (const m of [560, 460, 380]) { const k = Math.min(1, m / Math.max(o.width, o.height)), c = el('canvas', {width: Math.round(o.width * k), height: Math.round(o.height * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o, 0, 0, c.width, c.height); for (const q of [.86, .7, .5]) { const s = c.toDataURL('image/webp', q); if (s.startsWith('data:image/webp') && s.length < 48000) return {id, w: o.width + .5, h: o.height, thumb: s}; } } } catch (e) {} const im = new Image(); im.src = p.src; await im.decode();
+  const w = works.find(x => x.id === id); if (w && Real.ok && !ownPic(p) && p.code && p.code.length < 20000) try { const o = await Real.still(w, p.code, 560); for (const m of [560, 460, 380]) { const k = Math.min(1, m / Math.max(o.width, o.height)), c = el('canvas', {width: Math.round(o.width * k), height: Math.round(o.height * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o, 0, 0, c.width, c.height); for (const q of [.86, .7, .5]) { const s = c.toDataURL('image/webp', q); if (s.startsWith('data:image/webp') && s.length < 48000) return {id, w: o.width + .5, h: o.height, thumb: s}; } } } catch (e) {} const im = new Image(); im.src = p.src; await im.decode();
   for (const [m, q] of [[560, .8], [480, .7], [380, .65], [300, .55]]) for (const type of ['image/webp', 'image/jpeg']) {
     const k = Math.min(1, m / Math.max(p.w, p.h)), c = el('canvas', {width: Math.round(p.w * k), height: Math.round(p.h * k)}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
     const s = c.toDataURL(type, q); if (s.startsWith('data:' + type) && s.length < 48000) return {id, w: p.w, h: p.h, thumb: s};
@@ -360,6 +362,7 @@ async function thumb(id) {
 }
 async function expoSet(list, on, again) {
   if (!again) list = list.filter(w => expo.has(w.id) !== on); if (!list.length) return marks();
+  const own = on && !again ? list.filter(w => ownPic(pics.get(w.id))) : []; if (own.length && !confirm(`มี ${own.length} ชิ้นที่นักเรียนอาจใส่รูปของตัวเอง เช่น ${own[0].title} ของ ${own[0].name}\nถ้าแสดง ใครเปิดนิทรรศการก็เห็นรูปนี้ ได้รับอนุญาตแล้วใช่ไหม`)) return marks('ยังไม่ได้เพิ่ม');
   const lock = v => document.querySelectorAll('.tg,#exAll,#exNone,#ex3d').forEach(b => b.disabled = v); lock(true); let m = '';
   if (on) for (let i = 0; i < list.length && !m; i += 5) { const add = []; for (const w of list.slice(i, i + 5)) { marks(`กำลังทำชิ้นงานสามมิติ ${i + add.length + 1} จาก ${list.length}`); const x = await thumb(w.id); if (x) add.push(x); } if (!add.length) { m = 'ภาพยังโหลดไม่เสร็จ รอสักครู่แล้วกดใหม่'; break; } const a = await ask({expo: {add}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }
   else { marks('กำลังเอาออก'); const a = await ask({expo: {remove: list.map(w => w.id)}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }

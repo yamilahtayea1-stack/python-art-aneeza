@@ -10,13 +10,13 @@
   const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
   document.head.append(el('style', {textContent: `#sendBox{border:0;border-radius:16px;padding:18px;width:min(520px,94vw);max-height:94vh;overflow:auto;background:var(--panel,#fff);color:var(--ink,#111)}#sendBox::backdrop{background:#000a}
 #sendBox h2{margin:0 0 6px}#sendBox label{display:block;font-weight:600;margin-top:10px}#sendBox input{display:block;box-sizing:border-box;width:100%;min-height:44px;font:16px "IBM Plex Sans Thai",Sarabun,sans-serif;padding:8px 12px;border:2px solid var(--line,#333);border-radius:10px;background:var(--panel,#fff);color:var(--ink,#111)}
-#sendBox .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sendBox img{display:block;margin:10px auto;width:auto;height:auto;max-width:100%;max-height:34vh;object-fit:contain;border:1px solid #9aa;background:#fff}#sendBox p{margin:10px 0;min-height:1.5em;font-weight:600}#sendBox .btns{display:flex;flex-wrap:wrap;gap:8px}`}));
+#sendBox .own{display:flex;align-items:center;gap:10px;min-height:44px}#sendBox .own[hidden]{display:none}#sendBox .own input{width:24px;height:24px;min-height:0;flex:none;margin:0;padding:0}#sendBox .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sendBox img{display:block;margin:10px auto;width:auto;height:auto;max-width:100%;max-height:34vh;object-fit:contain;border:1px solid #9aa;background:#fff}#sendBox p{margin:10px 0;min-height:1.5em;font-weight:600}#sendBox .btns{display:flex;flex-wrap:wrap;gap:8px}`}));
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const f = (id, o) => el('input', {id, required: true, autocomplete: 'off', ...o}), lab = (t, i) => el('label', {}, t, i);
-  const room = f('sRoom', {placeholder: '4/1'}), no = f('sNo', {placeholder: '9', inputMode: 'numeric'}), name = f('sName'), work = f('sWork', {maxLength: 80}), pic = el('img', {alt: 'ภาพผลงานที่จะส่ง'}), msg = el('p');
+  const room = f('sRoom', {placeholder: '4/1'}), no = f('sNo', {placeholder: '9', inputMode: 'numeric'}), name = f('sName'), work = f('sWork', {maxLength: 80}), pic = el('img', {alt: 'ภาพผลงานที่จะส่ง'}), msg = el('p'), own = el('input', {id: 'sOwn', type: 'checkbox', checked: true}), ownRow = el('label', {className: 'own'}, own, el('span', {textContent: 'ส่งรูปที่ใส่เองไปด้วย ครูจะเห็นรูปนี้'}));
   msg.setAttribute('role', 'status');
   const go = el('button', {className: 'main', textContent: 'ส่งให้ครู'}), shut = el('button', {type: 'button', textContent: 'ปิด'});
-  const form = el('form', {}, el('h2', {textContent: 'ส่งผลงานให้ครู'}), pic, lab('ชื่อผลงาน', work), el('div', {className: 'two'}, lab('ชั้น', room), lab('เลขที่', no)), lab('ชื่อและนามสกุล', name), msg, el('div', {className: 'btns'}, go, shut));
+  const form = el('form', {}, el('h2', {textContent: 'ส่งผลงานให้ครู'}), pic, ownRow, lab('ชื่อผลงาน', work), el('div', {className: 'two'}, lab('ชั้น', room), lab('เลขที่', no)), lab('ชื่อและนามสกุล', name), msg, el('div', {className: 'btns'}, go, shut));
   const box = el('dialog', {id: 'sendBox'}, form); box.setAttribute('aria-label', 'ส่งผลงานให้ครู'); document.body.append(box);
   const set = document.querySelector('h1').textContent.replace(/ ?Python.*$/, '').trim() || 'ห้องทดลอง';
   // ขนาดจริง มิลลิเมตรต่อหนึ่งพิกเซลของภาพที่วาด ใช้ตอนครูพิมพ์ไปตัด
@@ -24,13 +24,13 @@
   const SHAPE = {}; if (page === 'cards') try { for (const d of JSON.parse(document.getElementById('data').textContent)) SHAPE[d.id] = d.shape; } catch (e) {}
   const scale = () => page === 'cards' ? (SHAPE[location.hash.slice(1)] ? 105 / 824 : 91 / 1200) : {pins: 72.414 / 1200, name_cards: 90 / 1380, bookmarks: 50.17 / 582, keychains: 50.5 / 1200, acrylic: 100 / 1200, magnets: (location.hash.startsWith('#m-') ? 500 / 9 : 52) / 1200, lines: 500 / 9 / 1200, stickers: 50.5 / 1200, lab: 0}[page] ?? 1 / 6;
   let mm = 0;
-  // รูปที่ผู้ใช้ใส่เองไม่ถูกส่งไป วาดช่องรูปหน้ายิ้มแทน
+  // ถ้านักเรียนเลือกไม่ส่งรูปที่ใส่เอง วาดช่องรูปหน้ายิ้มแทน
   function blank(g, c, u) { const r = +c.dataset.r || 186, dot = (x, y, z) => { g.beginPath(); g.arc((300 + x) * u, (300 - y) * u, z * u, 0, 7); g.fill(); }; g.fillStyle = c.dataset.mine; dot(0, 0, r + 2); g.fillStyle = g.strokeStyle = '#fff'; for (const s of [-1, 1]) dot(s * r * .26, r * .12, r * .08); g.lineWidth = r * .07 * u; g.lineCap = 'round'; g.beginPath(); g.arc(300 * u, 300 * u, r * .42 * u, Math.PI / 6, Math.PI * 5 / 6); g.stroke(); }
   // รวมชั้นภาพ แล้วตัดขอบขาวออก
   function shot() {
     const L = [...stage.querySelectorAll('canvas')].filter(c => c.width && getComputedStyle(c).visibility !== 'hidden' && getComputedStyle(c).display !== 'none').sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0));
     if (!L.length) return null;
-    const W = L[0].width, H = L[0].height, a = el('canvas', {width: W, height: H}), g = a.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); for (const c of L) if (c.dataset.mine) blank(g, c, W / 600); else g.drawImage(c, 0, 0, W, H);
+    const W = L[0].width, H = L[0].height, a = el('canvas', {width: W, height: H}), g = a.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); for (const c of L) if (c.dataset.mine && !own.checked) blank(g, c, W / 600); else g.drawImage(c, 0, 0, W, H);
     const d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
     for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 740) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
     if (x1 < 0) return null;
@@ -46,10 +46,11 @@
   const sync = () => btn.hidden = save.hidden; sync(); new MutationObserver(sync).observe(save, {attributes: true, attributeFilter: ['hidden']});
   let data = null;
   btn.onclick = () => {
-    data = shot(); const u = read('python-student') || read('python-mission-user') || {}, t = document.getElementById('name'), d = document.getElementById('v-DESIGNER');
+    own.checked = true; ownRow.hidden = !stage.querySelector('canvas[data-mine]'); data = shot(); const u = read('python-student') || read('python-mission-user') || {}, t = document.getElementById('name'), d = document.getElementById('v-DESIGNER');
     pic.hidden = !data; if (data) pic.src = data; go.disabled = !data; msg.textContent = data ? '' : 'ยังไม่มีภาพ รันโค้ดให้เสร็จก่อน';
     room.value = u.room || ''; no.value = u.no || ''; name.value = u.name || (d && d.value !== 'ครูซา' ? d.value : ''); work.value = t?.textContent.trim() || 'ลายของฉัน'; go.textContent = 'ส่งให้ครู'; box.showModal();
   };
+  own.onchange = () => { data = shot(); if (data) pic.src = data; };
   shut.onclick = () => { box.close(); if (shut.dataset.next) { delete shut.dataset.next; if (document.getElementById('all')) location.hash = '#all'; } };
   box.addEventListener('close', () => { shut.textContent = 'ปิด'; delete shut.dataset.next; });
   form.onsubmit = async e => {
