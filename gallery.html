@@ -314,7 +314,7 @@ async function ask(q) {
   }
 }
 const full = w => { if (w.sample) return Promise.resolve({ok: true, code: w.code}); if (!more.has(w.id)) more.set(w.id, ask({id: w.id}).then(a => { if (!a.ok) more.delete(w.id); if (w.set === 'นามบัตร' && a.ok) { a.code = cardMask(a.code || ''); a.image = ''; } return a; })); return more.get(w.id); };
-const by = w => `${w.name} ${w.room}`, nb = (e, s) => e.replaceChildren(...s.split(' ').flatMap((x, i) => i ? [' ', el('span', {className: 'nb', textContent: x})] : [el('span', {className: 'nb', textContent: x})])), credit = w => w.sample ? `${w.title} ลายตัวอย่าง` : `${w.title} โดย ${by(w)}`;
+const by = w => w.room === 'ผลงานครู' ? w.name : `${w.name} ${w.room}`, nb = (e, s) => e.replaceChildren(...s.split(' ').flatMap((x, i) => i ? [' ', el('span', {className: 'nb', textContent: x})] : [el('span', {className: 'nb', textContent: x})])), credit = w => w.sample ? `${w.title} ลายตัวอย่าง` : `${w.title} โดย ${by(w)}`;
 
 // ป้ายชื่องาน คำไทยเป็นสีทอง คำอังกฤษเป็นตัวอักษรหลากสีแบบหน้ารวม
 function sign(s) {
@@ -470,6 +470,7 @@ function lines(code) {
 // เทียบกับต้นแบบ แล้วขึ้นสีบรรทัดที่นักเรียนแก้
 let hits = [], hop = 0;
 async function edits(w, code) {
+  if (w.room === 'ผลงานครู') { $('edits').firstChild.textContent = 'ลายที่ครูออกแบบ'; $('hop').hidden = true; $('edits').hidden = false; return; }
   const o = await pyOriginal(w.set, w.title, code); if (cur !== w || src !== code) return; const b = $('edits').firstChild;
   if (!o) { if (w.set !== 'ห้องทดลอง') return; b.textContent = 'เขียนหรือหาโค้ดมาเอง'; $('hop').hidden = true; $('edits').hidden = false; return; }
   hits = pyMark(row, pyDiff(o.code, code)); hop = 0; b.textContent = hits.length ? `${w.name} แก้ ${hits.length} บรรทัด` : 'ใช้โค้ดตามต้นแบบ'; $('hop').hidden = !hits.length; $('edits').hidden = false;
@@ -519,7 +520,7 @@ new IntersectionObserver(l => $('hall').classList.toggle('rest', !l[0].isInterse
   const op = (s, t, l) => { const v = s.value; s.replaceChildren(new Option(t, ''), ...l.map(x => new Option(x, x))); if (l.includes(v)) s.value = v; };
   const show = a => {
     document.title = a.info.title; sign(a.info.title); $('intro').textContent = a.info.intro;
-    items = a.items.map(w => ({likes: 0, hearts: 0, ...w})).sort((x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}));
+    items = a.items.map(w => ({likes: 0, hearts: 0, ...w, room: w.room === 'ม.1/99' ? 'ผลงานครู' : w.room})).sort((x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}));
     if (!items.length) { $('tools').hidden = true; $('walls').replaceChildren(); return; }
     $('ivt').replaceChildren(el('span', {textContent: 'อยากแขวนผลงาน'}), el('span', {textContent: 'บ้างไหม'}));
     op($('room'), 'ทุกห้อง', [...new Set(items.map(w => w.room))]); op($('set'), 'ทุกชุด', [...new Set(items.map(w => w.set))].sort((x, y) => x.localeCompare(y, 'th'))); $('tools').hidden = false; rooms();

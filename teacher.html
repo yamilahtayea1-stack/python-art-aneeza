@@ -170,7 +170,7 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
   <div class="row" hidden><b>ชิ้นไหนเด็กเขียนเอง</b><span id="cdOwn"></span></div><button id="cdExpo" hidden></button>
   <div class="row" id="fixtools" hidden><button id="fixOnly" aria-pressed="false">ดูเฉพาะที่ยังเป็นชื่อครู</button></div>
   <div class="row" id="deltools" hidden><button class="bad" id="delGo" disabled>ลบชิ้นที่เลือก</button><button id="delAll">เลือกทุกชิ้นที่เห็น</button><button id="delNone">ล้างที่เลือก</button><button id="delBin" aria-pressed="false">งานที่ลบแล้ว</button></div>
-  <div class="row" id="libtools" hidden><button class="go" id="libNew">+ เพิ่มลายใหม่</button><label>ชิ้นงาน<select id="libSet"></select></label><label>หมวด<select id="libCat"></select></label><label>หาชื่อลาย<input id="libFind" type="search" size="14"></label></div>
+  <div class="row" id="libtools" hidden><button class="go" id="libNew">+ เพิ่มลายใหม่</button><button id="libPr">พิมพ์ทุกลายที่เห็น</button><button id="libEx">ขึ้นโชว์ทุกลายที่เห็น</button><label>ชิ้นงาน<select id="libSet"></select></label><label>หมวด<select id="libCat"></select></label><label>หาชื่อลาย<input id="libFind" type="search" size="14"></label></div>
   <div class="row" style="align-items:center"><p id="state" role="status"></p><button id="back" hidden></button></div>
 </div>
 <div id="pick" hidden></div><div id="libs" hidden></div><div id="sheets"></div><p id="empty" hidden></p>
@@ -212,6 +212,8 @@ const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement
 const mem = { get(s, k) { try { return s.getItem(k); } catch (e) { return null; } }, set(s, k, v) { try { v == null ? s.removeItem(k) : s.setItem(k, v); } catch (e) {} } };
 let key = '', works = [], missions = [], mode = 'show', off = new Set(), expo = new Set(), labels = false, likes = {}, pics = new Map(), run = 0;
 
+// ผลงานของครูเก็บในชีทเป็นห้อง ม.1/99 หน้าเว็บแสดงเป็น ผลงานครู
+const TROOM = 'ม.1/99', MINE = 'ผลงานครู';
 async function ask(q) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
   try { return await fetch(API, {method: 'POST', signal: c.signal, body: JSON.stringify({act: 'teacher', key, ...q})}).then(r => r.json()); }
@@ -224,6 +226,7 @@ async function load() {
   const a = await ask({});
   if (a.ok && !(a.works && a.info)) return 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่';
   if (!a.ok) return /ใส่ชั้นแบบนี้/.test(a.msg) ? 'Code.gs ในชีทยังเป็นตัวเก่า วางตัวใหม่แล้วทำให้ใช้งานได้เป็นเวอร์ชันใหม่' : a.msg || 'เปิดไม่ได้ ลองใหม่อีกครั้ง';
+  for (const w of a.works) if (w.room === TROOM) w.room = MINE;
   const by = (x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}) || x.no - y.no || (x.time || 0) - (y.time || 0);
   works = a.works.sort(by); missions = a.missions.sort(by); expo = new Set(a.expo || []); likes = a.votes || {}; canFix = !!a.canFix; setInfo(a.info); fill(); return '';
 }
@@ -312,7 +315,7 @@ async function draw() {
 const groups = l => [...new Set(l.map(w => w.room))].map(r => [r, l.filter(w => w.room === r)]);
 const head = room => el('div', {className: 'head'}, el('div', {}, tag('b', 'title'), tag('span', 'sub')), el('div', {className: 'rm', textContent: room}));
 function tag(t, k) { const e = el(t, {textContent: $(k).value}); e.dataset.t = k; return e; }
-const who = w => `${w.room} เลขที่ ${w.no}`;
+const who = w => w.room === MINE || w.room === TROOM ? MINE : `${w.room} เลขที่ ${w.no}`;
 const cut = w => { const b = el('button', {className: 'x', type: 'button', textContent: '✕', title: 'เอาออกจากหน้านี้'}); b.setAttribute('aria-label', `เอา ${w.title} ของ ${w.name} ออกจากหน้านี้`); b.onclick = () => { off.add(w.id); draw(); }; return b; };
 
 function show(list, box) {
@@ -321,7 +324,7 @@ function show(list, box) {
     const g = el('div', {className: 'grid'}); g.style.cssText = `grid-template:repeat(${r},minmax(0,1fr))/repeat(${c},minmax(0,1fr));--n:${a}mm;--m:${b}mm`;
     for (const w of l.slice(i, i + n)) {
       const p = el('button', {className: 'pic', type: 'button', title: 'ดูภาพใหญ่และโค้ด'}, el('i', {textContent: 'กำลังโหลด'})); p.dataset.id = w.id; p.dataset.alt = `${w.title} ของ ${w.name}`; p.onclick = () => open_(w); paint(p, w.id);
-      g.append(el('div', {className: 'cell'}, p, el('div', {className: 'cap'}, el('b', {textContent: w.name}), el('span', {textContent: `เลขที่ ${w.no}  ${w.title}`})), cut(w)));
+      g.append(el('div', {className: 'cell'}, p, el('div', {className: 'cap'}, el('b', {textContent: w.name}), el('span', {textContent: w.room === MINE ? w.title : `เลขที่ ${w.no}  ${w.title}`})), cut(w)));
     }
     box.append(el('section', {className: 'sheet show'}, head(room), g, el('div', {className: 'foot', textContent: l.length > n ? `หน้า ${i / n + 1} จาก ${Math.ceil(l.length / n)}` : ''})));
   }
@@ -373,7 +376,7 @@ async function real(list, box, me) {
 // ---------- แก้งานให้นักเรียน เปิดหน้าออกแบบของชุดนั้นในกรอบ วาดใหม่แล้วบันทึกแทนของเดิม ----------
 var canFix = false; let fixOnly = false, fw = null, fdirty = false, fsame = false, ftime;
 const byOf = c => { const m = (c || '').match(/^DESIGNER = "((?:[^"\\]|\\.)*)"/m); return m ? m[1].replace(/\\(["\\])/g, '$1') : null; }, KRU = /^\s*(ครูซา|)\s*$/;
-const unnamed = w => { const p = pics.get(w.id), b = p && byOf(p.code); return b != null && KRU.test(b); };
+const unnamed = w => { if (w.room === MINE) return false; const p = pics.get(w.id), b = p && byOf(p.code); return b != null && KRU.test(b); };
 function fixMarks(say) {
   const n = shown.filter(w => pics.has(w.id)).length, bad = shown.filter(unnamed).length; let see = 0; $('fixOnly').setAttribute('aria-pressed', fixOnly);
   document.querySelectorAll('[data-fx]').forEach(c => { const w = works.find(x => x.id === c.dataset.fx), p = pics.get(c.dataset.fx), b = p && byOf(p.code), no = w && unnamed(w), e = c.querySelector('.by'); e.textContent = !p ? '' : b == null ? 'ไม่มีช่องออกแบบโดย' : no ? (b.trim() ? 'ยังเป็นชื่อครูซา' : 'ยังไม่ใส่ชื่อ') : 'ออกแบบโดย ' + b; e.classList.toggle('no', !!no); c.hidden = fixOnly && !no; if (!c.hidden) see++; });
@@ -478,7 +481,7 @@ async function thumb(id) {
 }
 async function expoSet(list, on, again) {
   if (!again) list = list.filter(w => expo.has(w.id) !== on); if (!list.length) return marks();
-  const own = on && !again ? list.filter(w => ownPic(pics.get(w.id))) : []; if (own.length && !confirm(`มี ${own.length} ชิ้นที่นักเรียนอาจใส่รูปของตัวเอง เช่น ${own[0].title} ของ ${own[0].name}\nถ้าแสดง ใครเปิดนิทรรศการก็เห็นรูปนี้ ได้รับอนุญาตแล้วใช่ไหม`)) return marks('ยังไม่ได้เพิ่ม');
+  const own = on && !again ? list.filter(w => w.room !== MINE && ownPic(pics.get(w.id))) : []; if (own.length && !confirm(`มี ${own.length} ชิ้นที่นักเรียนอาจใส่รูปของตัวเอง เช่น ${own[0].title} ของ ${own[0].name}\nถ้าแสดง ใครเปิดนิทรรศการก็เห็นรูปนี้ ได้รับอนุญาตแล้วใช่ไหม`)) return marks('ยังไม่ได้เพิ่ม');
   const lock = v => document.querySelectorAll('.tg,#exAll,#exNone,#ex3d').forEach(b => b.disabled = v); lock(true); let m = '';
   if (on) for (let i = 0; i < list.length && !m; i += 5) { const add = []; for (const w of list.slice(i, i + 5)) { marks(`กำลังทำชิ้นงานสามมิติ ${i + add.length + 1} จาก ${list.length}`); const x = await thumb(w.id); if (x) add.push(x); } if (!add.length) { m = 'ภาพยังโหลดไม่เสร็จ รอสักครู่แล้วกดใหม่'; break; } const a = await ask({expo: {add}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }
   else { marks('กำลังเอาออก'); const a = await ask({expo: {remove: list.map(w => w.id)}}); if (a.ok) expo = new Set(a.expo); else m = a.msg; }
@@ -523,14 +526,49 @@ async function libDraw(none) {
   const uniq = k => [...new Set(lib.map(x => x[k]))].sort((a, b) => a.localeCompare(b, 'th')); options($('libSet'), uniq('set'), 'ทุกชิ้นงาน', $('libSet').value); options($('libCat'), uniq('cat'), 'ทุกหมวด', $('libCat').value);
   $('cats').replaceChildren(...[...new Set([...CATS, ...uniq('cat')])].map(x => new Option(x)));
   const q = $('libFind').value.trim().toLowerCase(), l = lib.filter(x => (!$('libSet').value || x.set === $('libSet').value) && (!$('libCat').value || x.cat === $('libCat').value) && (!q || x.name.toLowerCase().includes(q))).sort((a, b) => b.time - a.time);
+  libSeen = l; $('libPr').disabled = $('libEx').disabled = !l.length;
   $('libs').replaceChildren(...l.map(x => {
     const go = (t, f) => { const b = el('button', {type: 'button', textContent: t}); b.setAttribute('aria-label', `${t} ${x.name}`); b.onclick = () => f(b); return b; };
     const del = go('ลบ', async b => { if (b.dataset.ok) { b.disabled = true; $('state').textContent = 'กำลังลบ'; const m = await libAsk({remove: x.id}); draw(); if (m) $('state').textContent = m; return; } b.dataset.ok = 1; b.textContent = 'กดอีกครั้งเพื่อลบ'; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.ok; b.textContent = 'ลบ'; } }, 4000); });
     const hide = go(x.show ? 'ซ่อน' : 'แสดง', async b => { b.disabled = true; $('state').textContent = 'กำลังบันทึก'; const m = await libAsk({save: {...x, show: !x.show}}); draw(); if (m) $('state').textContent = m; });
-    return el('div', {className: 'it' + (x.show ? '' : ' no')}, el('div', {className: 'th'}, el('img', {src: x.thumb, alt: ''})), el('b', {textContent: x.name}), el('span', {textContent: `${x.set} หมวด${x.cat}${x.show ? '' : ' (ซ่อนอยู่)'}`}), el('div', {className: 'row'}, go('แก้ไข', () => edit(x)), hide, x.show && PAGE[x.set] ? el('a', {className: 'bt', href: `${PAGE[x.set]}.html#${x.id}`, target: '_blank', rel: 'noopener', textContent: 'เปิดดู'}) : '', del));
+    return el('div', {className: 'it' + (x.show ? '' : ' no')}, el('div', {className: 'th'}, el('img', {src: x.thumb, alt: ''})), el('b', {textContent: x.name}), el('span', {textContent: `${x.set} หมวด${x.cat}${x.show ? '' : ' (ซ่อนอยู่)'}`}), el('div', {className: 'row'}, go('พิมพ์', () => libPrint([x])), go(libOn(x) ? 'เอาออกจากโชว์' : 'ขึ้นโชว์', () => libShow([x], !libOn(x))), go('แก้ไข', () => edit(x)), hide, x.show && PAGE[x.set] ? el('a', {className: 'bt', href: `${PAGE[x.set]}.html#${x.id}`, target: '_blank', rel: 'noopener', textContent: 'เปิดดู'}) : '', del));
   }));
   $('state').textContent = `${l.length} ลาย`; if (!l.length) none(lib.length ? 'ไม่มีลายที่ตรงกับที่เลือก' : 'ยังไม่มีลายที่ครูเพิ่ม กดเพิ่มลายใหม่ แล้ววางโค้ดที่หามาได้เลย');
 }
+// ---------- พิมพ์ลายในคลังขนาดจริง และนำขึ้นนิทรรศการ วาดลายแล้วเก็บเป็นผลงานครู ----------
+let libSeen = [], libBusy = false;
+const libWork = x => works.find(w => w.room === MINE && w.set === x.set && w.title === x.name), libOn = x => { const w = libWork(x); return !!w && expo.has(w.id); };
+const MM = {'เข็มกลัด': 72.414 / 1200, 'นามบัตร': 90 / 1380, 'ที่คั่นหนังสือ': 50.17 / 582, 'พวงกุญแจ': 50.5 / 1200, 'พวงกุญแจอะคริลิก': 100 / 1200, 'แม่เหล็กติดตู้เย็น': 52 / 1200, 'ลายเส้น': 500 / 9 / 1200, 'สติกเกอร์ครู': 50.5 / 1200, 'การ์ด': 91 / 1200};
+// ตัดขอบขาวและคิดขนาดจริง แบบเดียวกับตอนนักเรียนส่งงาน
+async function libShot(x) {
+  const c = await Real.pic(x.set, x.code), W = c.width, pin = x.set === 'เข็มกลัด', A4 = !MM[x.set], u = (MM[x.set] || 1 / 6) * (A4 || /นามบัตร|ที่คั่น/.test(x.set) ? 1800 : 1200) / W, a = el('canvas', {width: W, height: W}), g = a.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, W, W); g.drawImage(c, 0, 0);
+  const d = g.getImageData(0, 0, W, W).data; let x0 = W, y0 = W, x1 = -1, y1 = -1; for (let y = 0; y < W; y += 2) for (let q = 0; q < W; q += 2) { const i = (y * W + q) * 4; if (d[i] + d[i + 1] + d[i + 2] < 740) { if (q < x0) x0 = q; if (q > x1) x1 = q; if (y < y0) y0 = y; if (y > y1) y1 = y; } } if (x1 < 0) return null;
+  if (pin) { x0 = y0 = W / 60; x1 = y1 = W * 59 / 60; } const p = pin ? 0 : W * .02; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(W, x1 + p); y1 = Math.min(W, y1 + p); if (A4) { const k = W / 1800; x0 = Math.max(x0, 270 * k); y0 = Math.max(y0, 9 * k); x1 = Math.min(x1, 1530 * k); y1 = Math.min(y1, 1791 * k); }
+  const k = Math.min(1, 1700 / Math.max(x1 - x0, y1 - y0)), o = el('canvas', {width: Math.round((x1 - x0) * k), height: Math.round((y1 - y0) * k)}), q = o.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, o.width, o.height); q.imageSmoothingQuality = 'high'; q.drawImage(a, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
+  if (pin) { q.globalCompositeOperation = 'destination-in'; q.beginPath(); q.arc(o.width / 2, o.height / 2, o.width / 2, 0, 7); q.fill(); q.globalCompositeOperation = 'destination-over'; q.fillRect(0, 0, o.width, o.height); }
+  return {image: o.toDataURL('image/jpeg', .92).split(',')[1], mm: u * (x1 - x0)};
+}
+// ลายที่ยังไม่เคยเตรียม หรือเพิ่งแก้ จะวาดใหม่ก่อน
+async function libReady(l) {
+  const todo = l.filter(x => { const w = libWork(x); return !w || (w.time || 0) < x.time; }); let bad = '';
+  const again = todo.filter(libOn), mine = works.filter(w => w.room === MINE), n = {}; for (const w of mine) n[w.no] = (n[w.no] || 0) + 1;
+  for (let i = 0; i < todo.length; i++) {
+    const x = todo[i], old = libWork(x); $('state').textContent = `กำลังเตรียม ${x.name} ${i + 1} จาก ${todo.length}`; let no = old ? old.no : 1; if (!old) { while ((n[no] || 0) >= 55) no++; n[no] = (n[no] || 0) + 1; }
+    try { const s = await libShot(x); if (!s) throw 0; const a = await ask({act: 'work', room: TROOM, no, name: 'ครูซา', set: x.set, work: x.name, code: x.code, ...s}); if (!a.ok) { bad = a.msg; break; } } catch (e) { bad = `วาด ${x.name} ไม่สำเร็จ`; }
+  }
+  if (todo.length) { $('state').textContent = 'กำลังโหลดผลงานครู'; const m = await load(); ShowCard.reset(); bad = bad || m; } const list = l.map(libWork).filter(Boolean);
+  if (again.length) { const w = again.map(libWork).filter(Boolean); await fetchPics(w, run); await expoSet(w, true, true); } return [list, bad];
+}
+async function libDo(f) { if (libBusy) return; libBusy = true; $('libs').inert = $('libtools').inert = true; try { await f(); } finally { libBusy = false; $('libs').inert = $('libtools').inert = false; } }
+const libPrint = l => libDo(async () => {
+  const at = run, [list, bad] = await libReady(l); if (at !== run) return; if (!list.length) return void ($('state').textContent = bad || 'เตรียมไม่สำเร็จ ลองใหม่อีกครั้ง');
+  const keep = new Set(list.map(w => w.id)); off.clear(); for (const w of works) if (w.room === MINE && !keep.has(w.id)) off.add(w.id); mode = 'real'; $('room').value = MINE; $('set').value = ''; $('find').value = ''; await draw(); if (bad) $('state').textContent += ` ${bad}`;
+});
+const libShow = (l, on) => libDo(async () => {
+  const at = run; let list, bad = ''; if (on) { if (l.length > 1 && !confirm(`นำ ${l.length} ลายขึ้นนิทรรศการ คนที่มีลิงก์จะเห็นภาพและโค้ด ใช่ไหม`)) return; [list, bad] = await libReady(l); } else list = l.map(libWork).filter(Boolean); if (at !== run) return;
+  if (on) { $('state').textContent = 'กำลังโหลดภาพ'; await fetchPics(list, at); } $('state').textContent = on ? 'กำลังทำชิ้นงานสามมิติ' : 'กำลังเอาออก'; if (list.length) await expoSet(list, on); if (at !== run) return; const n = list.filter(w => expo.has(w.id) === on).length; await draw(); $('state').textContent = bad || (n < l.length ? `ทำได้ ${n} จาก ${l.length} ลาย ลองกดอีกครั้ง` : on ? `ขึ้นโชว์แล้ว ${n} ลาย เปิดดูได้ที่แท็บนิทรรศการ` : 'เอาออกจากโชว์แล้ว');
+});
+$('libPr').onclick = () => libPrint(libSeen); $('libEx').onclick = () => libShow(libSeen, true);
 for (const k of ['libSet', 'libCat']) $(k).onchange = draw; $('libFind').oninput = draw;
 $('libNew').onclick = () => edit(null);
 const say = (t, bad) => { $('eMsg').textContent = t; $('eMsg').classList.toggle('bad', !!bad); };
