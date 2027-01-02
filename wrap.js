@@ -94,7 +94,7 @@ if art_hole:
     art_fill(art_oval(0, 264, art_hole * 1.93, art_hole * 1.93), "#ffffff")
     art_line(art_oval(0, 264, art_hole * 1.93, art_hole * 1.93), "#bbbbbb", 1)
 art_credit(0, -276, "center")\n`,
-      acr: `art_w, art_h = [(30, 47), (28, 47), (32, 46), (28, 37), (43, 39)][art_frame - 1]
+      acr: `art_w, art_h = [(29, 46), (28, 47), (32, 46), (28, 37), (45.5, 43.5)][art_frame - 1]
 art_w = art_w * 6 * art_size / 100
 art_h = art_h * 6 * art_size / 100
 
@@ -108,7 +108,7 @@ def art_piece(cx, pad):
         p = []
         for i in range(72):
             a = art_math.radians(i * 5)
-            p.append((cx + w * art_math.sin(a) ** 3, (13 * art_math.cos(a) - 5 * art_math.cos(2 * a) - 2 * art_math.cos(3 * a) - art_math.cos(4 * a) + 2.52) / 14.48 * h))
+            p.append((cx + w * (0.836 * art_math.sin(a) + 0.042 * art_math.sin(2 * a) - 0.161 * art_math.sin(3 * a) - 0.017 * art_math.sin(4 * a)), h * (0.143 + 1.022 * art_math.cos(a) - 0.112 * art_math.cos(2 * a) - 0.078 * art_math.cos(3 * a) - 0.058 * art_math.cos(4 * a))))
         return p
     return [(cx - w, h), (cx + w, h), (cx + w, -h), (cx - w, -h)]
 
@@ -117,7 +117,7 @@ art_back = art_piece(146, 0)
 art_mask(art_front)
 art_ring(art_piece(-146, 5), art_edge, 7)
 art_line(art_front + art_front[:1], "#a8a8a8", 1)
-art_sign(-146, -46 if art_frame == 5 else 26 - art_h / 2, art_w * (0.6 if art_frame == 5 else 0.82), 36)
+art_sign(-146, -62 if art_frame == 5 else 26 - art_h / 2, art_w * (0.6 if art_frame == 5 else 0.82), 36)
 art_fill(art_back, art_edge)
 art_panel = 104
 art_fill(art_round(146, 4, art_w * (0.62 if art_frame == 5 else 0.86), art_panel, 16), "#ffffff")

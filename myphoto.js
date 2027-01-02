@@ -42,7 +42,7 @@ def smile(cx, cy, r):
 
 `, FRONT = '# ---------- แผ่นหน้า ----------';
   const has = s => /^slot\(FRONT, /m.test(s), can = s => !has(s) && LINE.test(s) && s.includes(FRONT) && /^SIZE = .*\n/m.test(s);
-  const add = (s, shape = 2) => can(s) ? s.replace(/^SIZE = .*\n/m, l => l + VARS.replace('PHOTO = 2', 'PHOTO = ' + shape)).replace(LINE, l => `slot(FRONT, y, [74, 70, 78, 60, 54][FRAME - 1] * PSIZE / 100)    # เดิม ${l}\nsmile(FRONT, y, 40)`).replace(FRONT, () => FN + FRONT) : s;
+  const add = (s, shape = 2) => can(s) ? s.replace(/^SIZE = .*\n/m, l => l + VARS.replace('PHOTO = 2', 'PHOTO = ' + shape)).replace(LINE, l => `slot(FRONT, y, [74, 70, 78, 60, 72][FRAME - 1] * PSIZE / 100)    # เดิม ${l}\nsmile(FRONT, y, 40)`).replace(FRONT, () => FN + FRONT) : s;
   const del = s => { if (!has(s)) return s; const a = s.indexOf(HEAD), b = s.indexOf(FRONT); if (a >= 0 && b > a) s = s.slice(0, a) + s.slice(b); return s.replace(/^(PHOTO|PSIZE|RIM|SLOT) = .*\n/gm, '').replace(/^slot\(FRONT, .*# เดิม (.*)$/m, '$1').replace(/^smile\(.*\n/m, ''); };
   return {has, can, add, del};
 })();
