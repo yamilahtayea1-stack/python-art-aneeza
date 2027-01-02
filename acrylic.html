@@ -866,8 +866,7 @@ function show(kind) {
     g.beginPath(); g.moveTo(1240 - a, y); g.lineTo(1240 + a, y);
     for (const x of [1240 - a, 1240 + a]) { g.moveTo(x, y - 14); g.lineTo(x, y + 14); } g.stroke();
     g.font = '30px "IBM Plex Sans Thai",sans-serif'; g.textAlign = 'center'; g.fillText('เส้นนี้ต้องยาว 5 ซม.', 1240, y - 16);
-    const by = vars($('code').value).find(v => v.name === 'DESIGNER'); g.textAlign = 'left';
-    if (by && unq(by.value)) g.fillText('ออกแบบโดย ' + unq(by.value), 9 * mm, y, 66 * mm);
+    
   }
   $('img').src = c.toDataURL('image/png');
   const z = size(), mm1 = x => +x.toFixed(1);

@@ -160,8 +160,8 @@ pre{margin:0;max-height:60vh;overflow:auto;background:#1e1b10;color:#f5f2e4;bord
     <label class="w">ชุด<select id="set"></select></label>
     <label class="w">หาชื่อ<input id="find" type="search" size="14"></label>
     <label class="s">ชิ้นต่อหน้า<select id="per"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>9</option><option>12</option></select></label>
-    <label class="r">พิมพ์ชิ้นละ<select id="copy"><option value="1">1 อัน</option><option value="2">2 อัน</option><option value="3">3 อัน</option><option value="5">5 อัน</option><option value="10">10 อัน</option></select></label>
-    <label class="r">เข็มกลัดต่อแผ่น<select id="pins"><option value="11">11 วง</option><option value="9">9 วง เว้นห่าง</option></select></label>
+    <label class="r">พิมพ์ชิ้นละ<select id="copy"><option value="1">1 อัน</option><option value="2">2 อัน</option><option value="3">3 อัน</option><option value="4">4 อัน</option><option value="5">5 อัน</option><option value="6">6 อัน</option><option value="10">10 อัน</option><option value="20">20 อัน</option><option value="full">เต็มแผ่น A4</option></select></label>
+    <label class="r">เข็มกลัดต่อแผ่น<select id="pins"><option value="11">11 วง</option><option value="9">9 วง เว้นห่าง</option></select></label><label class="r ck"><input type="checkbox" id="tagged"> พิมพ์ชื่อนักเรียนกำกับ</label>
   </div>
   <div class="row h"><label style="flex:2 1 220px">หัวกระดาษ<input id="title" maxlength="70"></label><label style="flex:2 1 220px">บรรทัดรอง<input id="sub" maxlength="90" placeholder="เช่น ชื่อโรงเรียน หรือชื่อครู"></label></div>
   <form class="row" id="exform" hidden><label style="flex:1 1 200px">ชื่องาน<input id="exTitle" maxlength="80"></label><label style="flex:2 1 260px">คำแนะนำงาน<input id="exIntro" maxlength="300"></label><label>ชื่อนักเรียนที่คนทั่วไปเห็น<select id="exFull"><option value="">ชื่อต้นอย่างเดียว</option><option value="1">ชื่อและนามสกุล</option></select></label><button>บันทึก</button></form>
@@ -250,7 +250,7 @@ $('title').value = mem.get(localStorage, 'python-teacher-title') || 'ผลง�
 for (const k of ['title', 'sub']) $(k).oninput = () => { mem.set(localStorage, 'python-teacher-' + k, $(k).value); document.querySelectorAll('[data-t=' + k + ']').forEach(e => e.textContent = $(k).value); };
 $('pins').value = mem.get(localStorage, 'python-teacher-pins') === '9' ? '9' : '11';
 $('pins').addEventListener('change', () => mem.set(localStorage, 'python-teacher-pins', $('pins').value));
-for (const k of ['room', 'set', 'per', 'copy', 'pins']) $(k).onchange = draw;
+for (const k of ['room', 'set', 'per', 'copy', 'pins', 'tagged']) $(k).onchange = draw;
 $('find').oninput = draw;
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; draw(); });
 $('back').onclick = () => { off.clear(); draw(); }; ShowCard.bind();
@@ -306,7 +306,7 @@ async function draw() {
     const ok = list.filter(w => w.mm), old = list.length - ok.length, warn = old ? ` อีก ${old} ชิ้นไม่มีขนาดจริง พิมพ์ได้ในแบบจัดแสดง หรือให้นักเรียนส่งใหม่` : '';
     if (!ok.length) return none('ผลงานที่เลือกไม่มีขนาดจริง พิมพ์ได้ในแบบจัดแสดง หรือให้นักเรียนส่งใหม่');
     count(ok); if (!await fetchPics(ok, me) || me !== run) return;
-    real(ok.filter(w => pics.get(w.id).src), box); fit(); $('state').textContent = `${ok.length} ชิ้น ${box.children.length} หน้า${warn}`; $('print').disabled = false;
+    const made = await real(ok.filter(w => pics.get(w.id).src), box, me); if (me !== run) return; fit(); $('state').textContent = `พิมพ์ได้ ${made} ชิ้น จาก ${ok.length} ลาย ใช้ A4 ${box.children.length} แผ่น${warn}`; $('print').disabled = false;
   }
 }
 const groups = l => [...new Set(l.map(w => w.room))].map(r => [r, l.filter(w => w.room === r)]);
@@ -327,30 +327,47 @@ function show(list, box) {
   }
 }
 
+// ลบตัวหนังสือชื่อที่อยู่นอกรอยตัด เก็บเฉพาะชิ้นงาน
+function bare(g, W, H) {
+  const z = 3, A = Math.ceil(W / z), B = Math.ceil(H / z), d = g.getImageData(0, 0, W, H).data, M = new Uint8Array(A * B), L = new Int32Array(A * B), N = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 735) M[(y / z | 0) * A + (x / z | 0)] = 1; }
+  // พื้นขาวที่ต่อจากขอบภาพ คือด้านนอกชิ้นงาน
+  const out = new Uint8Array(A * B), q = [], go = p => { if (!M[p] && !out[p]) { out[p] = 1; q.push(p); } }; for (let x = 0; x < A; x++) { go(x); go(A * B - A + x); } for (let y = 0; y < B; y++) { go(y * A); go(y * A + A - 1); } while (q.length) { const p = q.pop(), x = p % A; if (x) go(p - 1); if (x < A - 1) go(p + 1); if (p >= A) go(p - A); if (p < A * B - A) go(p + A); }
+  const all = []; for (let p = 0; p < A * B; p++) { if (!M[p] || L[p]) continue; const c = {n: all.length + 1, x0: A, y0: B, x1: 0, y1: 0, far: false}, s = [p]; L[p] = c.n; all.push(c); while (s.length) { const k = s.pop(), x = k % A, y = k / A | 0; c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y); for (const [a, b] of N) { const u = x + a, v = y + b; if (u < 0 || v < 0 || u >= A || v >= B) continue; const m = v * A + u; if (out[m]) c.far = true; if (M[m] && !L[m]) { L[m] = c.n; s.push(m); } } } }
+  const size = c => (c.x1 - c.x0 + 1) * (c.y1 - c.y0 + 1), top = Math.max(...all.map(size)), drop = new Set(all.filter(c => c.far && size(c) < top * .05).map(c => c.n)); if (!drop.size) return; g.fillStyle = '#fff'; for (let p = 0; p < A * B; p++) if (drop.has(L[p])) g.fillRect(p % A * z - 1, (p / A | 0) * z - 1, z + 2, z + 2);
+}
+// ตัดขอบขาวรอบชิ้นงาน ชิ้นที่มีหน้าและหลังแยกเป็นสองแผ่น จะได้วางชิดกันและได้หลายชิ้นต่อกระดาษ
+const ONE = ['พวงกุญแจ', 'แม่เหล็กติดตู้เย็น', 'สติกเกอร์ครู', 'ลายเส้น', 'การ์ด', 'ที่คั่นหนังสือ'], PAIR = ['พวงกุญแจอะคริลิก', 'นามบัตร'], cuts = new Map();
+async function slices(w) {
+  const k = w.id + '|' + w.mm; if (cuts.has(k)) return cuts.get(k); const p = pics.get(w.id), im = new Image(); im.src = p.src; await im.decode(); const W = im.naturalWidth, H = im.naturalHeight, u = w.mm / W, c = el('canvas', {width: W, height: H}), g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0); if (ONE.includes(w.set)) bare(g, W, H);
+  const d = g.getImageData(0, 0, W, H).data, R = new Uint32Array(H), C = new Uint32Array(W); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 735) { R[y]++; C[x]++; } }
+  const ends = A => { let a = 0, b = A.length - 1; while (a < b && A[a] < 2) a++; while (b > a && A[b] < 2) b--; return [a, b + 1]; }, [x0, x1] = ends(C), [y0, y1] = ends(R);
+  // ช่องว่างกว้างสุดใกล้กลางภาพ คือรอยต่อหน้ากับหลัง
+  const gap = (A, a, b) => { let best = null, s = -1; for (let i = a + (b - a) * .3 | 0; i <= a + (b - a) * .7; i++) { if (A[i] < 2) { if (s < 0) s = i; if (!best || i - s > best[1] - best[0]) best = [s, i]; } else s = -1; } return best && (best[1] - best[0]) * u > .6 ? best : null; };
+  let boxes = [[x0, y0, x1, y1]]; if (PAIR.includes(w.set)) { const v = gap(C, x0, x1), q = v ? null : gap(R, y0, y1); if (v) boxes = [[x0, y0, v[0], y1], [v[1] + 1, y0, x1, y1]]; else if (q) boxes = [[x0, y0, x1, q[0]], [x0, q[1] + 1, x1, y1]]; }
+  const out = boxes.map(([a, b, x, y]) => { const m = Math.round(.25 / u), l = Math.max(0, a - m), t = Math.max(0, b - m), o = el('canvas', {width: Math.min(W, x + m) - l, height: Math.min(H, y + m) - t}); o.getContext('2d').drawImage(c, -l, -t); return {src: o.toDataURL('image/jpeg', .93), w: o.width * u, h: o.height * u}; }); cuts.set(k, out); return out;
+}
 // วางชิ้นงานขนาดจริงลง A4 เข็มกลัดเรียงแบบรังผึ้ง 11 วง ที่เหลือเรียงเป็นแถว
-function real(list, box) {
-  const times = +$('copy').value, many = list.flatMap(w => Array(times).fill(w)), page = () => { const s = el('section', {className: 'sheet'}, el('div', {className: 'rule'}, el('i'), 'เส้นนี้ต้องยาว 5 ซม. ตั้งพิมพ์ที่ขนาดจริงหรือ 100%')); box.append(s); return s; };
-  const put = (s, w, x, y, wd, cls = '') => { const p = pics.get(w.id), e = el('div', {className: 'pc ' + cls}, el('img', {src: p.src, alt: `${w.title} ของ ${w.name}`}), cls ? '' : el('span', {textContent: `${who(w)} ${w.name}`})); e.style.cssText = `left:${x}mm;top:${y}mm;width:${wd}mm`; if (!cls && turned(w)) { const p = pics.get(w.id), a = w.mm; e.classList.add('rot'); e.style.height = a + 'mm'; e.firstChild.style.width = a + 'mm'; } s.append(e); };
-  const pin = many.filter(w => w.set === 'เข็มกลัด'), nine = $('pins').value === '9', side = nine ? [-1.25, -.25, .75] : [-1.5, -.5, .5, 1.5],
+async function real(list, box, me) {
+  const full = $('copy').value === 'full', times = full ? 1 : +$('copy').value, named = $('tagged').checked, page = () => { const s = el('section', {className: 'sheet'}, el('div', {className: 'rule'}, el('i'), 'เส้นนี้ต้องยาว 5 ซม. ตั้งพิมพ์ที่ขนาดจริงหรือ 100%')); box.append(s); return s; };
+  let made = 0; const nine = $('pins').value === '9', side = nine ? [-1.25, -.25, .75] : [-1.5, -.5, .5, 1.5],
     spots = [[-1, side], [0, nine ? [-.75, .25, 1.25] : [-1, 0, 1]], [1, side]].flatMap(([x, l]) => l.map(y => [105 + x * (nine ? 62 : 61.14) - 35, 144.5 + y * (nine ? 76 : 70.6) - 35]));
-  for (let i = 0; i < pin.length; i += spots.length) { const s = page(); s.querySelector('.rule').style.right = 'auto'; s.classList.add('pins'); const on = pin.slice(i, i + spots.length); on.forEach((w, k) => put(s, w, ...spots[k], 70, 'pin'));
+  const pins = list.filter(w => w.set === 'เข็มกลัด'), pin = pins.flatMap(w => Array(times).fill(w)); if (full && pins.length) for (let k = 0; pin.length % spots.length; k++) pin.push(pins[k % pins.length]); made += pin.length;
+  for (let i = 0; i < pin.length; i += spots.length) { const s = page(); s.querySelector('.rule').style.right = 'auto'; s.classList.add('pins'); const on = pin.slice(i, i + spots.length); on.forEach((w, k) => { const e = el('div', {className: 'pc pin'}, el('img', {src: pics.get(w.id).src, alt: w.title})); e.style.cssText = `left:${spots[k][0]}mm;top:${spots[k][1]}mm;width:70mm`; s.append(e); });
     // ชื่อเจ้าของอยู่ขอบล่างกระดาษ ไม่ติดบนเข็มกลัด
-    const a = side.length, b = spots.length - a; s.append(el('div', {className: 'own'}, ...[['ซ้าย', 0, a], ['กลาง', a, b], ['ขวา', b, spots.length]].map(([t, x, y]) => el('p', {textContent: on.slice(x, y).length ? `${t} บนลงล่าง: ` + on.slice(x, y).map(w => `${w.room} ที่ ${w.no}`).join(', ') : ''})))); }
-  const X = 8, Y = 7, W = 194, H = 280, G = 3, T = 4.5, open = [];
-  const fits = (a, b) => Math.floor((W + G) / (a + G)) * Math.floor((H + G) / (b + T + G));
-  const turned = w => { const p = pics.get(w.id), a = w.mm, b = a * p.h / p.w; return b > 120 && b <= W && fits(b, a) > fits(a, b); };
-  const size = w => { const p = pics.get(w.id), a = w.mm, b = a * p.h / p.w; return turned(w) ? [b, a] : [a, b]; };
-  for (const w of many.filter(w => w.set !== 'เข็มกลัด').sort((a, b) => size(b)[1] - size(a)[1])) {
-    const [a, b] = size(w);
-    if (a > W || b + T > H) { const s = el('section', {className: 'sheet'}); box.append(s); put(s, w, (210 - a) / 2, b > 286 ? 295.6 - b : (291 - b) / 2, a); continue; }
-    let done = false;
-    for (const pg of open) {
-      const sh = pg.rows.find(r => r.x + a <= W && b + T <= r.h);
-      if (sh) { put(pg.s, w, X + sh.x, Y + sh.y, a); sh.x += a + G; done = true; break; }
-      if (pg.y + b + T <= H) { pg.rows.push({y: pg.y, h: b + T, x: a + G}); put(pg.s, w, X, Y + pg.y, a); pg.y += b + T + G; done = true; break; }
-    }
-    if (!done) { const s = page(); open.push({s, y: b + T + G, rows: [{y: 0, h: b + T, x: a + G}]}); put(s, w, X, Y, a); }
-  }
+    const a = side.length, b = spots.length - a; if (named) s.append(el('div', {className: 'own'}, ...[['ซ้าย', 0, a], ['กลาง', a, b], ['ขวา', b, spots.length]].map(([t, x, y]) => el('p', {textContent: on.slice(x, y).length ? `${t} บนลงล่าง: ` + on.slice(x, y).map(w => `${w.room} ที่ ${w.no}`).join(', ') : ''})))); }
+  const X = 8, Y = 6, W = 194, H = 282, G = 2, T = named ? 4.5 : 0, open = [], jobs = [];
+  for (const w of list.filter(w => w.set !== 'เข็มกลัด')) { jobs.push({w, parts: await slices(w)}); if (me !== run) return 0; }
+  const fits = (a, b) => Math.floor((W + G) / (a + G)) * Math.floor((H + G) / (b + T + G)), turned = q => q.h <= W && q.w + T <= H && (q.w > W || fits(q.h, q.w) > fits(q.w, q.h)), size = q => turned(q) ? [q.h, q.w] : [q.w, q.h];
+  const put = (s, w, q, x, y) => { const t = turned(q), e = el('div', {className: 'pc' + (t ? ' rot' : '')}, el('img', {src: q.src, alt: w.title})); e.style.cssText = `left:${x}mm;top:${y}mm;width:${t ? q.h : q.w}mm`; if (t) { e.style.height = q.w + 'mm'; e.firstChild.style.width = q.w + 'mm'; } if (named) e.append(el('span', {textContent: `${who(w)} ${w.name}`})); s.append(e); };
+  // หาที่ว่างในแผ่นที่เปิดไว้ก่อน ไม่มีค่อยขึ้นแผ่นใหม่
+  const spot = (a, b, more) => { for (const pg of open) { const sh = pg.rows.find(r => r.x + a <= W + .01 && b + T <= r.h + .01); if (sh) { const o = [pg, X + sh.x, Y + sh.y]; sh.x += a + G; return o; } if (pg.y + b + T <= H + .01) { const o = [pg, X, Y + pg.y]; pg.rows.push({y: pg.y, h: b + T, x: a + G}); pg.y += b + T + G; return o; } } if (!more) return null; const pg = {s: page(), y: b + T + G, rows: [{y: 0, h: b + T, x: a + G}]}; open.push(pg); return [pg, X, Y]; };
+  const place = (j, more) => { const mem = open.map(p => [p.y, p.rows.map(r => ({...r}))]), got = []; for (const q of j.parts) { const [a, b] = size(q); if (a > W || b + T > H) { if (!more) return false; const s = el('section', {className: 'sheet'}); box.append(s); put(s, j.w, q, (210 - a) / 2, b > 286 ? 295.6 - b : (291 - b) / 2); continue; } const o = spot(a, b, more); if (!o) { open.forEach((p, i) => { [p.y, p.rows] = mem[i]; }); return false; } got.push([o[0].s, j.w, q, o[1], o[2]]); } got.forEach(v => put(...v)); made++; return true; };
+  const tall = j => Math.max(...j.parts.map(q => size(q)[1])); jobs.sort((a, b) => tall(b) - tall(a));
+  for (const j of jobs) for (let i = 0; i < times; i++) place(j, true);
+  // เต็มแผ่น: วนเติมทุกลายจนไม่มีที่ว่าง
+  if (full) for (let any = true; any;) { any = false; for (const j of jobs) if (place(j, false)) any = true; }
+  return made;
 }
 
 // ---------- แก้งานให้นักเรียน เปิดหน้าออกแบบของชุดนั้นในกรอบ วาดใหม่แล้วบันทึกแทนของเดิม ----------
