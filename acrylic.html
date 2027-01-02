@@ -50,6 +50,7 @@ button,.btn{display:inline-flex;align-items:center;font:600 16px "IBM Plex Sans 
 #frame{background:#fff;border-radius:10px;overflow:hidden;position:relative;width:100%;aspect-ratio:3/2}
 #stage{width:1200px;height:1200px;transform-origin:0 0;position:absolute;left:0;top:0}
 #mine{margin:0 0 14px;display:grid;gap:10px}#mpick{position:relative;cursor:pointer}#mpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}#mpick:focus-within{outline:3px solid var(--hot);outline-offset:2px}#mlist{display:flex;flex-wrap:wrap;gap:8px}#mlist:empty{display:none}#mlist button{padding:0;width:58px;height:58px;min-height:0;border-radius:10px;overflow:hidden}#mlist button[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:2px;background:none}#mlist canvas{display:block;width:100%;height:100%}#mtool{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;font-weight:600}#mtool input{width:100%;min-height:36px}#frame.move{cursor:grab;touch-action:none}.mypic{pointer-events:none}
+#octa{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}#octa button{justify-content:center;text-align:center;line-height:1.25;padding:6px 4px;font-size:14px}#octa[hidden]{display:none!important}
 #msg{margin:10px 0;color:var(--err);font-weight:600;overflow-wrap:anywhere}
 #msg:empty{margin:5px}
 #one h1{font-size:clamp(28px,4vw,38px);margin-bottom:12px}
@@ -711,7 +712,9 @@ const quote = s => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 function setVar(name, value) {
   if (name === 'DESIGNER') setWho(unq(value));
   $('code').value = $('code').value.split('\n').map(l => { const m = l.match(LINE); return m && m[1] === name ? `${name} = ${value}    # ${m[3]}` : l; }).join('\n');
-  keep(now.id, $('code').value); if (busy) { cut = true; Sk.execLimit = 1; } clearTimeout(timer); timer = setTimeout(run, /^TAG/.test(name) ? 30 : 350);
+  // ออกจากแปดเหลี่ยมเล็ก กรอบอื่นกลับไปใช้ขนาดเต็ม
+  const z = $('v-SIZE'); if (name === 'FRAME' && value !== '1' && z && z.value === '97') { z.value = 100; if (z.nextElementSibling) z.nextElementSibling.textContent = '100'; $('code').value = $('code').value.replace(/^SIZE = 97/m, 'SIZE = 100'); }
+  octa(); keep(now.id, $('code').value); if (busy) { cut = true; Sk.execLimit = 1; } clearTimeout(timer); timer = setTimeout(run, /^TAG/.test(name) ? 30 : 350);
 }
 function drawForm() {
   $('form').replaceChildren(...vars($('code').value).map(v => {
@@ -740,7 +743,13 @@ function drawForm() {
     } else box.textContent = v.value;
     row.append(lab, box); return row;
   }));
-  showTag();
+  showTag(); octa();
+}
+// กรอบแปดเหลี่ยมมีขาย 2 ขนาด เลือกด้วยปุ่ม ค่าที่เปลี่ยนคือ SIZE
+function octa() {
+  const r = $('v-SIZE'), f = vars($('code').value).find(v => v.name === 'FRAME'); if (!r) return; let b = $('octa');
+  if (!b) { b = document.createElement('div'); b.id = 'octa'; for (const [n, t] of [[100, 'แปดเหลี่ยมเดิม 30 x 47 มม.'], [97, 'แปดเหลี่ยมเล็ก 29 x 46 มม.']]) { const k = document.createElement('button'); k.type = 'button'; k.dataset.n = n; k.textContent = t; k.onclick = () => { r.value = n; r.dispatchEvent(new Event('input', {bubbles: true})); }; b.append(k); } r.closest('.f').append(b); }
+  b.hidden = !f || f.value !== '1'; for (const k of b.children) k.ariaPressed = k.dataset.n === r.value;
 }
 // แถวตั้งค่าป้ายชื่อ โชว์เฉพาะตอนเลือกแบบป้ายแล้ว
 function showTag() { const v = vars($('code').value).find(v => v.name === 'TAG'); for (const n of ['TAGCOLOR', 'TAGX', 'TAGY', 'TAGSIZE']) { const e = $('v-' + n); if (e) e.closest('.f').hidden = !v || v.value === '0'; } }
