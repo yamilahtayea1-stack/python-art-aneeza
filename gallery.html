@@ -416,7 +416,7 @@ function rooms() {
       const b = el('button', {className: 'art', type: 'button'}, el('span', {className: `frame box fr${q % 5}${real(w) ? '' : ' old'}`}, el('img', {src: w.thumb, alt: '', loading: 'lazy'})), el('span', {className: 'plate'}, el('b', {}, el('span', {textContent: w.title})), w.name ? el('em', {textContent: w.name}) : '', el('i', {textContent: w.set}), el('i', {textContent: `โค้ด ${w.lines} บรรทัด`})));
       const it = el('div', {className: 'item'}, b, votes(w)); const [c, t, d] = PLATES[n % PLATES.length]; it.style.setProperty('--c', c); it.style.setProperty('--t', t); it.style.setProperty('--d', d); b.onclick = () => open_(w); h.append(it);
     });
-    s.append(el('div', {className: 'in'}, el('div', {className: 'hd'}, el('h2', {textContent: r}), el('p', {className: 'n', textContent: r === 'ผลงานครู' ? `${l.length} ชิ้น ออกแบบโดยครู` : `${l.length} ชิ้น จากนักเรียน ${new Set(l.map(w => w.who ?? w.name)).size} คน`})), h), el('div', {className: 'skirt'}), el('div', {className: 'floor'})); return s;
+    s.append(el('div', {className: 'in'}, el('div', {className: 'hd'}, el('h2', {textContent: r}), el('p', {className: 'n', textContent: r === 'ผลงานนักเรียน' ? `${l.length} ชิ้น` : r === 'ผลงานครู' ? `${l.length} ชิ้น ออกแบบโดยครู` : `${l.length} ชิ้น จากนักเรียน ${new Set(l.map(w => w.who ?? w.name)).size} คน`})), h), el('div', {className: 'skirt'}), el('div', {className: 'floor'})); return s;
   }));
   $('none').hidden = !!list.length; if (!list.length) $('none').textContent = 'ไม่มีผลงานในชุดที่เลือก';
 }
@@ -525,7 +525,7 @@ new IntersectionObserver(l => $('hall').classList.toggle('rest', !l[0].isInterse
   const op = (s, t, l) => { const v = s.value; s.replaceChildren(new Option(t, ''), ...l.map(x => new Option(x, x))); if (l.includes(v)) s.value = v; };
   const show = a => {
     document.title = a.info.title; sign(a.info.title); $('intro').textContent = a.info.intro;
-    items = a.items.map(w => ({likes: 0, hearts: 0, ...w, room: w.room === 'ม.1/99' ? MINE : w.room})).map(w => veil(w) ? {...w, who: w.who ?? w.name, name: ''} : w).sort((x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}));
+    items = a.items.map(w => ({likes: 0, hearts: 0, ...w, room: w.room === 'ม.1/99' ? MINE : w.room})).map(w => w.room === 'ม.1/98' ? {...w, room: 'ผลงานนักเรียน', name: '', who: w.id} : w).map(w => veil(w) ? {...w, who: w.who ?? w.name, name: ''} : w).sort((x, y) => x.room.localeCompare(y.room, 'th', {numeric: true}));
     if (!items.length) { $('tools').hidden = true; $('walls').replaceChildren(); return; }
     $('ivt').replaceChildren(el('span', {textContent: 'อยากแขวนผลงาน'}), el('span', {textContent: 'บ้างไหม'}));
     op($('room'), 'ทุกห้อง', [...new Set(items.map(w => w.room))]); op($('set'), 'ทุกชุด', [...new Set(items.map(w => w.set))].sort((x, y) => x.localeCompare(y, 'th'))); $('tools').hidden = false; rooms();
